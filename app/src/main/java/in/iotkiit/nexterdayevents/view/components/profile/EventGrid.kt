@@ -14,7 +14,6 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -26,12 +25,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.omsharma.eventsapp.view.components.profile.EventGridCard
 import `in`.iotkiit.nexterdayevents.view.components.core.Header
 import `in`.iotkiit.nexterdayevents.data.model.EventDetails
 import `in`.iotkiit.nexterdayevents.ui.theme.Purple
 import `in`.iotkiit.nexterdayevents.ui.theme.metropolisFamily
-import `in`.iotkiit.nexterdayevents.view.components.core.PrimaryButton
 
 @Composable
 fun EventGrid(
@@ -97,20 +94,6 @@ fun EventGrid(
                     EventGridCard(event = event)
                 }
             }
-        }
-
-        item {
-            PrimaryButton(
-                text = "Log Out",
-                shape = RoundedCornerShape(8.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Purple,
-                    contentColor = Color.White
-                )
-            )
         }
     }
 }

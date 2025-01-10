@@ -1,4 +1,4 @@
-package com.omsharma.eventsapp.view.components.profile
+package `in`.iotkiit.nexterdayevents.view.components.profile
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border

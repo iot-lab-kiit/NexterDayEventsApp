@@ -1,4 +1,4 @@
-package com.omsharma.eventsapp.view.components.home
+package `in`.iotkiit.nexterdayevents.view.components.home
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -25,15 +25,17 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
-import androidx.navigation.NavHostController
+import androidx.navigation.NavController
 import `in`.iotkiit.nexterdayevents.R
 import `in`.iotkiit.nexterdayevents.data.model.EventDetails
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 @Composable
-fun ImageSlider(navController: NavHostController,
-                modifier: Modifier = Modifier) {
+fun ImageSlider(
+    navController: NavController,
+    modifier: Modifier = Modifier
+) {
 
     val sliderEvents = listOf(
         EventDetails(

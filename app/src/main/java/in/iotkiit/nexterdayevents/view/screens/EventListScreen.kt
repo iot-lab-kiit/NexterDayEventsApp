@@ -1,4 +1,4 @@
-package com.omsharma.eventsapp.view.screens
+package `in`.iotkiit.nexterdayevents.view.screens
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -27,18 +27,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
-import androidx.navigation.NavHostController
-import `in`.iotkiit.nexterdayevents.data.list.eventDetailList
-import `in`.iotkiit.nexterdayevents.view.components.home.EventCard
-import `in`.iotkiit.nexterdayevents.view.components.core.Header
+import androidx.navigation.NavController
 import com.omsharma.eventsapp.view.components.core.TopBar
-import com.omsharma.eventsapp.view.components.home.ImageSlider
-import `in`.iotkiit.nexterdayevents.view.util.updateEventBookmark
 import `in`.iotkiit.nexterdayevents.R
-import `in`.iotkiit.nexterdayevents.navigation.PROFILE_ROUTE
+import `in`.iotkiit.nexterdayevents.data.list.eventDetailList
+import `in`.iotkiit.nexterdayevents.navigation.Screen
+import `in`.iotkiit.nexterdayevents.view.components.core.Header
+import `in`.iotkiit.nexterdayevents.view.components.home.EventCard
+import `in`.iotkiit.nexterdayevents.view.components.home.ImageSlider
+import `in`.iotkiit.nexterdayevents.view.util.updateEventBookmark
 
 @Composable
-fun EventListScreen(navController: NavHostController) {
+fun EventListScreen(navController: NavController) {
     var events by remember { mutableStateOf(eventDetailList) }
 
     Scaffold(
@@ -48,7 +48,7 @@ fun EventListScreen(navController: NavHostController) {
                 actions = {
                     IconButton(
                         modifier = Modifier.padding(horizontal = 8.dp),
-                        onClick = { navController.navigate(PROFILE_ROUTE) }
+                        onClick = { navController.navigate(Screen.Profile.route) }
                     ) {
                         Surface(
                             color = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -79,13 +79,15 @@ fun EventListScreen(navController: NavHostController) {
             ) {
 
                 item {
-                    ImageSlider(navController,
+                    ImageSlider(
+                        navController,
                         modifier = Modifier.padding(
                             top = 8.dp,
                             start = 16.dp,
                             end = 16.dp,
                             bottom = 32.dp
-                        ))
+                        )
+                    )
                     Spacer(modifier = Modifier.height(16.dp))
                 }
 
@@ -119,7 +121,11 @@ fun EventListScreen(navController: NavHostController) {
                                 eventDate = event.date,
                                 societyName = event.organizer,
                                 bookMark = event.isFavorite,
-                                onClick = { navController.navigate("event-detail-route/${event.id}") },
+                                onClick = {
+                                    navController.navigate(
+                                        Screen.EventDetail.createRoute(event.id)
+                                    )
+                                },
                                 onBookmarkClick = { isBookmarked ->
                                     events = updateEventBookmark(events, event.id, isBookmarked)
                                 },
@@ -155,7 +161,11 @@ fun EventListScreen(navController: NavHostController) {
                         eventDate = event.date,
                         societyName = event.organizer,
                         bookMark = event.isFavorite,
-                        onClick = { navController.navigate("event-detail-route/${event.id}") },
+                        onClick = {
+                            navController.navigate(
+                                Screen.EventDetail.createRoute(event.id)
+                            )
+                        },
                         onBookmarkClick = { isBookmarked ->
                             events = updateEventBookmark(events, event.id, isBookmarked)
                         },

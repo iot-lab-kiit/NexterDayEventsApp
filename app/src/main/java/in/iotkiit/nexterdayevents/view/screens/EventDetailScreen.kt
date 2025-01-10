@@ -42,33 +42,31 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
-import `in`.iotkiit.nexterdayevents.view.components.core.Header
+import androidx.navigation.NavController
 import com.omsharma.eventsapp.view.components.core.TopBar
-import com.omsharma.eventsapp.view.components.detail.EventDescriptionCard
-import com.omsharma.eventsapp.view.components.detail.EventTimeDateVenueCard
-import com.omsharma.eventsapp.view.components.detail.TextBody
-import com.omsharma.eventsapp.view.components.detail.VenueCard
 import `in`.iotkiit.nexterdayevents.data.list.eventDetailList
 import `in`.iotkiit.nexterdayevents.data.model.EventDetails
 import `in`.iotkiit.nexterdayevents.ui.theme.Gray
 import `in`.iotkiit.nexterdayevents.ui.theme.LightGray
 import `in`.iotkiit.nexterdayevents.view.components.core.BottomRegistrationBar
+import `in`.iotkiit.nexterdayevents.view.components.core.Header
+import `in`.iotkiit.nexterdayevents.view.components.detail.EventDescriptionCard
+import `in`.iotkiit.nexterdayevents.view.components.detail.EventTimeDateVenueCard
+import `in`.iotkiit.nexterdayevents.view.components.detail.TextBody
+import `in`.iotkiit.nexterdayevents.view.components.detail.VenueCard
 import java.io.File
 import java.io.FileOutputStream
 
 @Composable
 fun EventDetailScreen(
-    onBackClick: () -> Unit = {},
+    navController: NavController,
     eventId: Int,
     modifier: Modifier = Modifier
 ) {
-
     val context = LocalContext.current
 
-
     // Fetch the event details using the eventId
-    val eventDetails =
-        eventDetailList.find { it.id == eventId } ?: return
+    val eventDetails = eventDetailList.find { it.id == eventId } ?: return
 
     Scaffold(
         modifier = Modifier
@@ -78,10 +76,9 @@ fun EventDetailScreen(
         topBar = {
             TopBar(
                 modifier = modifier,
-
                 navigationIcon = {
                     IconButton(
-                        onClick = { onBackClick() }
+                        onClick = { navController.popBackStack() }
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
@@ -89,36 +86,30 @@ fun EventDetailScreen(
                         )
                     }
                 },
-
                 actions = {
-                    IconButton(
-                        onClick = { }
-                    ) {
+                    IconButton(onClick = { }) {
                         Icon(
                             imageVector = Icons.Default.FavoriteBorder,
                             contentDescription = "Favourite"
                         )
                     }
-                    IconButton(
-                        onClick = {
-                            val intent = createWhatsAppIntent(eventDetails, context = context)
-                            context.startActivity(intent)
-                        }
-                    ) {
+                    IconButton(onClick = {
+                        val intent = createWhatsAppIntent(eventDetails, context = context)
+                        context.startActivity(intent)
+                    }) {
                         Icon(
                             imageVector = Icons.Default.IosShare,
                             contentDescription = "Share"
                         )
                     }
                 },
-
                 title = eventDetails.title
             )
         },
 
         bottomBar = {
             BottomRegistrationBar(
-                onRegisterClick = { }
+                onRegisterClick = { /* Handle registration */ }
             )
         }
     ) { innerPadding ->
@@ -129,7 +120,6 @@ fun EventDetailScreen(
         }
     }
 }
-
 
 @Composable
 fun EventDetailBody(

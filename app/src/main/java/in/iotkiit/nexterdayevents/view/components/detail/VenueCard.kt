@@ -1,4 +1,4 @@
-package com.omsharma.eventsapp.view.components.detail
+package `in`.iotkiit.nexterdayevents.view.components.detail
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme

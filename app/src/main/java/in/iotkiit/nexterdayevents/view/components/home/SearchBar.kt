@@ -1,4 +1,4 @@
-package com.omsharma.eventsapp.view.components.home
+package `in`.iotkiit.nexterdayevents.view.components.home
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
