@@ -109,4 +109,8 @@ dependencies {
 
     // Extended Material Components
     implementation(libs.androidx.material.icons.extended)
+
+    // Lottie Animation
+    implementation("com.airbnb.android:lottie-compose:6.4.0")
+
 }
