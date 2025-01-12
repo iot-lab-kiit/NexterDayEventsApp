@@ -5,8 +5,9 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import androidx.navigation.navigation
 import `in`.iotkiit.nexterdayevents.view.screens.LoginScreen
+import `in`.iotkiit.nexterdayevents.vm.LoginViewModel
 
-fun NavGraphBuilder.loginNavGraph(navController: NavController) {
+fun NavGraphBuilder.loginNavGraph(navController: NavController, loginViewModel: LoginViewModel) {
     navigation(
         startDestination = Screen.Login.route,
         route = "login_graph"
@@ -18,7 +19,8 @@ fun NavGraphBuilder.loginNavGraph(navController: NavController) {
                     navController.navigate("main") {
                         popUpTo("login_graph") { inclusive = true }
                     }
-                }
+                },
+                loginViewModel = loginViewModel
             )
         }
     }

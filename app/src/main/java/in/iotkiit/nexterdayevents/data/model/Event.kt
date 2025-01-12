@@ -1,0 +1,62 @@
+package `in`.iotkiit.nexterdayevents.data.model
+
+import com.google.gson.annotations.SerializedName
+
+data class Event(
+    @SerializedName("id")
+    val id: String,
+
+    @SerializedName("paid")
+    val paid: Boolean,
+
+    @SerializedName("name")
+    val name: String,
+
+    @SerializedName("societyId")
+    val societyId: String,
+
+    @SerializedName("about")
+    val about: String,
+
+    @SerializedName("websiteUrl")
+    val websiteUrl: String?,
+
+    @SerializedName("emails")
+    val emails: List<String>,
+
+    @SerializedName("guidlines")
+    val guidelines: List<String>,
+
+    @SerializedName("phoneNumbers")
+    val phoneNumbers: List<String>,
+
+    @SerializedName("registrationUrl")
+    val registrationUrl: String?,
+
+    @SerializedName("price")
+    val price: Double,
+
+    @SerializedName("from")
+    val from: String,
+
+    @SerializedName("to")
+    val to: String,
+
+    @SerializedName("participationCount")
+    val participationCount: Int,
+
+    @SerializedName("createdAt")
+    val createdAt: String,
+
+    @SerializedName("updatedAt")
+    val updatedAt: String,
+
+    @SerializedName("society")
+    val society: Society,
+
+    @SerializedName("details")
+    val details: List<EventDetail>,
+
+    @SerializedName("images")
+    val images: List<Image>
+)

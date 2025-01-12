@@ -5,65 +5,75 @@ import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.google.android.gms.auth.api.signin.GoogleSignIn
 import com.google.android.gms.auth.api.signin.GoogleSignInOptions
-import com.google.firebase.Firebase
 import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.auth.auth
 import com.google.firebase.auth.ktx.auth
-import `in`.iotkiit.nexterdayevents.view.components.login.rememberFirebaseAuthLauncher
+import com.google.firebase.ktx.Firebase
 import `in`.iotkiit.nexterdayevents.BuildConfig
+import `in`.iotkiit.nexterdayevents.state.UiState
 import `in`.iotkiit.nexterdayevents.view.components.login.GoogleOneTapButton
+import `in`.iotkiit.nexterdayevents.view.components.login.rememberFirebaseAuthLauncher
+import `in`.iotkiit.nexterdayevents.vm.LoginViewModel
 
 @Composable
-fun LoginScreen(onLoginSuccess: () -> Unit) {
-    // Track the current user
+fun LoginScreen(
+    onLoginSuccess: () -> Unit,
+    loginViewModel: LoginViewModel
+) {
     var user by remember { mutableStateOf(Firebase.auth.currentUser) }
     val context = LocalContext.current
     val token = BuildConfig.FIREBASE_TOKEN
+    val verifyTokenState = loginViewModel.verifyTokenState.collectAsState().value
 
-    // Initialize the Firebase Auth launcher
-    val launcher = rememberFirebaseAuthLauncher(onAuthComplete = {result ->
+    val launcher = rememberFirebaseAuthLauncher(onAuthComplete = { result ->
         user = result.user
         val userCurr = FirebaseAuth.getInstance().currentUser
         if (userCurr != null) {
             userCurr.getIdToken(true)
-                .addOnSuccessListener { user ->
-                    val idToken = user.token
+                .addOnSuccessListener { tokenResult ->
+                    val idToken = tokenResult.token
                     if (idToken != null) {
                         Log.d("Google Auth", "Token: $idToken")
-                        onLoginSuccess()
+                        loginViewModel.verifyToken(idToken)
                     } else {
                         Toast.makeText(context, "Login Failed!", Toast.LENGTH_LONG).show()
                     }
                 }
-                .addOnFailureListener { exception ->
-                    // Handle any errors in getting the ID token
-                    Toast.makeText(context, "Login Failed!", Toast.LENGTH_LONG).show()
+                .addOnFailureListener {
+                    Toast.makeText(context, "Failed to fetch ID token!", Toast.LENGTH_LONG).show()
                 }
         }
-
     }, onAuthError = {
         user = null
         Toast.makeText(context, "Login Failed!", Toast.LENGTH_LONG).show()
     })
 
+    when (verifyTokenState) {
+        is UiState.Loading -> {
+            Toast.makeText(context, "Verifying...", Toast.LENGTH_SHORT).show()
+        }
+        is UiState.Success -> {
+            Toast.makeText(context, "Login successful!", Toast.LENGTH_SHORT).show()
+            onLoginSuccess()
+        }
+        is UiState.Failed -> {
+            val errorMessage = (verifyTokenState as UiState.Failed).message
+            Toast.makeText(context, "Error: $errorMessage", Toast.LENGTH_LONG).show()
+        }
+        else -> Unit
+    }
 
-
-    Column(modifier = Modifier.fillMaxSize(),
+    Column(
+        modifier = Modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center) {
+        verticalArrangement = Arrangement.Center
+    ) {
         GoogleOneTapButton {
             val gso = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
                 .requestIdToken(token)
@@ -81,5 +91,4 @@ fun LoginScreen(onLoginSuccess: () -> Unit) {
             }
         }
     }
-
 }
