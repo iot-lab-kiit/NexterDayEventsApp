@@ -1,5 +1,6 @@
 package `in`.iotkiit.nexterdayevents.data.repo
 
+import android.util.Log
 import com.google.firebase.auth.FirebaseAuth
 import `in`.iotkiit.nexterdayevents.data.model.CustomResponse
 import `in`.iotkiit.nexterdayevents.data.remote.AuthApi
@@ -35,6 +36,7 @@ class AuthRepo @Inject constructor(
 
     suspend fun getIdToken(): String {
         return try {
+            Log.d("AuthRepo", auth.currentUser?.getIdToken(false)?.result?.token ?: "No Token Found")
             "Bearer ${auth.currentUser?.getIdToken(false)?.result?.token ?: "No Token Found"}"
         }catch (e: Exception){
             "No Token Found"

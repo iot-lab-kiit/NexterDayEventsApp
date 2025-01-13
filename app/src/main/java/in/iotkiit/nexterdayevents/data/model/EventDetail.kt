@@ -4,35 +4,35 @@ import com.google.gson.annotations.SerializedName
 
 data class EventDetail(
     @SerializedName("id")
-    val id: String,
+    val id: String?,
 
     @SerializedName("name")
-    val name: String,
+    val name: String?,
 
     @SerializedName("from")
-    val from: String,
+    val from: String?,
 
     @SerializedName("to")
-    val to: String,
+    val to: String?,
 
     @SerializedName("type")
-    val type: String,
+    val type: String?,
 
     @SerializedName("venueId")
-    val venueId: String,
+    val venueId: String?,
 
     @SerializedName("eventId")
-    val eventId: String,
+    val eventId: String?,
 
     @SerializedName("about")
-    val about: String,
+    val about: String?,
 
     @SerializedName("createdAt")
-    val createdAt: String,
+    val createdAt: String?,
 
     @SerializedName("updatedAt")
-    val updatedAt: String,
+    val updatedAt: String?,
 
     @SerializedName("venue")
-    val venue: Venue
+    val venue: Venue?
 )

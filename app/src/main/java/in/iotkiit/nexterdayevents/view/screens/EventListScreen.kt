@@ -97,14 +97,16 @@ fun EventListScreen(navController: NavController,
                 items(eventsList.itemCount) { index ->
                     val event = eventsList[index]
                     event?.let {
-                        Log.d("ImageURL", event.images.get(0).url)
+                        Log.d("ImageURL", event.images[0].url)
+                        val venue = if(event.details.get(0).venue != null)
+                            event.details[0].venue!!.name
+                        else "N/A"
                         EventCard(
                             eventName = event.name,
                             eventDate = "Wed, 18 Dec, 2024",
                             societyName = event.society.name,
                             imageUrl = event.images[0].url,
-                            venue = "Campus 7 Audi"
-                        )
+                            venue = venue)
                     }
                     Log.d("EventListScreen", event.toString())
                 }
