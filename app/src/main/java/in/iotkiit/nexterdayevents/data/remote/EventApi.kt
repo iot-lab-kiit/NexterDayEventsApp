@@ -3,6 +3,7 @@ package `in`.iotkiit.nexterdayevents.data.remote
 import `in`.iotkiit.nexterdayevents.data.model.CustomResponse
 import `in`.iotkiit.nexterdayevents.data.model.Event
 import `in`.iotkiit.nexterdayevents.data.model.PaginatedData
+import retrofit2.Response
 import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.Header
@@ -18,7 +19,7 @@ interface EventApi {
         @Query("field") field: String,
         @Query("direction") direction: String,
         @Header("Authorization") accessToken: String
-    ): CustomResponse<PaginatedData<Event>>
+    ) :CustomResponse<PaginatedData<Event>>
 
     @GET("events/{id}")
     suspend fun getEventById(

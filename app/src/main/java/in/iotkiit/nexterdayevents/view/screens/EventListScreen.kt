@@ -1,9 +1,13 @@
 package `in`.iotkiit.nexterdayevents.view.screens
 
+import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -15,19 +19,29 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
+import androidx.paging.LoadState
+import androidx.paging.compose.collectAsLazyPagingItems
+import com.airbnb.lottie.compose.LottieAnimation
+import com.airbnb.lottie.compose.LottieConstants
 import com.omsharma.eventsapp.view.components.core.TopBar
 import `in`.iotkiit.nexterdayevents.R
 import `in`.iotkiit.nexterdayevents.data.list.eventDetailList
@@ -36,10 +50,14 @@ import `in`.iotkiit.nexterdayevents.view.components.core.Header
 import `in`.iotkiit.nexterdayevents.view.components.home.EventCard
 import `in`.iotkiit.nexterdayevents.view.components.home.ImageSlider
 import `in`.iotkiit.nexterdayevents.view.util.updateEventBookmark
+import `in`.iotkiit.nexterdayevents.vm.EventsFetchViewModel
 
 @Composable
-fun EventListScreen(navController: NavController) {
-    var events by remember { mutableStateOf(eventDetailList) }
+fun EventListScreen(navController: NavController,
+                    viewModel: EventsFetchViewModel = hiltViewModel()
+) {
+
+    val eventsList = viewModel.eventsResponse.collectAsLazyPagingItems()
 
     Scaffold(
         topBar = {
@@ -48,7 +66,9 @@ fun EventListScreen(navController: NavController) {
                 actions = {
                     IconButton(
                         modifier = Modifier.padding(horizontal = 8.dp),
-                        onClick = { navController.navigate(Screen.Profile.route) }
+                        onClick = {
+                            Log.d("EventListScreen", eventsList.toString())
+                            navController.navigate(Screen.Profile.route) }
                     ) {
                         Surface(
                             color = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -78,105 +98,71 @@ fun EventListScreen(navController: NavController) {
                 contentPadding = PaddingValues(bottom = 16.dp),
             ) {
 
-                item {
-                    ImageSlider(
-                        navController,
-                        modifier = Modifier.padding(
-                            top = 8.dp,
-                            start = 16.dp,
-                            end = 16.dp,
-                            bottom = 32.dp
-                        )
-                    )
-                    Spacer(modifier = Modifier.height(16.dp))
+                items(eventsList.itemCount) { index ->
+                    val event = eventsList[index]
+                    event?.let { Text(it.name) }
+                    Log.d("EventListScreen", event.toString())
                 }
 
+                eventsList.apply {
+                    when {
+                        loadState.refresh is LoadState.Loading || loadState.append is LoadState.Loading -> {
+                            item {
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxHeight()
+                                        .fillMaxWidth(),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.Center
+                                ) {
+                                    LinearProgressIndicator()
+//                                    LottieAnimation(
+//                                        composition = loadingAnimComposition,
+//                                        modifier = Modifier.size(128.dp),
+//                                        contentScale = ContentScale.Fit,
+//                                        iterations = LottieConstants.IterateForever
+//                                    )
+                                }
+                            }
+                        }
 
-                // Header for LazyRow section
-                item {
+                        loadState.refresh is LoadState.Error || loadState.append is LoadState.Error -> {
+                            item {
+                                Text(
+                                    text = "Error occurred while loading events",
+                                    color = Color.Red,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(16.dp),
+                                    textAlign = TextAlign.Center
+                                )
+                            }
+                        }
 
-                    Header(
-                        text = "Popular Events",
-                        modifier = Modifier.padding(
-                            start = 16.dp,
-                            end = 16.dp,
-                            top = 16.dp,
-                            bottom = 4.dp
-                        )
-                    )
-
-                }
-
-                // LazyRow section
-                item {
-
-                    LazyRow(
-                        contentPadding = PaddingValues(horizontal = 16.dp),
-                        modifier = Modifier
-                            .fillMaxWidth(),
-                    ) {
-                        items(events) { event ->
-                            EventCard(
-                                eventName = event.title,
-                                eventDate = event.date,
-                                societyName = event.organizer,
-                                bookMark = event.isFavorite,
-                                onClick = {
-                                    navController.navigate(
-                                        Screen.EventDetail.createRoute(event.id)
+                        loadState.refresh is LoadState.NotLoading && eventsList.itemCount == 0 -> {
+                            item {
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxHeight()
+                                        .fillMaxWidth(),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.Center
+                                ) {
+//                                    LottieAnimation(
+//                                        composition = noInternetAnimComposition,
+//                                        modifier = Modifier.size(128.dp),
+//                                        contentScale = ContentScale.Fit,
+//                                        iterations = LottieConstants.IterateForever
+//                                    )
+                                    Text(
+                                        text = "No events available",
+                                        modifier = Modifier.padding(top = 16.dp),
+                                        style = MaterialTheme.typography.bodyMedium
                                     )
-                                },
-                                onBookmarkClick = { isBookmarked ->
-                                    events = updateEventBookmark(events, event.id, isBookmarked)
-                                },
-                                societyImage = event.posterImage,
-                                venue = event.venue,
-                                modifier = Modifier
-                                    .padding(end = 16.dp)
-                                    .width(200.dp)
-                            )
+                                }
+                            }
                         }
                     }
-
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                }
-
-                // Header for LazyColumn section
-                item {
-                    Header(
-                        text = "Upcoming Events",
-                        modifier = Modifier.padding(
-                            start = 16.dp,
-                            end = 16.dp,
-                            top = 16.dp,
-                        )
-                    )
-                }
-
-                // LazyColumn section
-                items(events) { event ->
-                    EventCard(
-                        eventName = event.title,
-                        eventDate = event.date,
-                        societyName = event.organizer,
-                        bookMark = event.isFavorite,
-                        onClick = {
-                            navController.navigate(
-                                Screen.EventDetail.createRoute(event.id)
-                            )
-                        },
-                        onBookmarkClick = { isBookmarked ->
-                            events = updateEventBookmark(events, event.id, isBookmarked)
-                        },
-                        societyImage = event.posterImage,
-                        venue = event.venue,
-                        modifier = Modifier.padding(
-                            start = 16.dp,
-                            end = 16.dp,
-                            bottom = 16.dp
-                        )
-                    )
                 }
 
             }

@@ -120,6 +120,10 @@ dependencies {
     // Lottie Animation
     implementation("com.airbnb.android:lottie-compose:6.4.0")
 
+    val paging_version = "3.3.5"
+    implementation("androidx.paging:paging-runtime:$paging_version")
+    implementation("androidx.paging:paging-compose:$paging_version")
+
 }
 
 fun getToken(): String{
