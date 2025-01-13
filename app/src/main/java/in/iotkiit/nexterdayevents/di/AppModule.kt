@@ -8,7 +8,9 @@ import dagger.hilt.components.SingletonComponent
 import `in`.iotkiit.nexterdayevents.BuildConfig
 import `in`.iotkiit.nexterdayevents.data.remote.AuthApi
 import `in`.iotkiit.nexterdayevents.data.remote.EventApi
+import `in`.iotkiit.nexterdayevents.data.remote.ParticipantApi
 import `in`.iotkiit.nexterdayevents.data.repo.EventsRepo
+import `in`.iotkiit.nexterdayevents.data.repo.ParticipantRepo
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
@@ -60,10 +62,19 @@ object AppModule {
         return retrofit.create(EventApi::class.java)
     }
 
+    @Provides
+    @Singleton
+    fun provideParticipantApi(retrofit: Retrofit): ParticipantApi {
+        return retrofit.create(ParticipantApi::class.java)
+    }
+
     @Singleton
     @Provides
     fun provideEventsRepository(api: EventApi) = EventsRepo(api)
 
+    @Singleton
+    @Provides
+    fun provideParticipantRepository(api: ParticipantApi) = ParticipantRepo(api)
 
     @Provides
     fun providesFirebaseAuth(): FirebaseAuth = FirebaseAuth.getInstance()

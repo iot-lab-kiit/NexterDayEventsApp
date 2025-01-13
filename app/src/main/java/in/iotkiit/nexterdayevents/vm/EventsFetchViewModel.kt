@@ -1,0 +1,140 @@
+package `in`.iotkiit.nexterdayevents.vm
+
+import android.util.Log
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.paging.Pager
+import androidx.paging.PagingConfig
+import androidx.paging.PagingData
+import androidx.paging.cachedIn
+import dagger.hilt.android.lifecycle.HiltViewModel
+import `in`.iotkiit.nexterdayevents.data.model.CustomResponse
+import `in`.iotkiit.nexterdayevents.data.model.Event
+import `in`.iotkiit.nexterdayevents.data.repo.AuthRepo
+import `in`.iotkiit.nexterdayevents.data.repo.EventsPagingSource
+import `in`.iotkiit.nexterdayevents.data.repo.EventsRepo
+import `in`.iotkiit.nexterdayevents.state.UiState
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+@HiltViewModel
+class EventsFetchViewModel @Inject constructor(
+    private val eventsPagingSource: EventsPagingSource,
+    private val authRepo: AuthRepo,
+    private val eventsRepo: EventsRepo
+) : ViewModel() {
+
+    private val _eventsResponse: MutableStateFlow<PagingData<Event>> =
+        MutableStateFlow(PagingData.empty())
+    val eventsResponse = _eventsResponse.asStateFlow()
+
+    init {
+        fetchAllEvents()
+    }
+
+    private fun fetchAllEvents() {
+        viewModelScope.launch {
+            Pager(
+                PagingConfig(
+                    pageSize = 10,
+                    enablePlaceholders = true
+                )
+            ) {
+                eventsPagingSource
+            }.flow.cachedIn(viewModelScope).collect {
+                _eventsResponse.value = it
+            }
+        }
+    }
+
+    private val _joinEventState: MutableStateFlow<UiState<CustomResponse<Unit>>> =
+        MutableStateFlow(UiState.Idle)
+    val joinEventState = _joinEventState.asStateFlow()
+
+    fun joinEvent(eventId: String) {
+        _joinEventState.value = UiState.Loading
+        viewModelScope.launch {
+            try {
+                eventsRepo.joinEvent(
+                    eventId = eventId,
+                    accessToken = authRepo.getIdToken()
+                ).collect { response ->
+                    _joinEventState.value = response
+                    Log.d("Join Event", "$response")
+                }
+            } catch (e: Exception) {
+                _joinEventState.value = UiState.Failed(e.message ?: "Unable to join event!")
+            }
+        }
+    }
+
+    private val _eventById: MutableStateFlow<UiState<CustomResponse<Event>>> =
+        MutableStateFlow(UiState.Idle)
+    val eventById = _eventById.asStateFlow()
+
+    fun getEventById(eventId: String) {
+        _eventById.value = UiState.Loading
+        viewModelScope.launch {
+            try {
+                eventsRepo.getEventById(
+                    eventId = eventId,
+                    accessToken = authRepo.getIdToken()
+                ).collect { response ->
+                    _eventById.value = response
+                    Log.d("Event By Id", "$response")
+                }
+            } catch (e: Exception) {
+                _eventById.value = UiState.Failed(e.message ?: "Unable to Fetch Event By Id")
+            }
+        }
+    }
+
+    private val _favoriteEvents: MutableStateFlow<UiState<PagingData<Event>>> =
+        MutableStateFlow(UiState.Idle)
+    val favoriteEvents = _favoriteEvents.asStateFlow()
+
+    fun fetchFavoriteEvents() {
+        _favoriteEvents.value = UiState.Loading
+        viewModelScope.launch {
+            try {
+                Pager(
+                    PagingConfig(
+                        pageSize = 10,
+                        enablePlaceholders = true
+                    )
+                ) {
+                    eventsPagingSource
+                }.flow.cachedIn(viewModelScope).collect {
+                    _favoriteEvents.value = UiState.Success(it)
+                }
+            } catch (e: Exception) {
+                _favoriteEvents.value =
+                    UiState.Failed(e.message ?: "Unable to Fetch Favorite Events")
+            }
+        }
+    }
+
+    private val _unfavoriteEventState: MutableStateFlow<UiState<CustomResponse<Unit>>> =
+        MutableStateFlow(UiState.Idle)
+    val unfavoriteEventState = _unfavoriteEventState.asStateFlow()
+
+    fun unfavoriteEvent(eventId: String) {
+        _unfavoriteEventState.value = UiState.Loading
+        viewModelScope.launch {
+            try {
+                eventsRepo.unfavoriteEvent(
+                    eventId = eventId,
+                    accessToken = authRepo.getIdToken()
+                ).collect { response ->
+                    _unfavoriteEventState.value = response
+                    Log.d("Unfavorite Event", "$response")
+                }
+            } catch (e: Exception) {
+                _unfavoriteEventState.value =
+                    UiState.Failed(e.message ?: "Unable to Unfavorite Event")
+            }
+        }
+    }
+}

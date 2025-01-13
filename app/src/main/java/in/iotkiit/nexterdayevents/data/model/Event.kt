@@ -58,5 +58,8 @@ data class Event(
     val details: List<EventDetail>,
 
     @SerializedName("images")
-    val images: List<Image>
+    val images: List<Image>,
+
+    @SerializedName("joined")
+    val joined: Boolean
 )
