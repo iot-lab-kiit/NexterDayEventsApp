@@ -123,6 +123,10 @@ dependencies {
     val paging_version = "3.3.5"
     implementation("androidx.paging:paging-runtime:$paging_version")
     implementation("androidx.paging:paging-compose:$paging_version")
+    // Coil
+    implementation("io.coil-kt:coil-compose:2.5.0")
+
+    implementation ("io.coil-kt:coil-svg:2.4.0")
 
 }
 
