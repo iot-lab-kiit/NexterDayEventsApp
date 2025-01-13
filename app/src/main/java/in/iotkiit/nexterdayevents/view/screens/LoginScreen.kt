@@ -1,5 +1,6 @@
 package `in`.iotkiit.nexterdayevents.view.screens
 
+import android.R.attr.data
 import android.util.Log
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
@@ -30,6 +31,7 @@ fun LoginScreen(
     val context = LocalContext.current
     val token = BuildConfig.FIREBASE_TOKEN
     val verifyTokenState = loginViewModel.verifyTokenState.collectAsState().value
+    var navigated by remember { mutableStateOf(false) }
 
     val launcher = rememberFirebaseAuthLauncher(onAuthComplete = { result ->
         user = result.user
@@ -59,8 +61,14 @@ fun LoginScreen(
             Toast.makeText(context, "Verifying...", Toast.LENGTH_SHORT).show()
         }
         is UiState.Success -> {
-            Toast.makeText(context, "Login successful!", Toast.LENGTH_SHORT).show()
-            onLoginSuccess()
+            LaunchedEffect(verifyTokenState) {
+                if (!navigated) {
+                    navigated = true // Mark navigation as done
+                    onLoginSuccess()
+                    Toast.makeText(context, "Login successful!", Toast.LENGTH_SHORT).show()
+                }
+            }
+
         }
         is UiState.Failed -> {
             val errorMessage = (verifyTokenState as UiState.Failed).message
