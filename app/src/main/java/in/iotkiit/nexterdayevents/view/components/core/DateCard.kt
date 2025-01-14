@@ -26,7 +26,7 @@ import `in`.iotkiit.nexterdayevents.ui.theme.Gray
 import `in`.iotkiit.nexterdayevents.ui.theme.LightGray
 import `in`.iotkiit.nexterdayevents.ui.theme.White
 import `in`.iotkiit.nexterdayevents.ui.theme.metropolisFamily
-import `in`.iotkiit.nexterdayevents.util.DateTimeUtil
+import `in`.iotkiit.nexterdayevents.view.util.DateTimeUtil
 
 @Preview
 @Composable

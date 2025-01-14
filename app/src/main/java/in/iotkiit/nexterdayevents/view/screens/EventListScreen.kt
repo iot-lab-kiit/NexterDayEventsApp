@@ -107,7 +107,7 @@ fun EventListScreen(
                         Log.d("ImageURL", event.images.get(0).url)
                         EventCard(
                             eventName = event.name,
-                            eventDate = event.details[0].from,
+                            eventDate = event.from,
                             societyName = event.society.name,
                             imageUrl = event.images[0].url,
                             venue = ""//todo parse venue here
