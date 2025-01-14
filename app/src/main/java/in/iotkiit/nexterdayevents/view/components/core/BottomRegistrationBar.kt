@@ -26,7 +26,8 @@ import `in`.iotkiit.nexterdayevents.ui.theme.White
 fun BottomRegistrationBar(
     price: Double,
     onRegisterClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    status: Boolean
 ) {
 
 

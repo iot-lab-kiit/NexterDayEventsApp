@@ -114,46 +114,46 @@ fun DateCard(
     modifier: Modifier = Modifier
 ) {
     DateCard(
-        dayOfWeek = DateTimeUtil.formatDayOfWeek(eventDetail.from),
-        dayOfMonth = DateTimeUtil.formatDayOfMonth(eventDetail.from),
-        month = DateTimeUtil.formatMonth(eventDetail.from),
+        dayOfWeek = DateTimeUtil.formatDayOfWeek(eventDetail.from?:""),
+        dayOfMonth = DateTimeUtil.formatDayOfMonth(eventDetail.from?:""),
+        month = DateTimeUtil.formatMonth(eventDetail.from?:""),
         modifier = modifier
     )
 }
 
-// Updated preview with sample data
-@Preview
-@Composable
-private fun DateCardWithEventPreview() {
-    val sampleEvent = Event(
-        id = "1",
-        paid = true,
-        name = "Sample Event",
-        societyId = "1",
-        about = "Sample event",
-        websiteUrl = null,
-        emails = emptyList(),
-        guidelines = emptyList(),
-        phoneNumbers = emptyList(),
-        registrationUrl = null,
-        price = 0.0,
-        from = "2024-05-14T10:00:00Z",
-        to = "2024-05-14T12:00:00Z",
-        participationCount = 0,
-        createdAt = "",
-        updatedAt = "",
-        society = Society(
-            id = "1",
-            name = "Test Society",
-            email = "test@example.com",
-            phoneNumber = "1234567890",
-            websiteUrl = null,
-            createdAt = "",
-            updatedAt = ""
-        ),
-        details = emptyList(),
-        images = emptyList()
-    )
-
-    DateCard(event = sampleEvent)
-}
+//// Updated preview with sample data
+//@Preview
+//@Composable
+//private fun DateCardWithEventPreview() {
+//    val sampleEvent = Event(
+//        id = "1",
+//        paid = true,
+//        name = "Sample Event",
+//        societyId = "1",
+//        about = "Sample event",
+//        websiteUrl = null,
+//        emails = emptyList(),
+//        guidelines = emptyList(),
+//        phoneNumbers = emptyList(),
+//        registrationUrl = null,
+//        price = 0.0,
+//        from = "2024-05-14T10:00:00Z",
+//        to = "2024-05-14T12:00:00Z",
+//        participationCount = 0,
+//        createdAt = "",
+//        updatedAt = "",
+//        society = Society(
+//            id = "1",
+//            name = "Test Society",
+//            email = "test@example.com",
+//            phoneNumber = "1234567890",
+//            websiteUrl = null,
+//            createdAt = "",
+//            updatedAt = ""
+//        ),
+//        details = emptyList(),
+//        images = emptyList()
+//    )
+//
+//    DateCard(event = sampleEvent)
+//}

@@ -127,15 +127,15 @@ fun EventTimeDateVenueCard(
 
 
 // Extension function to create the card directly from EventDetail
-@Composable
-fun EventTimeDateVenueCard(
-    eventDetail: EventDetail,
-    modifier: Modifier = Modifier
-) {
-    EventTimeDateVenueCard(
-        date = DateTimeUtil.formatDate(eventDetail.from),
-        time = DateTimeUtil.formatTime(eventDetail.from),
-        venue = eventDetail.venue.name,
-        modifier = modifier
-    )
-}
+//@Composable
+//fun EventTimeDateVenueCard(
+//    eventDetail: EventDetail,
+//    modifier: Modifier = Modifier
+//) {
+//    EventTimeDateVenueCard(
+//        date = DateTimeUtil.formatDate(eventDetail.from),
+//        time = DateTimeUtil.formatTime(eventDetail.from),
+//        venue = eventDetail.venue.name,
+//        modifier = modifier
+//    )
+//}

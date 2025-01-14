@@ -35,7 +35,6 @@ import `in`.iotkiit.nexterdayevents.navigation.Screen
 import `in`.iotkiit.nexterdayevents.view.components.core.Header
 import `in`.iotkiit.nexterdayevents.view.components.core.TopBar
 import `in`.iotkiit.nexterdayevents.view.components.core.EventCard
-import `in`.iotkiit.nexterdayevents.view.components.home.ImageSlider
 import `in`.iotkiit.nexterdayevents.vm.EventsFetchViewModel
 
 @Composable
@@ -86,9 +85,9 @@ fun EventListScreen(
                 contentPadding = PaddingValues(bottom = 16.dp),
             ) {
 
-                item {
-                    ImageSlider()
-                }
+//                item {
+//                    ImageSlider()
+//                }
 
                 item {
                     Header(
@@ -113,8 +112,10 @@ fun EventListScreen(
                             eventDate = event.from,
                             societyName = event.society.name,
                             imageUrl = event.images[0].url,
-
-                            venue = ""//todo parse venue here
+                            onClick = {
+                                navController.navigate(Screen.EventDetail.route + "/${event.id}")
+                            },
+                            venue = venue
                         )
 
                     }

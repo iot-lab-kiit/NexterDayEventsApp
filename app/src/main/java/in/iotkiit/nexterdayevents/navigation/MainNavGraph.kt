@@ -1,12 +1,12 @@
 package `in`.iotkiit.nexterdayevents.navigation
 
+import androidx.compose.ui.Modifier
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import androidx.navigation.navigation
-import `in`.iotkiit.nexterdayevents.data.list.eventList
 import `in`.iotkiit.nexterdayevents.view.screens.EventDetailScreen
 import `in`.iotkiit.nexterdayevents.view.screens.EventListScreen
 import `in`.iotkiit.nexterdayevents.view.screens.ProfileScreen
@@ -21,17 +21,22 @@ fun NavGraphBuilder.mainNavGraph(navController: NavController) {
                 navController = navController
             )
         }
+        val detailScreen = Screen.EventDetail.route
         composable(
-            Screen.EventDetail.route,
+            "$detailScreen/{eventID}",
             arguments = listOf(
-                navArgument("eventId") { type = NavType.IntType }
+                navArgument("eventID") {
+                    type = NavType.StringType
+                }
             )
-        ) { backStackEntry ->
-            val eventId = backStackEntry.arguments?.getInt("eventId") ?: 0
-            EventDetailScreen(
-                event = eventList[0],
-                navController = navController
-            )
+        ){ backStackEntry ->
+           backStackEntry.arguments?.getString("eventID").let{
+               if(it != null)
+                   EventDetailScreen(
+                       eventId = it,
+                       navController = navController
+                   )
+           }
         }
         composable(Screen.Profile.route) {
             ProfileScreen(

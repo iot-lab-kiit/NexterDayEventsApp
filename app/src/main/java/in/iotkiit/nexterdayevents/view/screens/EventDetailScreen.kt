@@ -1,5 +1,7 @@
 package `in`.iotkiit.nexterdayevents.view.screens
 
+import android.annotation.SuppressLint
+import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -13,6 +15,7 @@ import androidx.compose.material.icons.filled.IosShare
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -20,10 +23,12 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import coil.compose.rememberImagePainter
 import `in`.iotkiit.nexterdayevents.view.components.core.TopBar
 import `in`.iotkiit.nexterdayevents.data.model.Event
+import `in`.iotkiit.nexterdayevents.state.UiState
 import `in`.iotkiit.nexterdayevents.ui.theme.Gray
 import `in`.iotkiit.nexterdayevents.ui.theme.LightGray
 import `in`.iotkiit.nexterdayevents.view.components.core.BottomRegistrationBar
@@ -31,69 +36,132 @@ import `in`.iotkiit.nexterdayevents.view.components.core.Header
 import `in`.iotkiit.nexterdayevents.view.components.detail.EventDescriptionCard
 import `in`.iotkiit.nexterdayevents.view.components.detail.TextBody
 import `in`.iotkiit.nexterdayevents.view.components.detail.VenueCard
+import `in`.iotkiit.nexterdayevents.vm.EventsFetchViewModel
 
+@SuppressLint("UnrememberedMutableState")
 @Composable
 fun EventDetailScreen(
-    event: Event,
+    eventId: String,
     navController: NavController,
     modifier: Modifier = Modifier,
-    onRegisterClick: ((String?) -> Unit)? = null
+    onRegisterClick: ((String?) -> Unit)? = null,
+    eventsFetchViewModel: EventsFetchViewModel = hiltViewModel()
 ) {
     val context = LocalContext.current
 
-    Scaffold(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background),
+    val joinEventState = eventsFetchViewModel.joinEventState.collectAsState().value
 
-        topBar = {
-            TopBar(
-                modifier = modifier,
-                navigationIcon = {
-                    IconButton(
-                        onClick = { navController.popBackStack() }
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = null
-                        )
-                    }
-                },
-                actions = {
-                    IconButton(onClick = { }) {
-                        Icon(
-                            imageVector = Icons.Default.FavoriteBorder,
-                            contentDescription = "Favourite"
-                        )
-                    }
-                    IconButton(onClick = {
-//                        val intent = createWhatsAppIntent(event, context = context)
-//                        context.startActivity(intent)
-                    }) {
-                        Icon(
-                            imageVector = Icons.Default.IosShare,
-                            contentDescription = "Share"
-                        )
-                    }
-                },
-                title = event.name
-            )
-        },
+    val eventState = eventsFetchViewModel.eventById.collectAsState().value
 
-        bottomBar = {
-            BottomRegistrationBar(
-                price = event.price,
-                onRegisterClick = {
-                    onRegisterClick?.invoke(event.registrationUrl)
+    when (joinEventState) {
+
+        is UiState.Success -> {
+                Toast.makeText(context, "Event Joined", Toast.LENGTH_SHORT).show()
+        }
+
+        is UiState.Failed -> {
+            //navigate to form screen, as details is not filled
+        }
+
+        else -> {}
+    }
+
+    when (eventState) {
+        is UiState.Idle -> {
+            eventsFetchViewModel.getEventById(eventId)
+        }
+
+        is UiState.Success -> {
+            val event = eventState.data.data
+            Scaffold(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(MaterialTheme.colorScheme.background),
+
+                topBar = {
+                        TopBar(
+                            modifier = modifier,
+                            navigationIcon = {
+                                IconButton(
+                                    onClick = { navController.popBackStack() }
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                        contentDescription = null
+                                    )
+                                }
+                            },
+                            actions = {
+                                IconButton(onClick = { }) {
+                                    Icon(
+                                        imageVector = Icons.Default.FavoriteBorder,
+                                        contentDescription = "Favourite"
+                                    )
+                                }
+                                IconButton(onClick = {
+                                    // Implement sharing functionality here
+                                }) {
+                                    Icon(
+                                        imageVector = Icons.Default.IosShare,
+                                        contentDescription = "Share"
+                                    )
+                                }
+                            },
+                            title = event!!.name
+                        )
+                },
+
+                bottomBar = {
+                        BottomRegistrationBar(
+                            price = event!!.price,
+                            status = event.joined,
+                            onRegisterClick = {
+                                if(event.paid)
+                                    onRegisterClick?.invoke(event.registrationUrl)
+                                else {
+                                    eventsFetchViewModel.joinEvent(eventId)
+                                }
+                            }
+                        )
                 }
-            )
+            ) { innerPadding ->
+                Surface(
+                    modifier = Modifier.padding(innerPadding)
+                ) {
+                    if (event != null) {
+                        EventDetailBody(event = event)
+                    }
+                }
+            }
         }
-    ) { innerPadding ->
-        Surface(
-            modifier = Modifier.padding(innerPadding)
-        ) {
-            EventDetailBody(event = event)
+
+        is UiState.Loading -> {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(MaterialTheme.colorScheme.background),
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator()
+            }
         }
+
+        is UiState.Failed -> {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(MaterialTheme.colorScheme.background),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = eventState.message ?: "Something went wrong!",
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodyLarge
+                )
+            }
+        }
+
+        else -> {}
     }
 }
 
@@ -214,35 +282,3 @@ fun EventDetailBody(
         }
     }
 }
-
-//fun createWhatsAppIntent(
-//    event: Event,
-//    context: Context
-//): Intent {
-//    val message = """
-//        Event: ${event.name}
-//        Date: ${event.from} - ${event.to}
-//        Venue: ${event.details.firstOrNull()?.venue?.name ?: "Unknown"}
-//    """.trimIndent()
-//
-//    // Convert first image URL to bitmap if available
-//    val bitmap = BitmapFactory.decodeResource(context.resources, R.drawable.poster1) // Fallback image
-//
-//    val file = File(context.cacheDir, "images")
-//    file.mkdirs()
-//    val imageFile = File(file, "shared_image.png")
-//    val fos = FileOutputStream(imageFile)
-//    bitmap.compress(Bitmap.CompressFormat.PNG, 100, fos)
-//    fos.close()
-//
-//    val imageUri: Uri =
-//        FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", imageFile)
-//
-//    return Intent().apply {
-//        action = Intent.ACTION_SEND
-//        putExtra(Intent.EXTRA_TEXT, message)
-//        putExtra(Intent.EXTRA_STREAM, imageUri)
-//        type = "image/png"
-//        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-//    }
-//}
