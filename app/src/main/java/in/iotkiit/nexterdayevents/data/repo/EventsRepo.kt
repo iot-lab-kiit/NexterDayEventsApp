@@ -68,7 +68,7 @@ class EventsRepo @Inject constructor(
                 if (response.success) {
                     emit(UiState.Success(response))
                 } else {
-                    emit(UiState.Success(response))
+                    emit(UiState.Failed(response.message ?: "An unexpected error occurred"))
                 }
             } catch (e: Exception) {
                 emit(UiState.Failed(e.message ?: "An unexpected error occurred"))
