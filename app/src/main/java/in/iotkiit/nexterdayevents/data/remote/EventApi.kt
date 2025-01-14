@@ -21,6 +21,11 @@ interface EventApi {
         @Header("Authorization") accessToken: String
     ) :CustomResponse<PaginatedData<Event>>
 
+    @GET("events?page=1&field=participationCount&direction=desc")
+    suspend fun getAllPopularEvents(
+        @Header("Authorization") accessToken: String
+    ) : Response<CustomResponse<PaginatedData<Event>>>
+
     @GET("events/{id}")
     suspend fun getEventById(
         @Path("id") eventId: String,

@@ -33,6 +33,18 @@ class EventsRepo @Inject constructor(
         }
     }
 
+    suspend fun getPopularEvents(
+        accessToken: String
+    ) : UiState<CustomResponse<PaginatedData<Event>>> {
+        val response = api.getAllPopularEvents(
+            accessToken = accessToken
+        )
+        if(response.isSuccessful)
+            return UiState.Success(response.body()!!)
+        else
+            return UiState.Failed(response.message())
+    }
+
     suspend fun getEventById(
         eventId: String,
         accessToken: String

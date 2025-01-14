@@ -10,6 +10,7 @@ import androidx.paging.cachedIn
 import dagger.hilt.android.lifecycle.HiltViewModel
 import `in`.iotkiit.nexterdayevents.data.model.CustomResponse
 import `in`.iotkiit.nexterdayevents.data.model.Event
+import `in`.iotkiit.nexterdayevents.data.model.PaginatedData
 import `in`.iotkiit.nexterdayevents.data.repo.AuthRepo
 import `in`.iotkiit.nexterdayevents.data.repo.EventsPagingSource
 import `in`.iotkiit.nexterdayevents.data.repo.EventsRepo
@@ -66,6 +67,28 @@ class EventsFetchViewModel @Inject constructor(
                 }
             } catch (e: Exception) {
                 _joinEventState.value = UiState.Failed(e.message ?: "Unable to join event!")
+            }
+        }
+    }
+
+    private val _popularEvents: MutableStateFlow<UiState<CustomResponse<PaginatedData<Event>>>> =
+        MutableStateFlow(UiState.Idle)
+    val popularEvents = _popularEvents.asStateFlow()
+
+    fun getPopularEventList() {
+        getPopularEvents()
+    }
+
+    private fun getPopularEvents() {
+        _popularEvents.value = UiState.Loading
+
+        viewModelScope.launch {
+            try {
+                _popularEvents.value = eventsRepo.getPopularEvents(
+                    accessToken = authRepo.getIdToken()
+                )
+            } catch (e: Exception) {
+                _popularEvents.value = UiState.Failed(e.message ?: "Unable to Fetch Popular Events")
             }
         }
     }
