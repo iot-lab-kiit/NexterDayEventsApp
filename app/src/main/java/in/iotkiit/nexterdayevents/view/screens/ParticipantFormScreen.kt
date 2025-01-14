@@ -38,6 +38,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.navigation.NavController
 import `in`.iotkiit.nexterdayevents.ui.theme.Purple
 import `in`.iotkiit.nexterdayevents.ui.theme.metropolisFamily
 import `in`.iotkiit.nexterdayevents.view.components.core.PrimaryButton
@@ -45,6 +46,7 @@ import `in`.iotkiit.nexterdayevents.vm.ParticipantViewModel
 
 @Composable
 fun ParticipantFormScreen(
+    navController: NavController,
     modifier: Modifier = Modifier,
     viewModel: ParticipantViewModel = hiltViewModel()
 ) {

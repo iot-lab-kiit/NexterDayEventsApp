@@ -9,6 +9,7 @@ import androidx.navigation.navArgument
 import androidx.navigation.navigation
 import `in`.iotkiit.nexterdayevents.view.screens.EventDetailScreen
 import `in`.iotkiit.nexterdayevents.view.screens.EventListScreen
+import `in`.iotkiit.nexterdayevents.view.screens.ParticipantFormScreen
 import `in`.iotkiit.nexterdayevents.view.screens.ProfileScreen
 
 fun NavGraphBuilder.mainNavGraph(navController: NavController) {
@@ -21,6 +22,13 @@ fun NavGraphBuilder.mainNavGraph(navController: NavController) {
                 navController = navController
             )
         }
+
+        composable(Screen.ParticipantForm.route) {
+            ParticipantFormScreen(
+                navController = navController
+            )
+        }
+
         val detailScreen = Screen.EventDetail.route
         composable(
             "$detailScreen/{eventID}",
