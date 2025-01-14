@@ -19,11 +19,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import `in`.iotkiit.nexterdayevents.data.model.Event
+import `in`.iotkiit.nexterdayevents.data.model.EventDetail
+import `in`.iotkiit.nexterdayevents.data.model.Society
 import `in`.iotkiit.nexterdayevents.ui.theme.Gray
 import `in`.iotkiit.nexterdayevents.ui.theme.LightGray
 import `in`.iotkiit.nexterdayevents.ui.theme.White
 import `in`.iotkiit.nexterdayevents.ui.theme.metropolisFamily
-
+import `in`.iotkiit.nexterdayevents.view.util.DateTimeUtil
 
 @Preview
 @Composable
@@ -35,7 +38,7 @@ private fun DateCardPreview() {
     )
 }
 
-
+// Main DateCard component
 @Composable
 fun DateCard(
     dayOfWeek: String,
@@ -88,4 +91,69 @@ fun DateCard(
             )
         }
     }
+}
+
+// Extension function for Event class
+@Composable
+fun DateCard(
+    event: Event,
+    modifier: Modifier = Modifier
+) {
+    DateCard(
+        dayOfWeek = DateTimeUtil.formatDayOfWeek(event.from),
+        dayOfMonth = DateTimeUtil.formatDayOfMonth(event.from),
+        month = DateTimeUtil.formatMonth(event.from),
+        modifier = modifier
+    )
+}
+
+// Extension function for EventDetail class
+@Composable
+fun DateCard(
+    eventDetail: EventDetail,
+    modifier: Modifier = Modifier
+) {
+    DateCard(
+        dayOfWeek = DateTimeUtil.formatDayOfWeek(eventDetail.from),
+        dayOfMonth = DateTimeUtil.formatDayOfMonth(eventDetail.from),
+        month = DateTimeUtil.formatMonth(eventDetail.from),
+        modifier = modifier
+    )
+}
+
+// Updated preview with sample data
+@Preview
+@Composable
+private fun DateCardWithEventPreview() {
+    val sampleEvent = Event(
+        id = "1",
+        paid = true,
+        name = "Sample Event",
+        societyId = "1",
+        about = "Sample event",
+        websiteUrl = null,
+        emails = emptyList(),
+        guidelines = emptyList(),
+        phoneNumbers = emptyList(),
+        registrationUrl = null,
+        price = 0.0,
+        from = "2024-05-14T10:00:00Z",
+        to = "2024-05-14T12:00:00Z",
+        participationCount = 0,
+        createdAt = "",
+        updatedAt = "",
+        society = Society(
+            id = "1",
+            name = "Test Society",
+            email = "test@example.com",
+            phoneNumber = "1234567890",
+            websiteUrl = null,
+            createdAt = "",
+            updatedAt = ""
+        ),
+        details = emptyList(),
+        images = emptyList()
+    )
+
+    DateCard(event = sampleEvent)
 }

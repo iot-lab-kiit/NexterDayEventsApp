@@ -24,6 +24,7 @@ import `in`.iotkiit.nexterdayevents.ui.theme.White
 
 @Composable
 fun BottomRegistrationBar(
+    price: Double,
     onRegisterClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -53,19 +54,21 @@ fun BottomRegistrationBar(
 
 
             // Shows the ticket price
-            TicketPrice(price = "₹200")
+            TicketPrice(price = price.toString())
 
 
             // Register Button
             PrimaryButton(
                 modifier = Modifier,
+                text = "Register",
                 shape = RoundedCornerShape(8.dp),
                 colors = ButtonColors(
                     containerColor = Purple,
                     contentColor = White,
-                    disabledContainerColor = Color.Unspecified,
-                    disabledContentColor = Color.Unspecified
-                )
+                    disabledContainerColor = Color.Gray,
+                    disabledContentColor = White
+                ),
+                onClick = onRegisterClick
             )
         }
     }

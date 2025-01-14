@@ -30,16 +30,18 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import androidx.paging.LoadState
 import androidx.paging.compose.collectAsLazyPagingItems
-import com.omsharma.eventsapp.view.components.core.TopBar
 import `in`.iotkiit.nexterdayevents.R
 import `in`.iotkiit.nexterdayevents.navigation.Screen
 import `in`.iotkiit.nexterdayevents.view.components.core.Header
-import `in`.iotkiit.nexterdayevents.view.components.home.EventCard
+import `in`.iotkiit.nexterdayevents.view.components.core.TopBar
+import `in`.iotkiit.nexterdayevents.view.components.core.EventCard
+import `in`.iotkiit.nexterdayevents.view.components.home.ImageSlider
 import `in`.iotkiit.nexterdayevents.vm.EventsFetchViewModel
 
 @Composable
-fun EventListScreen(navController: NavController,
-                    viewModel: EventsFetchViewModel = hiltViewModel()
+fun EventListScreen(
+    navController: NavController,
+    viewModel: EventsFetchViewModel = hiltViewModel()
 ) {
 
     val eventsList = viewModel.eventsResponse.collectAsLazyPagingItems()
@@ -53,7 +55,8 @@ fun EventListScreen(navController: NavController,
                         modifier = Modifier.padding(horizontal = 8.dp),
                         onClick = {
                             Log.d("EventListScreen", eventsList.toString())
-                            navController.navigate(Screen.Profile.route) }
+                            navController.navigate(Screen.Profile.route)
+                        }
                     ) {
                         Surface(
                             color = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -84,6 +87,10 @@ fun EventListScreen(navController: NavController,
             ) {
 
                 item {
+                    ImageSlider()
+                }
+
+                item {
                     Header(
                         text = "Upcoming Events",
                         modifier = Modifier.padding(
@@ -103,10 +110,13 @@ fun EventListScreen(navController: NavController,
                         else "N/A"
                         EventCard(
                             eventName = event.name,
-                            eventDate = "Wed, 18 Dec, 2024",
+                            eventDate = event.from,
                             societyName = event.society.name,
                             imageUrl = event.images[0].url,
-                            venue = venue)
+
+                            venue = ""//todo parse venue here
+                        )
+
                     }
                     Log.d("EventListScreen", event.toString())
                 }

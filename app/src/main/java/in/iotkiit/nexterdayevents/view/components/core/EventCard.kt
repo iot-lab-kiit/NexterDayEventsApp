@@ -1,4 +1,4 @@
-package `in`.iotkiit.nexterdayevents.view.components.home
+package `in`.iotkiit.nexterdayevents.view.components.core
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -23,17 +23,16 @@ import androidx.compose.ui.unit.sp
 import `in`.iotkiit.nexterdayevents.ui.theme.LightGray
 import `in`.iotkiit.nexterdayevents.ui.theme.White
 import `in`.iotkiit.nexterdayevents.ui.theme.metropolisFamily
-import `in`.iotkiit.nexterdayevents.view.components.core.DateCard
-import `in`.iotkiit.nexterdayevents.view.components.core.ShimmerImage
+import `in`.iotkiit.nexterdayevents.view.util.DateTimeUtil
 
 @Composable
 fun EventCard(
     modifier: Modifier = Modifier,
-    eventName: String,
-    eventDate: String,
-    societyName: String,
+    eventName: String?,
+    eventDate: String?,
+    societyName: String?,
     imageUrl: String,
-    venue: String,
+    venue: String?,
     onClick: () -> Unit = {}
 ) {
     Column(
@@ -54,16 +53,20 @@ fun EventCard(
 
 @Composable
 fun EventImage(imageUrl: String) {
-    ShimmerImage(imgUrl = imageUrl,
-        modifier = Modifier.fillMaxSize().aspectRatio(1f))
+    ShimmerImage(
+        imgUrl = imageUrl,
+        modifier = Modifier
+            .fillMaxSize()
+            .aspectRatio(1f)
+    )
 }
 
 @Composable
 fun EventDetailsOverlay(
-    eventName: String,
-    eventDate: String,
-    societyName: String,
-    venue: String
+    eventName: String?,
+    eventDate: String?,
+    societyName: String?,
+    venue: String?
 ) {
     Row(
         modifier = Modifier
@@ -71,39 +74,47 @@ fun EventDetailsOverlay(
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        DateCard(
-            dayOfWeek = eventDate.split(", ")[0],
-            dayOfMonth = eventDate.split(", ")[1].split(" ")[0],
-            month = eventDate.split(", ")[1].split(" ")[1]
-        )
+        eventDate?.let { date ->
+            DateCard(
+                dayOfWeek = DateTimeUtil.formatDayOfWeek(date),
+                dayOfMonth = DateTimeUtil.formatDayOfMonth(date),
+                month = DateTimeUtil.formatMonth(date),
+            )
+        }
         Column(
             modifier = Modifier.padding(start = 12.dp),
             verticalArrangement = Arrangement.Center
         ) {
-            Text(
-                text = eventName,
-                fontFamily = metropolisFamily,
-                fontSize = 18.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onBackground,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            Text(
-                text = venue,
-                fontFamily = metropolisFamily,
-                fontSize = 14.sp,
-                lineHeight = 18.sp,
-                color = LightGray,
-            )
-            Text(
-                text = "By: $societyName",
-                fontFamily = metropolisFamily,
-                fontSize = 14.sp,
-                color = White,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
+            if (eventName != null) {
+                Text(
+                    text = eventName,
+                    fontFamily = metropolisFamily,
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            if (venue != null) {
+                Text(
+                    text = venue,
+                    fontFamily = metropolisFamily,
+                    fontSize = 14.sp,
+                    lineHeight = 18.sp,
+                    color = LightGray,
+                )
+            }
+            if (societyName != null) {
+                Text(
+                    text = "By: $societyName",
+                    fontFamily = metropolisFamily,
+                    fontSize = 14.sp,
+                    color = White,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
         }
     }
 }
