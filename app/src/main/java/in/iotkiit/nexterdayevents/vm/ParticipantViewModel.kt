@@ -1,6 +1,9 @@
 package `in`.iotkiit.nexterdayevents.vm
 
 import android.util.Log
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -21,9 +24,40 @@ class ParticipantViewModel @Inject constructor(
     private val authRepo: AuthRepo
 ) : ViewModel() {
 
-    private val _getProfileState: MutableStateFlow<UiState<CustomResponse<Participant>>> =
-        MutableStateFlow(UiState.Idle)
+    private val _getProfileState =
+        MutableStateFlow<UiState<CustomResponse<Participant>>>(UiState.Idle)
     val getProfileState = _getProfileState.asStateFlow()
+
+    var name by mutableStateOf("")
+        private set
+    var branch by mutableStateOf("")
+        private set
+    var phoneNumber by mutableStateOf("")
+        private set
+    var whatsappNumber by mutableStateOf("")
+        private set
+    var studyYear by mutableStateOf("")
+        private set
+
+    fun updateName(value: String) {
+        name = value
+    }
+
+    fun updateBranch(value: String) {
+        branch = value
+    }
+
+    fun updatePhoneNumber(value: String) {
+        phoneNumber = value
+    }
+
+    fun updateWhatsappNumber(value: String) {
+        whatsappNumber = value
+    }
+
+    fun updateStudyYear(value: String) {
+        studyYear = value
+    }
 
     fun getUserProfile() {
         _getProfileState.value = UiState.Loading
@@ -41,13 +75,19 @@ class ParticipantViewModel @Inject constructor(
         }
     }
 
-    private val _updateProfileState: MutableStateFlow<UiState<CustomResponse<Participant>>> =
-        MutableStateFlow(UiState.Idle)
-    val updateProfileState = _updateProfileState.value
+    private val _updateProfileState =
+        MutableStateFlow<UiState<CustomResponse<Unit>>>(UiState.Idle)
+    val updateProfileState = _updateProfileState.asStateFlow()
 
-    fun updateUserProfile(
-        participantDetailRequest: ParticipantDetailRequest
-    ) {
+    fun submitProfile() {
+        val participantDetailRequest = ParticipantDetailRequest(
+            name = name,
+            branch = branch,
+            phoneNumber = phoneNumber,
+            whatsappNumber = whatsappNumber,
+            studyYear = studyYear.toIntOrNull() ?: 1
+        )
+
         _updateProfileState.value = UiState.Loading
         viewModelScope.launch {
             try {
@@ -55,6 +95,7 @@ class ParticipantViewModel @Inject constructor(
                     authRepo.getIdToken(),
                     participantDetailRequest
                 ).collect { response ->
+                    _updateProfileState.value = response
                     Log.d("Update Profile", "$response")
                 }
             } catch (e: Exception) {
@@ -62,5 +103,4 @@ class ParticipantViewModel @Inject constructor(
             }
         }
     }
-
 }
