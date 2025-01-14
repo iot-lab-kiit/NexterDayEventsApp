@@ -104,14 +104,19 @@ fun EventListScreen(
                 items(eventsList.itemCount) { index ->
                     val event = eventsList[index]
                     event?.let {
-                        Log.d("ImageURL", event.images.get(0).url)
+                        Log.d("ImageURL", event.images[0].url)
+                        val venue = if(event.details.get(0).venue != null)
+                            event.details[0].venue!!.name
+                        else "N/A"
                         EventCard(
                             eventName = event.name,
                             eventDate = event.from,
                             societyName = event.society.name,
                             imageUrl = event.images[0].url,
+
                             venue = ""//todo parse venue here
                         )
+
                     }
                     Log.d("EventListScreen", event.toString())
                 }

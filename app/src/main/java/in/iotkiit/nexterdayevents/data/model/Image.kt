@@ -7,8 +7,5 @@ data class Image(
     val url: String,
 
     @SerializedName("key")
-    val key: String,
-
-    @SerializedName("eventId")
-    val eventId: String
+    val key: String
 )
