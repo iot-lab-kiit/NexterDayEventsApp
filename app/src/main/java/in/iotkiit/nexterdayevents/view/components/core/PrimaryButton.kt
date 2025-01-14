@@ -1,6 +1,5 @@
 package `in`.iotkiit.nexterdayevents.view.components.core
 
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
@@ -17,7 +16,7 @@ import `in`.iotkiit.nexterdayevents.ui.theme.metropolisFamily
 @Composable
 fun PrimaryButton(
     modifier: Modifier = Modifier,
-    text: String = "Register",
+    text: String,
     shape: Shape,
     colors: ButtonColors,
     onClick: () -> Unit = {}
@@ -26,10 +25,10 @@ fun PrimaryButton(
 
     // Button
     Button(
-        onClick = onClick,
         shape = shape,
         colors = colors,
-        modifier = modifier
+        modifier = modifier,
+        onClick = onClick,
     ) {
         Text(
             text = text,

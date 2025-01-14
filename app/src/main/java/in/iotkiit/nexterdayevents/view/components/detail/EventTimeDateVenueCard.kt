@@ -25,11 +25,13 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import `in`.iotkiit.nexterdayevents.data.model.EventDetail
 import `in`.iotkiit.nexterdayevents.ui.theme.Gray
+import `in`.iotkiit.nexterdayevents.util.DateTimeUtil
 
 @Preview(showBackground = true)
 @Composable
-private fun EventPreview() {
+private fun EventTimeDateVenueCardPreview() {
     EventTimeDateVenueCard(
         date = "14 Dec 2024",
         time = "6:00 PM",
@@ -37,6 +39,7 @@ private fun EventPreview() {
     )
 }
 
+// Original component that accepts simple string parameters
 @Composable
 fun EventTimeDateVenueCard(
     date: String,
@@ -119,4 +122,20 @@ fun EventTimeDateVenueCard(
             }
         }
     }
+}
+
+
+
+// Extension function to create the card directly from EventDetail
+@Composable
+fun EventTimeDateVenueCard(
+    eventDetail: EventDetail,
+    modifier: Modifier = Modifier
+) {
+    EventTimeDateVenueCard(
+        date = DateTimeUtil.formatDate(eventDetail.from),
+        time = DateTimeUtil.formatTime(eventDetail.from),
+        venue = eventDetail.venue.name,
+        modifier = modifier
+    )
 }

@@ -1,4 +1,4 @@
-package `in`.iotkiit.nexterdayevents.view.components.home
+package `in`.iotkiit.nexterdayevents.view.components.core
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -23,17 +23,15 @@ import androidx.compose.ui.unit.sp
 import `in`.iotkiit.nexterdayevents.ui.theme.LightGray
 import `in`.iotkiit.nexterdayevents.ui.theme.White
 import `in`.iotkiit.nexterdayevents.ui.theme.metropolisFamily
-import `in`.iotkiit.nexterdayevents.view.components.core.DateCard
-import `in`.iotkiit.nexterdayevents.view.components.core.ShimmerImage
 
 @Composable
 fun EventCard(
     modifier: Modifier = Modifier,
-    eventName: String,
-    eventDate: String,
-    societyName: String,
+    eventName: String?,
+    eventDate: String?,
+    societyName: String?,
     imageUrl: String,
-    venue: String,
+    venue: String?,
     onClick: () -> Unit = {}
 ) {
     Column(
@@ -47,15 +45,21 @@ fun EventCard(
         Row(
             modifier = Modifier.fillMaxWidth()
         ) {
-            EventDetailsOverlay(eventName, eventDate, societyName, venue)
+            if (eventName != null && eventDate != null && societyName != null && venue != null) {
+                EventDetailsOverlay(eventName, eventDate, societyName, venue)
+            }
         }
     }
 }
 
 @Composable
 fun EventImage(imageUrl: String) {
-    ShimmerImage(imgUrl = imageUrl,
-        modifier = Modifier.fillMaxSize().aspectRatio(1f))
+    ShimmerImage(
+        imgUrl = imageUrl,
+        modifier = Modifier
+            .fillMaxSize()
+            .aspectRatio(1f)
+    )
 }
 
 @Composable
