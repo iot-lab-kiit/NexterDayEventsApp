@@ -1,6 +1,5 @@
 package `in`.iotkiit.nexterdayevents.data.repo
 
-import android.util.Log
 import `in`.iotkiit.nexterdayevents.data.model.CustomResponse
 import `in`.iotkiit.nexterdayevents.data.model.Event
 import `in`.iotkiit.nexterdayevents.data.model.PaginatedData
@@ -35,7 +34,7 @@ class EventsRepo @Inject constructor(
     suspend fun getEventById(
         eventId: String,
         accessToken: String
-    ) : Flow<UiState<CustomResponse<Event>>> {
+    ): Flow<UiState<CustomResponse<Event>>> {
         return flow {
             try {
                 emit(UiState.Loading)
@@ -59,22 +58,103 @@ class EventsRepo @Inject constructor(
     suspend fun joinEvent(
         eventId: String,
         accessToken: String
-    ) : Flow<UiState<CustomResponse<Unit>>> {
+    ): Flow<UiState<CustomResponse<Unit>>> {
         return flow {
             try {
                 emit(UiState.Loading)
 
                 val response = api.joinEvent(eventId, accessToken)
 
-                if(response.success) {
+                if (response.success) {
                     emit(UiState.Success(response))
                 } else {
                     emit(UiState.Success(response))
                 }
-            }
-            catch (e: Exception) {
+            } catch (e: Exception) {
                 emit(UiState.Failed(e.message ?: "An unexpected error occurred"))
             }
         }
     }
+
+    suspend fun getAllJoinedEvents(
+        page: Int,
+        field: String,
+        direction: String,
+        accessToken: String
+    ): CustomResponse<PaginatedData<Event>>? {
+        return try {
+            api.getAllJoinedEvents(
+                page = page,
+                field = field,
+                direction = direction,
+                accessToken = accessToken
+            )
+        } catch (e: Exception) {
+            e.printStackTrace()
+            null
+        }
+    }
+
+    suspend fun getAllFavoriteEvents(
+        page: Int,
+        field: String,
+        direction: String,
+        accessToken: String
+    ): CustomResponse<PaginatedData<Event>> {
+        return try {
+            api.getAllFavoriteEvents(
+                page = page,
+                field = field,
+                direction = direction,
+                accessToken = accessToken
+            )
+        } catch (e: Exception) {
+            e.printStackTrace()
+            CustomResponse(
+                success = false,
+                message = e.message ?: "An unexpected error occurred",
+                data = null
+            )
+        }
+    }
+
+
+    suspend fun favoriteEvent(
+        eventId: String,
+        accessToken: String
+    ): Flow<UiState<CustomResponse<Unit>>> {
+        return flow {
+            try {
+                emit(UiState.Loading)
+                val response = api.favoriteEvent(eventId, accessToken)
+                if (response.success) {
+                    emit(UiState.Success(response))
+                } else {
+                    emit(UiState.Failed(response.message ?: "Failed to favorite event"))
+                }
+            } catch (e: Exception) {
+                emit(UiState.Failed(e.message ?: "An unexpected error occurred"))
+            }
+        }
+    }
+
+    suspend fun unfavoriteEvent(
+        eventId: String,
+        accessToken: String
+    ): Flow<UiState<CustomResponse<Unit>>> {
+        return flow {
+            try {
+                emit(UiState.Loading)
+                val response = api.unfavoriteEvent(eventId, accessToken)
+                if (response.success) {
+                    emit(UiState.Success(response))
+                } else {
+                    emit(UiState.Failed(response.message ?: "Failed to unfavorite event"))
+                }
+            } catch (e: Exception) {
+                emit(UiState.Failed(e.message ?: "An unexpected error occurred"))
+            }
+        }
+    }
+
 }
