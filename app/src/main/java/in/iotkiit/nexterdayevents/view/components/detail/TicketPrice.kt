@@ -12,8 +12,8 @@ import `in`.iotkiit.nexterdayevents.ui.theme.metropolisFamily
 
 @Composable
 fun TicketPrice(
-    companionText: String = "Starts from",
-    price: String = "Free",
+    price: String,
+    companionText: String = "Amount",
     modifier: Modifier = Modifier
 ) {
     Column(

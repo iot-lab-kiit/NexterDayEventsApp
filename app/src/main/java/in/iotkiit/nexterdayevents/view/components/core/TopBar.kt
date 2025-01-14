@@ -1,4 +1,4 @@
-package com.omsharma.eventsapp.view.components.core
+package `in`.iotkiit.nexterdayevents.view.components.core
 
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
