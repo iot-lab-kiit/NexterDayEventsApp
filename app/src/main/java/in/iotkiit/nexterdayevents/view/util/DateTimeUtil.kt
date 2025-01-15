@@ -8,43 +8,39 @@ import java.util.Locale
 object DateTimeUtil {
     private val zoneId = ZoneId.systemDefault()
 
-    // Format: "14 Dec 2024"
-    fun formatDate(isoDateTime: String): String {
+    // Generalized formatter to get any date-time component
+    fun formatDateTime(isoDateTime: String, pattern: String): String {
         val instant = Instant.parse(isoDateTime)
-        val formatter = DateTimeFormatter.ofPattern("dd MMM yyyy", Locale.ENGLISH)
+        val formatter = DateTimeFormatter.ofPattern(pattern, Locale.ENGLISH)
             .withZone(zoneId)
         return formatter.format(instant)
     }
 
-    // Format: "6:00 PM"
-    fun formatTime(isoDateTime: String): String {
-        val instant = Instant.parse(isoDateTime)
-        val formatter = DateTimeFormatter.ofPattern("h:mm a", Locale.ENGLISH)
-            .withZone(zoneId)
-        return formatter.format(instant)
-    }
+    // Specific utility functions for common use cases
 
-    // Format: "Sat"
-    fun formatDayOfWeek(isoDateTime: String): String {
-        val instant = Instant.parse(isoDateTime)
-        val formatter = DateTimeFormatter.ofPattern("EEE", Locale.ENGLISH)
-            .withZone(zoneId)
-        return formatter.format(instant)
-    }
+    // "18"
+    fun getDayOfMonth(isoDateTime: String): String =
+        formatDateTime(isoDateTime, "dd")
 
-    // Format: "14"
-    fun formatDayOfMonth(isoDateTime: String): String {
-        val instant = Instant.parse(isoDateTime)
-        val formatter = DateTimeFormatter.ofPattern("dd", Locale.ENGLISH)
-            .withZone(zoneId)
-        return formatter.format(instant)
-    }
+    // "Jan"
+    fun getMonthAbbreviation(isoDateTime: String): String =
+        formatDateTime(isoDateTime, "MMM")
 
-    // Format: "Dec"
-    fun formatMonth(isoDateTime: String): String {
-        val instant = Instant.parse(isoDateTime)
-        val formatter = DateTimeFormatter.ofPattern("MMM", Locale.ENGLISH)
-            .withZone(zoneId)
-        return formatter.format(instant)
-    }
+    // "2025"
+    fun getYear(isoDateTime: String): String =
+        formatDateTime(isoDateTime, "yyyy")
+
+    // "Sun"
+    fun getDayOfWeekAbbreviation(isoDateTime: String): String =
+        formatDateTime(isoDateTime, "EEE")
+
+    // Additional helpers for common formats
+
+    // "14 Dec 2024"
+    fun getFormattedDate(isoDateTime: String): String =
+        formatDateTime(isoDateTime, "dd MMM yyyy")
+
+    // "6:00 PM"
+    fun getFormattedTime(isoDateTime: String): String =
+        formatDateTime(isoDateTime, "h:mm a")
 }

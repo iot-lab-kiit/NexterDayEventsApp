@@ -24,10 +24,9 @@ fun EventDescriptionCard(
     shape: Shape,
     backgroundColor: Color,
     label: String,
-    description: String,
+    descriptions: List<String>,
     modifier: Modifier = Modifier
 ) {
-
     Row(
         modifier = modifier
     ) {
@@ -45,6 +44,7 @@ fun EventDescriptionCard(
             horizontalAlignment = Alignment.Start
         ) {
 
+            // Title or label
             Text(
                 text = label,
                 style = MaterialTheme.typography.bodySmall,
@@ -52,18 +52,18 @@ fun EventDescriptionCard(
                 modifier = Modifier.padding(4.dp)
             )
 
-            Text(
-                text = description,
-                style = MaterialTheme.typography.headlineSmall,
-                color = Color.White,
-                modifier = Modifier.padding(4.dp)
-            )
+            // Display multiple descriptions
+            descriptions.forEach { description ->
+                Text(
+                    text = description,
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = Color.White,
+                    modifier = Modifier.padding(4.dp)
+                )
+            }
         }
-
     }
-
 }
-
 
 
 @Composable

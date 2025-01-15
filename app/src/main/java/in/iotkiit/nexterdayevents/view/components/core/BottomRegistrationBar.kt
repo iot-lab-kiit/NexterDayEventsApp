@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import `in`.iotkiit.nexterdayevents.view.components.detail.TicketPrice
 import `in`.iotkiit.nexterdayevents.ui.theme.Purple
 import `in`.iotkiit.nexterdayevents.ui.theme.White
+import `in`.iotkiit.nexterdayevents.view.util.toCurrencyStringWithRupee
 
 @Composable
 fun BottomRegistrationBar(
@@ -54,8 +55,12 @@ fun BottomRegistrationBar(
         ) {
 
 
-            // Shows the ticket price
-            TicketPrice(price = price.toString())
+            // Shows the ticket price or "Free"
+            val ticketPriceText = if (price == 0.0) "Free" else price.toCurrencyStringWithRupee()
+            TicketPrice(
+                price = ticketPriceText,
+                companionText = "Ticket Price"
+            )
 
 
             // Register Button
