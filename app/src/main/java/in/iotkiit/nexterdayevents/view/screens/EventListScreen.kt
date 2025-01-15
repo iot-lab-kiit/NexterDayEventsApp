@@ -26,6 +26,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -36,12 +37,14 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import androidx.paging.LoadState
 import androidx.paging.compose.collectAsLazyPagingItems
+import coil.compose.rememberAsyncImagePainter
+import com.google.firebase.auth.FirebaseAuth
 import `in`.iotkiit.nexterdayevents.R
 import `in`.iotkiit.nexterdayevents.navigation.Screen
 import `in`.iotkiit.nexterdayevents.state.UiState
+import `in`.iotkiit.nexterdayevents.view.components.core.EventCard
 import `in`.iotkiit.nexterdayevents.view.components.core.Header
 import `in`.iotkiit.nexterdayevents.view.components.core.TopBar
-import `in`.iotkiit.nexterdayevents.view.components.core.EventCard
 import `in`.iotkiit.nexterdayevents.vm.EventsFetchViewModel
 import kotlin.math.min
 
@@ -50,15 +53,17 @@ fun EventListScreen(
     navController: NavController,
     viewModel: EventsFetchViewModel = hiltViewModel()
 ) {
+    val user = remember { FirebaseAuth.getInstance().currentUser }
+    val displayName = user?.displayName ?: "User"
+    val profileImageUrl = user?.photoUrl?.toString()
 
     val eventsList = viewModel.eventsResponse.collectAsLazyPagingItems()
-
     val popularEventsState = viewModel.popularEvents.collectAsState().value
 
     Scaffold(
         topBar = {
             TopBar(
-                title = " 👋  Hi, User007!",
+                title = " 👋  Hi, $displayName!",
                 actions = {
                     IconButton(
                         modifier = Modifier.padding(horizontal = 8.dp),
@@ -71,11 +76,19 @@ fun EventListScreen(
                             color = MaterialTheme.colorScheme.surfaceContainerHigh,
                             shape = CircleShape
                         ) {
-                            Image(
-                                painter = painterResource(R.drawable.profile),
-                                contentDescription = "Profile Icon",
-                                modifier = Modifier.size(32.dp)
-                            )
+                            if (profileImageUrl != null) {
+                                Image(
+                                    painter = rememberAsyncImagePainter(profileImageUrl),
+                                    contentDescription = "Profile Icon",
+                                    modifier = Modifier.size(32.dp)
+                                )
+                            } else {
+                                Image(
+                                    painter = painterResource(R.drawable.profile),
+                                    contentDescription = "Profile Icon",
+                                    modifier = Modifier.size(32.dp)
+                                )
+                            }
                         }
                     }
                 }
@@ -117,11 +130,13 @@ fun EventListScreen(
                     is UiState.Idle -> {
                         viewModel.getPopularEventList()
                     }
+
                     is UiState.Loading -> {
                         item {
                             CircularProgressIndicator()
                         }
                     }
+
                     is UiState.Success -> {
                         val popularEvents = popularEventsState.data.data!!.data
                         item {
@@ -135,7 +150,7 @@ fun EventListScreen(
                                     val popularEvent = popularEvents[index]
                                     popularEvent.let {
                                         Log.d("ImageURL", popularEvent.images[0].url)
-                                        val venue = if(popularEvent.details.get(0).venue != null)
+                                        val venue = if (popularEvent.details.get(0).venue != null)
                                             popularEvent.details[0].venue!!.name
                                         else "N/A"
                                         EventCard(
@@ -159,7 +174,9 @@ fun EventListScreen(
                             Spacer(modifier = Modifier.height(16.dp))
 
                         }
-                    } else -> {}
+                    }
+
+                    else -> {}
                 }
 
                 item {
@@ -177,7 +194,7 @@ fun EventListScreen(
                     val event = eventsList[index]
                     event?.let {
                         Log.d("ImageURL", event.images[0].url)
-                        val venue = if(event.details.get(0).venue != null)
+                        val venue = if (event.details.get(0).venue != null)
                             event.details[0].venue!!.name
                         else "N/A"
                         EventCard(

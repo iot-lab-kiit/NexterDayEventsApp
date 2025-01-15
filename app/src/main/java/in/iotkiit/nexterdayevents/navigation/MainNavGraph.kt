@@ -1,6 +1,5 @@
 package `in`.iotkiit.nexterdayevents.navigation
 
-import androidx.compose.ui.Modifier
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavType
@@ -37,18 +36,24 @@ fun NavGraphBuilder.mainNavGraph(navController: NavController) {
                     type = NavType.StringType
                 }
             )
-        ){ backStackEntry ->
-           backStackEntry.arguments?.getString("eventID").let{
-               if(it != null)
-                   EventDetailScreen(
-                       eventId = it,
-                       navController = navController
-                   )
-           }
+        ) { backStackEntry ->
+            backStackEntry.arguments?.getString("eventID").let {
+                if (it != null)
+                    EventDetailScreen(
+                        eventId = it,
+                        navController = navController
+                    )
+            }
         }
         composable(Screen.Profile.route) {
             ProfileScreen(
-                onBackClick = { navController.popBackStack() }
+                navController = navController,
+                onBackClick = { navController.popBackStack() },
+                onLogOutClick = {
+                    navController.navigate("login_graph") {
+                        popUpTo("main") { inclusive = true }
+                    }
+                }
             )
         }
     }

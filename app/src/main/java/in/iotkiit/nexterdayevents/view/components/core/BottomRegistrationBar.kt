@@ -30,8 +30,6 @@ fun BottomRegistrationBar(
     modifier: Modifier = Modifier,
     status: Boolean
 ) {
-
-
     Surface(
         modifier = modifier
             .fillMaxWidth()
@@ -62,11 +60,12 @@ fun BottomRegistrationBar(
                 companionText = "Ticket Price"
             )
 
+            val buttonText = if (status) "Joined" else "Register"
 
             // Register Button
             PrimaryButton(
                 modifier = Modifier,
-                text = "Register",
+                text = buttonText,
                 shape = RoundedCornerShape(8.dp),
                 colors = ButtonColors(
                     containerColor = Purple,
@@ -74,6 +73,7 @@ fun BottomRegistrationBar(
                     disabledContainerColor = Color.Gray,
                     disabledContentColor = White
                 ),
+                enabled = !status,
                 onClick = onRegisterClick
             )
         }
