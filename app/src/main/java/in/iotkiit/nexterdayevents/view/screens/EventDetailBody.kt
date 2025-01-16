@@ -97,9 +97,15 @@ fun EventDetailBody(
 
             // About the Event Section
             item {
+
+                Spacer(modifier = Modifier.height(20.dp))
+
                 Header(
                     text = "About the Event",
-                    modifier = Modifier
+                    modifier = Modifier.padding(
+                        end = 16.dp,
+                        top = 16.dp,
+                    )
                 )
             }
             item { TextBody(event.about) }
