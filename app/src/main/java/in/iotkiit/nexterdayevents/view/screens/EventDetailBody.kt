@@ -17,7 +17,6 @@ import androidx.compose.material.icons.outlined.Badge
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.Phone
 import androidx.compose.material.icons.outlined.Place
-import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -92,9 +91,6 @@ fun EventDetailBody(
                 )
             }
 
-            // Spacer after time/date/venue card
-            item { Spacer(modifier = Modifier.height(20.dp)) }
-
             // About the Event Section
             item {
 
@@ -107,11 +103,11 @@ fun EventDetailBody(
                         top = 16.dp,
                     )
                 )
-            }
-            item { TextBody(event.about) }
 
-            // Spacer after about section
-            item { Spacer(modifier = Modifier.height(20.dp)) }
+                TextBody(event.about)
+
+                Spacer(modifier = Modifier.height(20.dp))
+            }
 
             // Event Tabs or Single Day Details
             if (event.calculateEventDuration() > 1) {
@@ -129,14 +125,7 @@ fun EventDetailBody(
                         }",
                         detail.about.orEmpty()
                     )
-                    EventDescriptionCard(
-                        icon = Icons.Outlined.Schedule,
-                        iconColor = LightGray,
-                        shape = RoundedCornerShape(12.dp),
-                        backgroundColor = DarkGray,
-                        label = detail.type ?: "Session",
-                        descriptions = descriptions
-                    )
+
                     detail.venue?.let {
                         EventDescriptionCard(
                             icon = Icons.Outlined.Place,
@@ -150,14 +139,16 @@ fun EventDetailBody(
                 }
             }
 
-            // Spacer after details
-            item { Spacer(modifier = Modifier.height(24.dp)) }
 
-            // Contact Details Section
             item {
+                Spacer(modifier = Modifier.height(48.dp))
+
                 Header(
                     text = "Organizer Details",
-                    modifier = Modifier
+                    modifier = Modifier.padding(
+                        end = 16.dp,
+                        top = 16.dp,
+                    )
                 )
             }
 
@@ -170,6 +161,8 @@ fun EventDetailBody(
                     label = "Organizer",
                     descriptions = listOf(event.society.name)
                 )
+
+                Spacer(modifier = Modifier.height(12.dp))
             }
 
             // Website
@@ -182,6 +175,8 @@ fun EventDetailBody(
                     label = "Website",
                     descriptions = listOf(event.websiteUrl)
                 )
+
+                Spacer(modifier = Modifier.height(12.dp))
             }
 
 
@@ -195,6 +190,8 @@ fun EventDetailBody(
                     label = "Email",
                     descriptions = event.emails
                 )
+
+                Spacer(modifier = Modifier.height(12.dp))
             }
 
             item {
@@ -206,19 +203,26 @@ fun EventDetailBody(
                     label = "Call us",
                     descriptions = event.phoneNumbers
                 )
+
             }
 
-
-            // Spacer after contact details
-            item { Spacer(modifier = Modifier.height(40.dp)) }
 
             // Guidelines Section
             if (event.guidelines.isNotEmpty()) {
                 item {
-                    Header(text = "Guidelines")
+
+                    Spacer(modifier = Modifier.height(20.dp))
+
+                    Header(
+                        text = "Guidelines",
+                        modifier = Modifier.padding(
+                            end = 16.dp,
+                            top = 16.dp,
+                        )
+                    )
                 }
-                items(event.guidelines) { guideline ->
-                    TextBody(guideline)
+                items(event.guidelines.size) { index ->
+                    TextBody("${index + 1}. ${event.guidelines[index]}")
                 }
             }
         }

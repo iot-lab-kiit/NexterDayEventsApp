@@ -3,10 +3,8 @@ package `in`.iotkiit.nexterdayevents.view.components.detail
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -21,7 +19,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import `in`.iotkiit.nexterdayevents.ui.theme.metropolisFamily
 
-
 @Composable
 fun EventDescriptionCard(
     icon: ImageVector,
@@ -32,57 +29,45 @@ fun EventDescriptionCard(
     descriptions: List<String?>,
     modifier: Modifier = Modifier
 ) {
-    Column(
-        modifier = Modifier.padding(8.dp)
+    Row(
+        verticalAlignment = Alignment.Top,
+        horizontalArrangement = Arrangement.Start,
+        modifier = Modifier
+            .padding(4.dp)
+            .fillMaxWidth(),
     ) {
-        Row(
-            horizontalArrangement = Arrangement.Start,
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = modifier
-        ) {
-            EventDetailIcon(
-                shape = shape,
-                backgroundColor = backgroundColor,
-                icon = icon,
-                iconColor = iconColor,
-                modifier = Modifier.padding(8.dp)
-            )
+        EventDetailIcon(
+            shape = shape,
+            backgroundColor = backgroundColor,
+            icon = icon,
+            iconColor = iconColor,
+            modifier = modifier.padding(4.dp)
+        )
 
-            // Title or label
+        Column(
+            verticalArrangement = Arrangement.Top,
+            horizontalAlignment = Alignment.Start,
+            modifier = Modifier.padding(horizontal = 8.dp)
+        ) {
             Text(
                 text = label,
                 color = Color.Gray,
-                fontWeight = FontWeight.SemiBold,
                 fontFamily = metropolisFamily,
-                fontSize = 14.sp,
-                modifier = Modifier.padding(4.dp)
+                fontSize = 12.sp,
+                modifier = Modifier.padding(horizontal = 4.dp)
             )
-        }
 
-        Row {
-            Spacer(modifier = Modifier.width(16.dp))
-
-
-            // Display multiple descriptions
-            descriptions.forEach { description ->
-                if (description != null) {
-                    Text(
-                        text = description,
-                        fontSize = 14.sp,
-                        fontFamily = metropolisFamily,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White,
-                        modifier = Modifier.padding(horizontal = 4.dp)
-                    )
-                }
-
-                // Add a spacer between descriptions
-                Spacer(modifier = Modifier.height(8.dp))
-            }
+            Text(
+                text = descriptions.filterNotNull().joinToString(", "),
+                fontSize = 13.sp,
+                fontFamily = metropolisFamily,
+                fontWeight = FontWeight.SemiBold,
+                color = Color.White,
+                modifier = Modifier.padding(horizontal = 4.dp)
+            )
         }
     }
 }
-
 
 @Composable
 fun EventDetailIcon(
@@ -92,16 +77,15 @@ fun EventDetailIcon(
     iconColor: Color,
     modifier: Modifier = Modifier
 ) {
-
     Surface(
-        modifier = modifier,
+        modifier = Modifier,
         shape = shape,
         color = backgroundColor,
     ) {
         Icon(
             imageVector = icon,
             contentDescription = null,
-            modifier = Modifier.padding(8.dp),
+            modifier = modifier.padding(8.dp),
             tint = iconColor
         )
     }
