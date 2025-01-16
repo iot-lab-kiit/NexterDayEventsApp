@@ -9,6 +9,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Event
 import androidx.compose.material.icons.outlined.LocationOn
+import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material.icons.outlined.Videocam
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -21,7 +22,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import `in`.iotkiit.nexterdayevents.data.model.Event
 import `in`.iotkiit.nexterdayevents.ui.theme.DarkGray
@@ -47,26 +47,33 @@ fun EventTimeDateVenueCard(
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.Start
         ) {
+
             // Display event date and time
             Row(
                 horizontalArrangement = Arrangement.Start,
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Icon(
-                    modifier = Modifier.padding(8.dp),
-                    imageVector = Icons.Outlined.Event,
-                    contentDescription = null
-                )
-                // Format the event date and time
-                Text(
-                    text = formatEventDateForDisplay(event),
-                    style = MaterialTheme.typography.headlineSmall,
-                    overflow = TextOverflow.Clip
-                )
+                Row(
+                    horizontalArrangement = Arrangement.Start,
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.padding(4.dp)
+                ) {
+                    Icon(
+                        modifier = Modifier.padding(8.dp),
+                        imageVector = Icons.Outlined.Event,
+                        contentDescription = null
+                    )
+
+                    // Format the event date and time
+                    Text(
+                        text = formatEventDateForDisplay(event),
+                        style = MaterialTheme.typography.headlineSmall,
+                        modifier = Modifier.padding(8.dp)
+                    )
+                }
             }
 
-            // Divider before venue information
             HorizontalDivider(
                 modifier = Modifier
                     .padding(vertical = 4.dp)
@@ -100,12 +107,22 @@ fun EventTimeDateVenueCard(
                 )
             }
 
+            HorizontalDivider(
+                modifier = Modifier
+                    .padding(vertical = 4.dp)
+                    .align(Alignment.CenterHorizontally)
+                    .fillMaxWidth(0.7f)
+                    .alpha(0.4f),
+                color = Color.DarkGray,
+                thickness = 1.dp
+            )
+
             // Show event time only for multi-day events (onwards)
             if (event.from != event.to) {
                 // Show time for the first day in case of multi-day events
                 val eventTime = event.details.firstOrNull()?.from?.let {
                     DateTimeUtil.getFormattedTime(it)
-                } ?: "TBD"
+                } ?: "To be declared"
 
                 Row(
                     horizontalArrangement = Arrangement.Start,
@@ -114,18 +131,20 @@ fun EventTimeDateVenueCard(
                 ) {
                     Icon(
                         modifier = Modifier.padding(8.dp),
-                        imageVector = Icons.Outlined.Event,
+                        imageVector = Icons.Outlined.Timer,
                         contentDescription = null
                     )
                     Text(
                         text = "Starts at $eventTime",
-                        style = MaterialTheme.typography.bodyMedium
+                        style = MaterialTheme.typography.headlineSmall,
+                        modifier = Modifier.padding(8.dp)
                     )
                 }
             }
         }
     }
 }
+
 
 // Helper function to format date conditionally
 private fun formatEventDateForDisplay(event: Event): String {
