@@ -88,8 +88,9 @@ fun EventCard(
                         text = "By: $societyName",
                         fontFamily = metropolisFamily,
                         fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold,
                         color = White,
-                        maxLines = 1,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
                 }

@@ -6,9 +6,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -38,6 +40,7 @@ import com.google.firebase.auth.FirebaseAuth
 import `in`.iotkiit.nexterdayevents.R
 import `in`.iotkiit.nexterdayevents.navigation.Screen
 import `in`.iotkiit.nexterdayevents.state.UiState
+import `in`.iotkiit.nexterdayevents.ui.theme.DarkBlack
 import `in`.iotkiit.nexterdayevents.view.components.core.EventCard
 import `in`.iotkiit.nexterdayevents.view.components.core.Header
 import `in`.iotkiit.nexterdayevents.view.components.core.TopBar
@@ -92,7 +95,7 @@ fun EventListScreen(
     ) { paddingValues ->
 
         Surface(
-            color = MaterialTheme.colorScheme.surfaceContainerLowest
+            color = DarkBlack
         ) {
 
             LazyColumn(
@@ -108,6 +111,8 @@ fun EventListScreen(
 //                }
 
                 item {
+
+                    Spacer(modifier = Modifier.height(4.dp))
 
                     Header(
                         text = "Popular Events",
@@ -148,6 +153,9 @@ fun EventListScreen(
                 }
 
                 item {
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
                     Header(
                         text = "Upcoming Events",
                         modifier = Modifier.padding(
