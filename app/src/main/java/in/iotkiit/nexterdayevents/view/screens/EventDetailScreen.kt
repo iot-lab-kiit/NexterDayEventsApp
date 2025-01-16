@@ -1,6 +1,7 @@
 package `in`.iotkiit.nexterdayevents.view.screens
 
 import android.annotation.SuppressLint
+import android.util.Log
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -16,6 +17,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.IosShare
 import androidx.compose.material.icons.outlined.Email
@@ -110,10 +112,18 @@ fun EventDetailScreen(
                             }
                         },
                         actions = {
-                            IconButton(onClick = { }) {
+                            IconButton(
+                                onClick = {
+                                    if (event!!.isFavorite) {
+                                        eventsFetchViewModel.unfavoriteEvent(eventId)
+                                    } else {
+                                        eventsFetchViewModel.favoriteEvent(eventId)
+                                    }
+                                }
+                            ) {
                                 Icon(
-                                    imageVector = Icons.Default.FavoriteBorder,
-                                    contentDescription = "Favourite"
+                                    imageVector = if (event!!.isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
+                                    contentDescription = if (event.isFavorite) "Unfavorite" else "Favorite"
                                 )
                             }
                             IconButton(onClick = {

@@ -129,7 +129,8 @@ class EventsFetchViewModel @Inject constructor(
                     accessToken = authRepo.getIdToken()
                 ).collect { response ->
                     _favoriteEventState.value = response
-                    Log.d("Unfavorite Event", "$response")
+                    Log.d("Favorite Event", "$response")
+                    getEventById(eventId)
                 }
             } catch (e: Exception) {
                 _unfavoriteEventState.value =
@@ -152,6 +153,7 @@ class EventsFetchViewModel @Inject constructor(
                 ).collect { response ->
                     _unfavoriteEventState.value = response
                     Log.d("Unfavorite Event", "$response")
+                    getEventById(eventId)
                 }
             } catch (e: Exception) {
                 _unfavoriteEventState.value =

@@ -61,5 +61,8 @@ data class Event(
     val images: List<Image>,
 
     @SerializedName("joined")
-    val joined: Boolean
+    val joined: Boolean,
+
+    @SerializedName("isFavorite")
+    val isFavorite: Boolean
 )
