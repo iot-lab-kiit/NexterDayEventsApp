@@ -42,6 +42,9 @@ data class Event(
     @SerializedName("to")
     val to: String,
 
+    @SerializedName("deadline")
+    val deadline: String,
+
     @SerializedName("participationCount")
     val participationCount: Int,
 
