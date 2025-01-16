@@ -68,7 +68,6 @@ fun EventListScreen(
                     IconButton(
                         modifier = Modifier.padding(horizontal = 8.dp),
                         onClick = {
-                            Log.d("EventListScreen", eventsList.toString())
                             navController.navigate(Screen.Profile.route)
                         }
                     ) {
