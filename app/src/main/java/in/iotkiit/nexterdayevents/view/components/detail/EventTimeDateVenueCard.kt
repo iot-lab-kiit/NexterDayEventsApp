@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -17,18 +16,16 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import `in`.iotkiit.nexterdayevents.data.model.Event
-import `in`.iotkiit.nexterdayevents.ui.theme.Gray
-import `in`.iotkiit.nexterdayevents.ui.theme.LightGray
+import `in`.iotkiit.nexterdayevents.ui.theme.DarkGray
 import `in`.iotkiit.nexterdayevents.view.util.DateTimeUtil
-import `in`.iotkiit.nexterdayevents.view.util.calculateEventDuration
 
 @Composable
 fun EventTimeDateVenueCard(
@@ -38,82 +35,38 @@ fun EventTimeDateVenueCard(
     Card(
         modifier = modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            containerColor = Gray,
+            containerColor = DarkGray,
             contentColor = MaterialTheme.colorScheme.onSurface
         ),
         shape = RoundedCornerShape(16.dp)
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(8.dp),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.Start
         ) {
-            if (event.calculateEventDuration() == 1) {
-                // Single day format
-                Row(
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier
-                        .padding(8.dp)
-                        .fillMaxWidth()
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            modifier = Modifier.padding(4.dp),
-                            imageVector = Icons.Outlined.Event,
-                            contentDescription = null
-                        )
-                        Text(
-                            text = formatEventDate(event.from),
-                            style = MaterialTheme.typography.headlineSmall,
-                            modifier = Modifier.padding(end = 8.dp)
-                        )
-                    }
-
-                    VerticalDivider(
-                        modifier = Modifier
-                            .padding(horizontal = 8.dp)
-                            .height(MaterialTheme.typography.headlineSmall.fontSize.value.dp)
-                            .alpha(0.4f),
-                        color = Color.DarkGray,
-                        thickness = 1.dp
-                    )
-
-                    Text(
-                        text = "${DateTimeUtil.getFormattedTime(event.from)} onwards",
-                        style = MaterialTheme.typography.headlineSmall,
-                        modifier = Modifier.padding(8.dp)
-                    )
-                }
-            } else {
-                // Multi-day format
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Start
-                ) {
-                    DateRow(
-                        dateFrom = formatEventDate(event.from),
-                        dateTo = formatEventDate(event.to)
-                    )
-
-                    VerticalDivider(
-                        modifier = Modifier
-                            .padding(horizontal = 8.dp)
-                            .height(MaterialTheme.typography.headlineSmall.fontSize.value.dp)
-                            .alpha(0.4f),
-                        color = Color.DarkGray,
-                        thickness = 1.dp
-                    )
-
-                    Text(
-                        text = "${DateTimeUtil.getFormattedTime(event.from)} onwards",
-                        style = MaterialTheme.typography.headlineSmall,
-                        modifier = Modifier.padding(8.dp)
-                    )
-                }
+            // Display event date and time
+            Row(
+                horizontalArrangement = Arrangement.Start,
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Icon(
+                    modifier = Modifier.padding(8.dp),
+                    imageVector = Icons.Outlined.Event,
+                    contentDescription = null
+                )
+                // Format the event date and time
+                Text(
+                    text = formatEventDateForDisplay(event),
+                    style = MaterialTheme.typography.headlineSmall,
+                    overflow = TextOverflow.Clip
+                )
             }
 
-            // Venue Section
+            // Divider before venue information
             HorizontalDivider(
                 modifier = Modifier
                     .padding(vertical = 4.dp)
@@ -124,6 +77,7 @@ fun EventTimeDateVenueCard(
                 thickness = 1.dp
             )
 
+            // Venue information
             val venueName = event.details.firstOrNull()?.venue?.name ?: "Online"
             Row(
                 horizontalArrangement = Arrangement.Start,
@@ -145,57 +99,45 @@ fun EventTimeDateVenueCard(
                     modifier = Modifier.padding(8.dp)
                 )
             }
+
+            // Show event time only for multi-day events (onwards)
+            if (event.from != event.to) {
+                // Show time for the first day in case of multi-day events
+                val eventTime = event.details.firstOrNull()?.from?.let {
+                    DateTimeUtil.getFormattedTime(it)
+                } ?: "TBD"
+
+                Row(
+                    horizontalArrangement = Arrangement.Start,
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.padding(4.dp)
+                ) {
+                    Icon(
+                        modifier = Modifier.padding(8.dp),
+                        imageVector = Icons.Outlined.Event,
+                        contentDescription = null
+                    )
+                    Text(
+                        text = "Starts at $eventTime",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                }
+            }
         }
     }
 }
 
-@Composable
-private fun DateRow(
-    dateFrom: String,
-    dateTo: String,
-    modifier: Modifier = Modifier
-) {
-    Row(
-        modifier = modifier
-            .padding(8.dp)
-    ) {
-        Icon(
-            modifier = Modifier.padding(4.dp),
-            imageVector = Icons.Outlined.Event,
-            tint = LightGray,
-            contentDescription = null
-        )
-
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.padding(4.dp)
-        ) {
-            Text(
-                text = dateFrom,
-                style = MaterialTheme.typography.headlineSmall,
-                modifier = Modifier.padding(end = 8.dp)
-            )
-
-            Text(
-                text = "to",
-                style = MaterialTheme.typography.bodySmall,
-                color = LightGray,
-                modifier = Modifier.padding(end = 8.dp)
-            )
-
-            Text(
-                text = dateTo,
-                style = MaterialTheme.typography.headlineSmall,
-                modifier = Modifier.padding(8.dp)
-            )
-        }
+// Helper function to format date conditionally
+private fun formatEventDateForDisplay(event: Event): String {
+    return if (event.from == event.to) {
+        // Single-day event - don't show the time (no "At 6 PM")
+        "${DateTimeUtil.getDayOfWeekAbbreviation(event.from)}, ${DateTimeUtil.getDayOfMonth(event.from)} ${
+            DateTimeUtil.getMonthAbbreviation(event.from)
+        }, ${DateTimeUtil.getYear(event.from)}"
+    } else {
+        // Multi-day event - show the time for the first day
+        "${DateTimeUtil.getDayOfWeekAbbreviation(event.from)}, ${DateTimeUtil.getDayOfMonth(event.from)} ${
+            DateTimeUtil.getMonthAbbreviation(event.from)
+        }, ${DateTimeUtil.getYear(event.from)} onwards"
     }
-}
-
-private fun formatEventDate(isoDateTime: String): String {
-    val dayOfWeek = DateTimeUtil.getDayOfWeekAbbreviation(isoDateTime)
-    val dayOfMonth = DateTimeUtil.getDayOfMonth(isoDateTime)
-    val month = DateTimeUtil.getMonthAbbreviation(isoDateTime)
-    val year = DateTimeUtil.getYear(isoDateTime)
-    return "$dayOfWeek, $dayOfMonth $month, $year"
 }

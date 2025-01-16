@@ -6,16 +6,12 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.IconButton
@@ -45,8 +41,8 @@ import `in`.iotkiit.nexterdayevents.state.UiState
 import `in`.iotkiit.nexterdayevents.view.components.core.EventCard
 import `in`.iotkiit.nexterdayevents.view.components.core.Header
 import `in`.iotkiit.nexterdayevents.view.components.core.TopBar
+import `in`.iotkiit.nexterdayevents.view.components.home.PopularEvents
 import `in`.iotkiit.nexterdayevents.vm.EventsFetchViewModel
-import kotlin.math.min
 
 @Composable
 fun EventListScreen(
@@ -137,40 +133,13 @@ fun EventListScreen(
                     }
 
                     is UiState.Success -> {
-                        val popularEvents = popularEventsState.data.data!!.data
                         item {
+                            val popularEvents = popularEventsState.data.data!!.data
 
-                            LazyRow(
-                                contentPadding = PaddingValues(horizontal = 16.dp),
-                                modifier = Modifier
-                                    .fillMaxWidth(),
-                            ) {
-                                items(min(5, popularEvents.size)) { index ->
-                                    val popularEvent = popularEvents[index]
-                                    popularEvent.let {
-                                        Log.d("ImageURL", popularEvent.images[0].url)
-                                        val venue = if (popularEvent.details.get(0).venue != null)
-                                            popularEvent.details[0].venue!!.name
-                                        else "N/A"
-                                        EventCard(
-                                            modifier = Modifier
-                                                .padding(end = 16.dp)
-                                                .width(240.dp),
-                                            eventName = popularEvent.name,
-                                            eventDate = popularEvent.from,
-                                            societyName = popularEvent.society.name,
-                                            imageUrl = popularEvent.images[0].url,
-                                            onClick = {
-                                                navController.navigate(Screen.EventDetail.route + "/${popularEvent.id}")
-                                            },
-                                            venue = venue
-                                        )
-
-                                    }
-                                }
-                            }
-
-                            Spacer(modifier = Modifier.height(16.dp))
+                            PopularEvents(
+                                popularEvents,
+                                navController = navController
+                            )
 
                         }
                     }
@@ -195,16 +164,20 @@ fun EventListScreen(
                         Log.d("ImageURL", event.images[0].url)
                         val venue = if (event.details.get(0).venue != null)
                             event.details[0].venue!!.name
-                        else "N/A"
+                        else "Online"
                         EventCard(
                             eventName = event.name,
                             eventDate = event.from,
                             societyName = event.society.name,
                             imageUrl = event.images[0].url,
+                            venue = venue,
                             onClick = {
                                 navController.navigate(Screen.EventDetail.route + "/${event.id}")
                             },
-                            venue = venue
+                            modifier = Modifier.padding(
+                                horizontal = 16.dp,
+                                vertical = 8.dp
+                            )
                         )
 
                     }

@@ -24,7 +24,7 @@ fun EventDescriptionCard(
     shape: Shape,
     backgroundColor: Color,
     label: String,
-    descriptions: List<String>,
+    descriptions: List<String?>,
     modifier: Modifier = Modifier
 ) {
     Row(
@@ -54,12 +54,14 @@ fun EventDescriptionCard(
 
             // Display multiple descriptions
             descriptions.forEach { description ->
-                Text(
-                    text = description,
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = Color.White,
-                    modifier = Modifier.padding(4.dp)
-                )
+                if (description != null) {
+                    Text(
+                        text = description,
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = Color.White,
+                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 12.dp)
+                    )
+                }
             }
         }
     }

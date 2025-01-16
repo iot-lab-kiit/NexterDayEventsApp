@@ -3,7 +3,6 @@ package `in`.iotkiit.nexterdayevents.view.util
 import `in`.iotkiit.nexterdayevents.data.model.Event
 import java.time.Instant
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 
 fun Event.generateEventDayTabs(): List<String> {
     val startInstant = Instant.parse(this.from)
@@ -15,12 +14,23 @@ fun Event.generateEventDayTabs(): List<String> {
         // Single day event - no tabs
         emptyList()
     } else {
-        // Multi-day event - create tab for each day
+        // Multi-day event - create tabs only for days with data
         var currentDate = startDate
         val tabs = mutableListOf<String>()
 
-        while (currentDate < endDate) {
-            tabs.add(currentDate.format(DateTimeFormatter.ofPattern("dd MMM")))
+        while (currentDate <= endDate) {
+            val currentDateString = currentDate.toString() // Format as yyyy-MM-dd
+            // Check if there is data for this day in the event details
+            val hasDataForDay = details.any { it.from?.startsWith(currentDateString) == true }
+
+            if (hasDataForDay) {
+                // Use DateTimeUtil to format the tab label as "dd MMM"
+                val formattedDate = DateTimeUtil.formatDateTime(
+                    currentDate.atStartOfDay(ZoneId.systemDefault()).toInstant().toString(),
+                    "dd MMM"
+                )
+                tabs.add(formattedDate)
+            }
             currentDate = currentDate.plusDays(1)
         }
         tabs

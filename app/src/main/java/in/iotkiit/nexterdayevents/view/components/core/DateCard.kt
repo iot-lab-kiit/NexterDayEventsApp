@@ -18,13 +18,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import `in`.iotkiit.nexterdayevents.ui.theme.Gray
+import `in`.iotkiit.nexterdayevents.ui.theme.DarkBlack
+import `in`.iotkiit.nexterdayevents.ui.theme.DarkGray
 import `in`.iotkiit.nexterdayevents.ui.theme.LightGray
 import `in`.iotkiit.nexterdayevents.ui.theme.White
 import `in`.iotkiit.nexterdayevents.ui.theme.metropolisFamily
 import `in`.iotkiit.nexterdayevents.view.util.DateTimeUtil
 
-// Main DateCard component
 @Composable
 fun DateCard(
     isoDateTime: String, // Pass ISO DateTime
@@ -38,11 +38,11 @@ fun DateCard(
         modifier = modifier
             .border(
                 width = 1.dp,
-                color = Gray,
+                color = DarkGray,
                 shape = RoundedCornerShape(10.dp)
             )
             .clip(RoundedCornerShape(10.dp))
-            .background(color = MaterialTheme.colorScheme.background)
+            .background(DarkBlack)
     ) {
         Column(
             verticalArrangement = Arrangement.SpaceEvenly,
@@ -54,8 +54,8 @@ fun DateCard(
                 fontWeight = FontWeight.SemiBold,
                 fontSize = 12.sp,
                 modifier = Modifier
-                    .background(color = Gray)
-                    .padding(horizontal = 12.dp)
+                    .background(color = DarkGray)
+                    .padding(horizontal = 14.dp)
             )
 
             Spacer(modifier = Modifier.height(4.dp))

@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import `in`.iotkiit.nexterdayevents.ui.theme.LightBlack
 import `in`.iotkiit.nexterdayevents.view.components.detail.TicketPrice
 import `in`.iotkiit.nexterdayevents.ui.theme.Purple
 import `in`.iotkiit.nexterdayevents.ui.theme.White
@@ -34,7 +35,7 @@ fun BottomRegistrationBar(
         modifier = modifier
             .fillMaxWidth()
             .padding(WindowInsets.navigationBars.asPaddingValues()),
-        color = MaterialTheme.colorScheme.background
+        color = LightBlack
     ) {
         HorizontalDivider(
             modifier = Modifier.fillMaxWidth(),

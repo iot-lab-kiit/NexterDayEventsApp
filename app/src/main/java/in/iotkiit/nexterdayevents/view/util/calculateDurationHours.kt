@@ -6,14 +6,16 @@ import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 
 fun Event.calculateEventHours(): Int {
-    val startInstant = Instant.parse(this.from)
-    val endInstant = Instant.parse(this.to)
 
-    // Calculate hours between event start and end
-    val eventHours = ChronoUnit.HOURS.between(
-        startInstant.atZone(ZoneId.systemDefault()),
-        endInstant.atZone(ZoneId.systemDefault())
-    )
+    // Iterate through each day's details and calculate the total hours
+    return this.details.sumOf { dayDetail ->
+        val startInstant = Instant.parse(dayDetail.from)
+        val endInstant = Instant.parse(dayDetail.to)
 
-    return eventHours.toInt()
+        // Calculate hours for the current day
+        ChronoUnit.HOURS.between(
+            startInstant.atZone(ZoneId.systemDefault()),
+            endInstant.atZone(ZoneId.systemDefault())
+        ).toInt()
+    }
 }
