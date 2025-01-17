@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
+import `in`.iotkiit.nexterdayevents.navigation.Screen
 import `in`.iotkiit.nexterdayevents.state.UiState
 import `in`.iotkiit.nexterdayevents.view.components.core.BottomRegistrationBar
 import `in`.iotkiit.nexterdayevents.view.components.core.TopBar
@@ -52,7 +53,8 @@ fun EventDetailScreen(
         }
 
         is UiState.Failed -> {
-            //navigate to form screen, as details is not filled
+            Toast.makeText(context, "Please fill the details.", Toast.LENGTH_SHORT).show()
+            navController.navigate(Screen.ParticipantForm.route)
         }
 
         else -> {}

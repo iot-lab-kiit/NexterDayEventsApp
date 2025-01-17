@@ -43,7 +43,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
-import `in`.iotkiit.nexterdayevents.navigation.Screen
 import `in`.iotkiit.nexterdayevents.state.UiState
 import `in`.iotkiit.nexterdayevents.ui.theme.Purple
 import `in`.iotkiit.nexterdayevents.ui.theme.metropolisFamily
@@ -66,8 +65,9 @@ fun ParticipantFormScreen(
         when (updateProfileState) {
             is UiState.Success -> {
                 Toast.makeText(context, "Profile Updated Successfully!", Toast.LENGTH_SHORT).show()
-                navController.navigate(Screen.Profile.route)
+                navController.popBackStack()
             }
+
             is UiState.Failed -> {
                 Toast.makeText(
                     context,
@@ -75,6 +75,7 @@ fun ParticipantFormScreen(
                     Toast.LENGTH_SHORT
                 ).show()
             }
+
             else -> Unit
         }
     }

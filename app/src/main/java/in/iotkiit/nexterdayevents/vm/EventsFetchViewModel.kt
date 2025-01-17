@@ -68,6 +68,7 @@ class EventsFetchViewModel @Inject constructor(
                 ).collect { response ->
                     _joinEventState.value = response
                     Log.d("Join Event", "$response")
+                    getEventById(eventId)
                 }
             } catch (e: Exception) {
                 _joinEventState.value = UiState.Failed(e.message ?: "Unable to join event!")
