@@ -14,6 +14,7 @@ import `in`.iotkiit.nexterdayevents.data.model.PaginatedData
 import `in`.iotkiit.nexterdayevents.data.repo.AuthRepo
 import `in`.iotkiit.nexterdayevents.data.repo.EventsPagingSource
 import `in`.iotkiit.nexterdayevents.data.repo.EventsRepo
+import `in`.iotkiit.nexterdayevents.data.repo.FavoriteEventsPagingSource
 import `in`.iotkiit.nexterdayevents.data.repo.JoinedEventsPagingSource
 import `in`.iotkiit.nexterdayevents.state.UiState
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,6 +26,7 @@ import javax.inject.Inject
 class EventsFetchViewModel @Inject constructor(
     private val eventsPagingSource: EventsPagingSource,
     private val joinedEventsPagingSource: JoinedEventsPagingSource,
+    private val favouriteEventsPagingSource: FavoriteEventsPagingSource,
     private val authRepo: AuthRepo,
     private val eventsRepo: EventsRepo
 ) : ViewModel() {
@@ -181,27 +183,21 @@ class EventsFetchViewModel @Inject constructor(
         }
     }
 
-    private val _fetchFavoriteEventsState: MutableStateFlow<UiState<PagingData<Event>>> =
-        MutableStateFlow(UiState.Idle)
+    private val _fetchFavoriteEventsState: MutableStateFlow<PagingData<Event>> =
+        MutableStateFlow(PagingData.empty())
     val fetchFavoriteEventsState = _fetchFavoriteEventsState.asStateFlow()
 
     fun fetchFavoriteEvents() {
-        _fetchFavoriteEventsState.value = UiState.Loading
         viewModelScope.launch {
-            try {
-                Pager(
-                    PagingConfig(
-                        pageSize = 10,
-                        enablePlaceholders = true
-                    )
-                ) {
-                    eventsPagingSource
-                }.flow.cachedIn(viewModelScope).collect {
-                    _fetchFavoriteEventsState.value = UiState.Success(it)
-                }
-            } catch (e: Exception) {
-                _fetchFavoriteEventsState.value =
-                    UiState.Failed(e.message ?: "Unable to fetch favorite events!")
+            Pager(
+                PagingConfig(
+                    pageSize = 10,
+                    enablePlaceholders = true
+                )
+            ) {
+                favouriteEventsPagingSource
+            }.flow.cachedIn(viewModelScope).collect {
+                _fetchFavoriteEventsState.value = it
             }
         }
     }

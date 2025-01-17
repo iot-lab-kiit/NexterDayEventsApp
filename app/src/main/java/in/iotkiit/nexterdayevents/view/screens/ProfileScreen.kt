@@ -13,7 +13,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ButtonDefaults
@@ -61,9 +63,11 @@ fun ProfileScreen(
     val image = currentUser?.photoUrl?.toString() ?: "drawable://profile"
 
     val joinedEventsList = eventsViewModel.joinedEventsState.collectAsLazyPagingItems()
+    val favouriteEventsList = eventsViewModel.fetchFavoriteEventsState.collectAsLazyPagingItems()
 
     LaunchedEffect(Unit) {
         eventsViewModel.fetchJoinedEvents()
+        eventsViewModel.fetchFavoriteEvents()
     }
 
     Scaffold(topBar = {
@@ -90,7 +94,8 @@ fun ProfileScreen(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(innerPadding),
+                    .padding(innerPadding)
+                    .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.Top
             ) {
                 ProfileCardWithShimmer(userName = userName, userEmail = userEmail, imgUrl = image)
@@ -183,6 +188,104 @@ fun ProfileScreen(
 //                                    )
                                         Text(
                                             text = "No events available",
+                                            modifier = Modifier.padding(top = 16.dp),
+                                            style = MaterialTheme.typography.bodyMedium
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                Header(
+                    text = "Favourite Events",
+                    modifier = Modifier.padding(
+                        start = 16.dp,
+                        end = 16.dp,
+                        top = 16.dp,
+                    )
+                )
+
+                LazyRow(
+                    modifier = Modifier
+                        .padding(horizontal = 16.dp)
+                        .background(Color.Transparent)
+                        .fillMaxWidth()
+                        .height(200.dp),
+                    contentPadding = PaddingValues(bottom = 16.dp)
+                ) {
+                    items(favouriteEventsList.itemCount) { index ->
+                        val event = favouriteEventsList[index]
+                        if (event != null) {
+                            EventCard(
+                                modifier = Modifier
+                                    .padding(end = 16.dp)
+                                    .width(240.dp),
+                                eventName = event.name,
+                                eventDate = event.from,
+                                societyName = event.society.name,
+                                imageUrl = event.images[0].url,
+                                onClick = {
+                                    navController.navigate(Screen.EventDetail.route + "/${event.id}")
+                                },
+                                venue = event.details.getOrNull(0)?.venue?.name ?: "N/A"
+                            )
+                        }
+                    }
+
+                    favouriteEventsList.apply {
+                        when {
+                            loadState.refresh is LoadState.Loading || loadState.append is LoadState.Loading -> {
+                                item {
+                                    Column(
+                                        modifier = Modifier
+                                            .fillMaxHeight()
+                                            .fillMaxWidth(),
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.Center
+                                    ) {
+                                        LinearProgressIndicator()
+//                                    LottieAnimation(
+//                                        composition = loadingAnimComposition,
+//                                        modifier = Modifier.size(128.dp),
+//                                        contentScale = ContentScale.Fit,
+//                                        iterations = LottieConstants.IterateForever
+//                                    )
+                                    }
+                                }
+                            }
+
+                            loadState.refresh is LoadState.Error || loadState.append is LoadState.Error -> {
+                                item {
+                                    Text(
+                                        text = "Error occurred while loading events",
+                                        color = Color.Red,
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(16.dp),
+                                        textAlign = TextAlign.Center
+                                    )
+                                }
+                            }
+
+                            loadState.refresh is LoadState.NotLoading && favouriteEventsList.itemCount == 0 -> {
+                                item {
+                                    Column(
+                                        modifier = Modifier
+                                            .fillMaxHeight()
+                                            .fillMaxWidth(),
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.Center
+                                    ) {
+//                                    LottieAnimation(
+//                                        composition = noInternetAnimComposition,
+//                                        modifier = Modifier.size(128.dp),
+//                                        contentScale = ContentScale.Fit,
+//                                        iterations = LottieConstants.IterateForever
+//                                    )
+                                        Text(
+                                            text = "No favourite events.",
                                             modifier = Modifier.padding(top = 16.dp),
                                             style = MaterialTheme.typography.bodyMedium
                                         )
