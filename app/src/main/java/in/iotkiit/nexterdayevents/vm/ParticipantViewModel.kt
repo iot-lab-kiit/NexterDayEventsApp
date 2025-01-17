@@ -24,40 +24,46 @@ class ParticipantViewModel @Inject constructor(
     private val authRepo: AuthRepo
 ) : ViewModel() {
 
+    var participant by mutableStateOf(
+        ParticipantDetailRequest("", "", "", "", 1)
+    )
+        private set
+
+    private val _updateProfileState =
+        MutableStateFlow<UiState<CustomResponse<Unit>>>(UiState.Idle)
+    val updateProfileState = _updateProfileState.asStateFlow()
+
+    fun updateField(field: String, value: String) {
+        participant = when (field) {
+            "name" -> participant.copy(name = value)
+            "branch" -> participant.copy(branch = value)
+            "phoneNumber" -> participant.copy(phoneNumber = value)
+            "whatsappNumber" -> participant.copy(whatsappNumber = value)
+            "studyYear" -> participant.copy(studyYear = value.toIntOrNull() ?: 1)
+            else -> participant
+        }
+    }
+
+    fun updateUserProfile() {
+        _updateProfileState.value = UiState.Loading
+        viewModelScope.launch {
+            try {
+                participantRepo.updateProfile(
+                    authRepo.getIdToken(),
+                    participant
+                ).collect { response ->
+                    _updateProfileState.value = response
+                    Log.d("Update Profile", "$response")
+                }
+            } catch (e: Exception) {
+                _updateProfileState.value = UiState.Failed(e.message ?: "Unable to Update Profile")
+            }
+        }
+    }
+
     private val _getProfileState =
         MutableStateFlow<UiState<CustomResponse<Participant>>>(UiState.Idle)
     val getProfileState = _getProfileState.asStateFlow()
-
-    var name by mutableStateOf("")
-        private set
-    var branch by mutableStateOf("")
-        private set
-    var phoneNumber by mutableStateOf("")
-        private set
-    var whatsappNumber by mutableStateOf("")
-        private set
-    var studyYear by mutableStateOf("")
-        private set
-
-    fun updateName(value: String) {
-        name = value
-    }
-
-    fun updateBranch(value: String) {
-        branch = value
-    }
-
-    fun updatePhoneNumber(value: String) {
-        phoneNumber = value
-    }
-
-    fun updateWhatsappNumber(value: String) {
-        whatsappNumber = value
-    }
-
-    fun updateStudyYear(value: String) {
-        studyYear = value
-    }
 
     fun getUserProfile() {
         _getProfileState.value = UiState.Loading
@@ -71,35 +77,6 @@ class ParticipantViewModel @Inject constructor(
                 }
             } catch (e: Exception) {
                 _getProfileState.value = UiState.Failed(e.message ?: "Unable to get the Profile")
-            }
-        }
-    }
-
-    private val _updateProfileState =
-        MutableStateFlow<UiState<CustomResponse<Unit>>>(UiState.Idle)
-    val updateProfileState = _updateProfileState.asStateFlow()
-
-    fun submitProfile() {
-        val participantDetailRequest = ParticipantDetailRequest(
-            name = name,
-            branch = branch,
-            phoneNumber = phoneNumber,
-            whatsappNumber = whatsappNumber,
-            studyYear = studyYear.toIntOrNull() ?: 1
-        )
-
-        _updateProfileState.value = UiState.Loading
-        viewModelScope.launch {
-            try {
-                participantRepo.updateProfile(
-                    authRepo.getIdToken(),
-                    participantDetailRequest
-                ).collect { response ->
-                    _updateProfileState.value = response
-                    Log.d("Update Profile", "$response")
-                }
-            } catch (e: Exception) {
-                _updateProfileState.value = UiState.Failed(e.message ?: "Unable to Update Profile")
             }
         }
     }
