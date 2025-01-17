@@ -36,6 +36,7 @@ import `in`.iotkiit.nexterdayevents.ui.theme.LightBlack
 import `in`.iotkiit.nexterdayevents.ui.theme.White
 import `in`.iotkiit.nexterdayevents.ui.theme.metropolisFamily
 import `in`.iotkiit.nexterdayevents.view.util.DateTimeUtil
+import `in`.iotkiit.nexterdayevents.view.util.LinkMethod
 import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.ZoneId
@@ -180,7 +181,6 @@ fun EventTab(
                         }
                     }
 
-                    // Venue
                     dayDetails.venue?.let { venue ->
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -194,10 +194,13 @@ fun EventTab(
                                 backgroundColor = DarkGray,
                                 label = "Venue",
                                 descriptions = listOf(venue.name),
-                                venueIcon = Icons.Outlined.Directions
+                                venueIcon = Icons.Outlined.Directions,
+                                contactMethod = LinkMethod.MAP,
+                                mapsUrl = venue.mapUrl
                             )
                         }
                     }
+
                 }
             }
 

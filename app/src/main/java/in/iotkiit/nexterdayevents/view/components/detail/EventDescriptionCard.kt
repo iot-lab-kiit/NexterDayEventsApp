@@ -1,6 +1,5 @@
 package `in`.iotkiit.nexterdayevents.view.components.detail
 
-import android.annotation.SuppressLint
 import android.content.Intent
 import android.net.Uri
 import android.view.HapticFeedbackConstants
@@ -12,8 +11,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Directions
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -33,7 +30,6 @@ import `in`.iotkiit.nexterdayevents.ui.theme.White
 import `in`.iotkiit.nexterdayevents.ui.theme.metropolisFamily
 import `in`.iotkiit.nexterdayevents.view.util.LinkMethod
 
-@SuppressLint("QueryPermissionsNeeded")
 @Composable
 fun EventDescriptionCard(
     icon: ImageVector,
@@ -44,6 +40,7 @@ fun EventDescriptionCard(
     descriptions: List<String?>,
     venueIcon: ImageVector? = null,
     contactMethod: LinkMethod? = null,
+    mapsUrl: String? = null,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -56,35 +53,14 @@ fun EventDescriptionCard(
         )
     }
 
-    fun handleContactAction(value: String) {
+    fun openUrl(url: String) {
         performHapticFeedback()
         try {
-            val intent = when (contactMethod) {
-                LinkMethod.WEBSITE -> Intent(Intent.ACTION_VIEW, Uri.parse(value))
-                LinkMethod.PHONE -> Intent(Intent.ACTION_DIAL).apply {
-                    data = Uri.parse("tel:$value")
-                }
-
-                LinkMethod.EMAIL -> Intent(Intent.ACTION_SENDTO).apply {
-                    data = Uri.parse("mailto:$value")
-                }
-
-                LinkMethod.MAP -> Intent(Intent.ACTION_VIEW).apply {
-                    data = Uri.parse("https://maps.google.com/maps?q=$value")
-                }
-
-                null -> return
-            }
+            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
             context.startActivity(intent)
         } catch (e: Exception) {
-            val errorMessage = when (contactMethod) {
-                LinkMethod.WEBSITE -> "Cannot open website"
-                LinkMethod.PHONE -> "Cannot open dialer"
-                LinkMethod.EMAIL -> "Cannot open email client"
-                LinkMethod.MAP -> "Cannot open maps"
-                null -> "Operation failed"
-            }
-            Toast.makeText(context, errorMessage, Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, "No suitable app found to open this link", Toast.LENGTH_SHORT)
+                .show()
         }
     }
 
@@ -101,7 +77,12 @@ fun EventDescriptionCard(
             ) {
                 descriptions
                     .firstOrNull()
-                    ?.let { handleContactAction(it) }
+                    ?.let { value ->
+                        when (contactMethod) {
+                            LinkMethod.MAP -> mapsUrl?.let { openUrl(it) }
+                            else -> Unit
+                        }
+                    }
             }
     ) {
         Row(
@@ -139,9 +120,9 @@ fun EventDescriptionCard(
             }
         }
 
-        if (venueIcon != null) {
+        if (venueIcon != null && mapsUrl != null) {
             Icon(
-                imageVector = Icons.Outlined.Directions,
+                imageVector = venueIcon,
                 contentDescription = "Directions",
                 tint = White,
                 modifier = modifier
@@ -151,16 +132,7 @@ fun EventDescriptionCard(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null
                     ) {
-                        performHapticFeedback()
-                        try {
-                            val intent =
-                                Intent(Intent.ACTION_VIEW, Uri.parse("https://googlemaps.com"))
-                            context.startActivity(intent)
-                        } catch (e: Exception) {
-                            Toast
-                                .makeText(context, "No Maps App Found", Toast.LENGTH_SHORT)
-                                .show()
-                        }
+                        openUrl(mapsUrl)
                     }
             )
         }

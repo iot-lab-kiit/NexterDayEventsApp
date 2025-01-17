@@ -29,6 +29,7 @@ import `in`.iotkiit.nexterdayevents.navigation.Screen
 import `in`.iotkiit.nexterdayevents.state.UiState
 import `in`.iotkiit.nexterdayevents.view.components.core.BottomRegistrationBar
 import `in`.iotkiit.nexterdayevents.view.components.core.TopBar
+import `in`.iotkiit.nexterdayevents.view.util.shareEvent
 import `in`.iotkiit.nexterdayevents.vm.EventsFetchViewModel
 
 @SuppressLint("UnrememberedMutableState")
@@ -101,13 +102,21 @@ fun EventDetailScreen(
                                 )
                             }
                             IconButton(onClick = {
-                                // Implement sharing functionality here
+                                val shareText = "Check out this event: ${event!!.name}\n\n${event.about}\n\nMore details: ${event.websiteUrl.orEmpty()}"
+                                val shareImageUrl = event.images.firstOrNull()?.url
+
+                                if (shareImageUrl != null) {
+                                    shareEvent(context, shareText, shareImageUrl)
+                                } else {
+                                    Toast.makeText(context, "No image available to share!", Toast.LENGTH_SHORT).show()
+                                }
                             }) {
                                 Icon(
                                     imageVector = Icons.Default.IosShare,
                                     contentDescription = "Share"
                                 )
                             }
+
                         },
                         title = event!!.name
                     )

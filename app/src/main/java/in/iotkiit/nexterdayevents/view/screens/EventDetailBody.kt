@@ -101,8 +101,6 @@ fun EventDetailBody(
                     event = event,
                     modifier = Modifier.fillMaxWidth()
                 )
-
-//                EventTabExample()
             }
 
             // More Details
