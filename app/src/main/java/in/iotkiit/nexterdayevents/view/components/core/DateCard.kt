@@ -27,7 +27,7 @@ import `in`.iotkiit.nexterdayevents.view.util.DateTimeUtil
 
 @Composable
 fun DateCard(
-    isoDateTime: String, // Pass ISO DateTime
+    isoDateTime: String,
     modifier: Modifier = Modifier
 ) {
     val dayOfWeek = DateTimeUtil.getDayOfWeekAbbreviation(isoDateTime) // "Sun"
