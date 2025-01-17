@@ -19,16 +19,20 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import `in`.iotkiit.nexterdayevents.navigation.Screen
 import `in`.iotkiit.nexterdayevents.state.UiState
 import `in`.iotkiit.nexterdayevents.view.components.core.BottomRegistrationBar
 import `in`.iotkiit.nexterdayevents.view.components.core.TopBar
+import `in`.iotkiit.nexterdayevents.view.util.LinkHandler
+import `in`.iotkiit.nexterdayevents.view.util.LinkMethod
 import `in`.iotkiit.nexterdayevents.view.util.shareEvent
 import `in`.iotkiit.nexterdayevents.vm.EventsFetchViewModel
 
@@ -38,27 +42,30 @@ fun EventDetailScreen(
     eventId: String,
     navController: NavController,
     modifier: Modifier = Modifier,
-    onRegisterClick: ((String?) -> Unit)? = null,
     eventsFetchViewModel: EventsFetchViewModel = hiltViewModel()
 ) {
     val context = LocalContext.current
+
+    val view = LocalView.current
 
     val joinEventState = eventsFetchViewModel.joinEventState.collectAsState().value
 
     val eventState = eventsFetchViewModel.eventById.collectAsState().value
 
-    when (joinEventState) {
+    LaunchedEffect(joinEventState) {
+        when (joinEventState) {
 
-        is UiState.Success -> {
-            Toast.makeText(context, "Event Joined", Toast.LENGTH_SHORT).show()
+            is UiState.Success -> {
+                Toast.makeText(context, "Event Joined", Toast.LENGTH_SHORT).show()
+            }
+
+            is UiState.Failed -> {
+                Toast.makeText(context, "Please fill the details.", Toast.LENGTH_SHORT).show()
+                navController.navigate(Screen.ParticipantForm.route)
+            }
+
+            else -> {}
         }
-
-        is UiState.Failed -> {
-            Toast.makeText(context, "Please fill the details.", Toast.LENGTH_SHORT).show()
-            navController.navigate(Screen.ParticipantForm.route)
-        }
-
-        else -> {}
     }
 
     when (eventState) {
@@ -102,13 +109,18 @@ fun EventDetailScreen(
                                 )
                             }
                             IconButton(onClick = {
-                                val shareText = "Check out this event: ${event!!.name}\n\n${event.about}\n\nMore details: ${event.websiteUrl.orEmpty()}"
+                                val shareText =
+                                    "Check out this event: ${event!!.name}\n\n${event.about}\n\nMore details: ${event.websiteUrl.orEmpty()}"
                                 val shareImageUrl = event.images.firstOrNull()?.url
 
                                 if (shareImageUrl != null) {
                                     shareEvent(context, shareText, shareImageUrl)
                                 } else {
-                                    Toast.makeText(context, "No image available to share!", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(
+                                        context,
+                                        "No image available to share!",
+                                        Toast.LENGTH_SHORT
+                                    ).show()
                                 }
                             }) {
                                 Icon(
@@ -128,8 +140,16 @@ fun EventDetailScreen(
                         status = event.joined,
                         onRegisterClick = {
                             if (event.paid)
-                                onRegisterClick?.invoke(event.registrationUrl)
+                                event.registrationUrl?.let {
+                                    LinkHandler().handleContactAction(
+                                        LinkMethod.WEBSITE,
+                                        it,
+                                        context,
+                                        view
+                                    )
+                                }
                             else {
+                                LinkHandler().performHapticFeedback(view)
                                 eventsFetchViewModel.joinEvent(eventId)
                             }
                         }

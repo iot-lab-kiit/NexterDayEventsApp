@@ -1,7 +1,6 @@
 package `in`.iotkiit.nexterdayevents.navigation
 
 import android.util.Log
-import android.widget.Toast
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavType

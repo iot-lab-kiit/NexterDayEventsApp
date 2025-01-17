@@ -187,12 +187,6 @@ fun ProfileScreen(
                                         horizontalAlignment = Alignment.CenterHorizontally,
                                         verticalArrangement = Arrangement.Center
                                     ) {
-                                        LottieAnimation(
-                                            composition = loadingLottie,
-                                            modifier = Modifier.size(180.dp),
-                                            contentScale = ContentScale.Fit,
-                                            iterations = LottieConstants.IterateForever
-                                        )
                                         Text(
                                             text = "No events available",
                                             modifier = Modifier.padding(top = 16.dp),

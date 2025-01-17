@@ -29,16 +29,41 @@ class ParticipantViewModel @Inject constructor(
     )
         private set
 
+    var phoneError by mutableStateOf<String?>(null)
+    var whatsappError by mutableStateOf<String?>(null)
+
     private val _updateProfileState =
         MutableStateFlow<UiState<CustomResponse<Unit>>>(UiState.Idle)
     val updateProfileState = _updateProfileState.asStateFlow()
+
+    private fun validatePhoneNumber(phoneNumber: String) {
+        phoneError = if (phoneNumber.length == 10 && phoneNumber.all { it.isDigit() }) {
+            null
+        } else {
+            "Phone number must be exactly 10 digits"
+        }
+    }
+
+    private fun validateWhatsAppNumber(whatsappNumber: String) {
+        whatsappError = if (whatsappNumber.length == 10 && whatsappNumber.all { it.isDigit() }) {
+            null
+        } else {
+            "WhatsApp number must be exactly 10 digits"
+        }
+    }
 
     fun updateField(field: String, value: String) {
         participant = when (field) {
             "name" -> participant.copy(name = value)
             "branch" -> participant.copy(branch = value)
-            "phoneNumber" -> participant.copy(phoneNumber = value)
-            "whatsappNumber" -> participant.copy(whatsappNumber = value)
+            "phoneNumber" -> {
+                validatePhoneNumber(value)
+                participant.copy(phoneNumber = value)
+            }
+            "whatsappNumber" -> {
+                validateWhatsAppNumber(value)
+                participant.copy(whatsappNumber = value)
+            }
             "studyYear" -> participant.copy(studyYear = value.toIntOrNull() ?: 1)
             else -> participant
         }

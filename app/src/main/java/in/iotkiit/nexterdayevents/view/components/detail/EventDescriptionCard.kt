@@ -1,9 +1,5 @@
 package `in`.iotkiit.nexterdayevents.view.components.detail
 
-import android.content.Intent
-import android.net.Uri
-import android.view.HapticFeedbackConstants
-import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -28,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import `in`.iotkiit.nexterdayevents.ui.theme.White
 import `in`.iotkiit.nexterdayevents.ui.theme.metropolisFamily
+import `in`.iotkiit.nexterdayevents.view.util.LinkHandler
 import `in`.iotkiit.nexterdayevents.view.util.LinkMethod
 
 @Composable
@@ -46,24 +43,6 @@ fun EventDescriptionCard(
     val context = LocalContext.current
     val view = LocalView.current
 
-    fun performHapticFeedback() {
-        view.performHapticFeedback(
-            HapticFeedbackConstants.VIRTUAL_KEY,
-            HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING
-        )
-    }
-
-    fun openUrl(url: String) {
-        performHapticFeedback()
-        try {
-            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
-            context.startActivity(intent)
-        } catch (e: Exception) {
-            Toast.makeText(context, "No suitable app found to open this link", Toast.LENGTH_SHORT)
-                .show()
-        }
-    }
-
     Row(
         verticalAlignment = Alignment.Top,
         horizontalArrangement = Arrangement.Start,
@@ -78,9 +57,13 @@ fun EventDescriptionCard(
                 descriptions
                     .firstOrNull()
                     ?.let { value ->
-                        when (contactMethod) {
-                            LinkMethod.MAP -> mapsUrl?.let { openUrl(it) }
-                            else -> Unit
+                        contactMethod?.let {
+                            LinkHandler().handleContactAction(
+                                it,
+                                value,
+                                context,
+                                view
+                            )
                         }
                     }
             }
@@ -132,12 +115,20 @@ fun EventDescriptionCard(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null
                     ) {
-                        openUrl(mapsUrl)
+                        mapsUrl.let {
+                            LinkHandler().handleContactAction(
+                                LinkMethod.MAP,
+                                it,
+                                context,
+                                view
+                            )
+                        }
                     }
             )
         }
     }
 }
+
 
 @Composable
 fun EventDetailIcon(
@@ -160,3 +151,4 @@ fun EventDetailIcon(
         )
     }
 }
+

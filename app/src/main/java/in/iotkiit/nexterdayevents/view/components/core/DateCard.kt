@@ -35,14 +35,14 @@ fun DateCard(
     val month = DateTimeUtil.getMonthAbbreviation(isoDateTime)         // "Jan"
 
     Box(
-        modifier = modifier
-            .border(
-                width = 1.dp,
-                color = DarkGray,
-                shape = RoundedCornerShape(10.dp)
-            )
-            .clip(RoundedCornerShape(10.dp))
-            .background(DarkBlack)
+            modifier = modifier
+                .border(
+                    width = 1.dp,
+                    color = DarkGray,
+                    shape = RoundedCornerShape(10.dp)
+                )
+                .clip(RoundedCornerShape(10.dp))
+                .background(DarkBlack)
     ) {
         Column(
             verticalArrangement = Arrangement.SpaceEvenly,

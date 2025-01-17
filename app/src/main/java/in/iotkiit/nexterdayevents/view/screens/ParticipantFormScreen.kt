@@ -135,9 +135,19 @@ fun ParticipantFormScreen(
                     onValueChange = { viewModel.updateField("phoneNumber", it) },
                     label = { Text("Phone Number", fontFamily = metropolisFamily) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                    isError = viewModel.phoneError != null,
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true
                 )
+
+                if (viewModel.phoneError != null) {
+                    Text(
+                        text = viewModel.phoneError ?: "",
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(start = 16.dp, top = 4.dp)
+                    )
+                }
 
                 Spacer(modifier = Modifier.height(8.dp))
 
@@ -146,13 +156,23 @@ fun ParticipantFormScreen(
                     onValueChange = { viewModel.updateField("whatsappNumber", it) },
                     label = { Text("WhatsApp Number", fontFamily = metropolisFamily) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                    isError = viewModel.whatsappError != null,
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true
                 )
 
+                if (viewModel.whatsappError != null) {
+                    Text(
+                        text = viewModel.whatsappError ?: "",
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(start = 16.dp, top = 4.dp)
+                    )
+                }
+
                 Spacer(modifier = Modifier.height(8.dp))
 
-                Box(
+                Surface(
                     modifier = Modifier
                         .fillMaxWidth()
                 ) {

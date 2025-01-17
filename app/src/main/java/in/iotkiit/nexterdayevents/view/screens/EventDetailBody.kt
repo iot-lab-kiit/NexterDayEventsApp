@@ -121,24 +121,6 @@ fun EventDetailBody(
                 )
             }
 
-            // Website
-            event.websiteUrl?.takeIf { it.isNotBlank() }?.let { url ->
-                item {
-                    Spacer(modifier = Modifier.height(12.dp))
-
-                    EventDescriptionCard(
-                        icon = Icons.Outlined.Link,
-                        iconColor = LightGray,
-                        shape = RoundedCornerShape(16.dp),
-                        backgroundColor = DarkGray,
-                        label = "Website",
-                        descriptions = listOf(url),
-                        contactMethod = LinkMethod.WEBSITE
-                    )
-                }
-            }
-
-
             // Email
             item {
 
@@ -157,7 +139,9 @@ fun EventDetailBody(
 
             // Call
             item {
+
                 Spacer(modifier = Modifier.height(12.dp))
+
                 EventDescriptionCard(
                     icon = Icons.Outlined.Phone,
                     iconColor = LightGray,
@@ -171,7 +155,9 @@ fun EventDetailBody(
 
             // Deadline
             item {
+
                 Spacer(modifier = Modifier.height(12.dp))
+
                 EventDescriptionCard(
                     icon = Icons.Outlined.HourglassBottom,
                     iconColor = LightGray,
@@ -180,6 +166,23 @@ fun EventDetailBody(
                     label = "Deadline",
                     descriptions = listOf(DateTimeUtil.getFormattedDeadlineWithTime(event.deadline)),
                 )
+            }
+
+            // Website
+            event.websiteUrl?.takeIf { it.isNotBlank() }?.let { url ->
+                item {
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    EventDescriptionCard(
+                        icon = Icons.Outlined.Link,
+                        iconColor = LightGray,
+                        shape = RoundedCornerShape(16.dp),
+                        backgroundColor = DarkGray,
+                        label = "Website",
+                        descriptions = listOf(url),
+                        contactMethod = LinkMethod.WEBSITE
+                    )
+                }
             }
 
 
