@@ -1,6 +1,7 @@
 package `in`.iotkiit.nexterdayevents.view.components.detail
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -12,6 +13,8 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Directions
+import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material3.MaterialTheme
@@ -21,6 +24,7 @@ import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color.Companion.DarkGray
@@ -32,110 +36,55 @@ import `in`.iotkiit.nexterdayevents.ui.theme.LightBlack
 import `in`.iotkiit.nexterdayevents.ui.theme.White
 import `in`.iotkiit.nexterdayevents.ui.theme.metropolisFamily
 import `in`.iotkiit.nexterdayevents.view.util.DateTimeUtil
-import `in`.iotkiit.nexterdayevents.view.util.calculateEventDuration
-import `in`.iotkiit.nexterdayevents.view.util.calculateEventHours
 import kotlinx.coroutines.launch
+import java.time.Instant
+import java.time.ZoneId
+import java.time.temporal.ChronoUnit.HOURS
 
 @Composable
 fun EventTab(
     event: Event?,
     modifier: Modifier = Modifier
 ) {
+    // Filter and sort details where no event is defined
+    val filteredDetails = event?.details
+        ?.filter { !it.name.isNullOrEmpty() || !it.about.isNullOrEmpty() }
+        ?.sortedBy { it.from } // Sort by ascending order of 'from' date
+        ?: return
 
-    val eventDuration = event?.calculateEventDuration() ?: 0
-    val tabs = mutableListOf<String>()
+    if (filteredDetails.isEmpty()) return
 
-    val pagerState = rememberPagerState(pageCount = { eventDuration })
+    val pagerState = rememberPagerState(pageCount = { filteredDetails.size })
     val scope = rememberCoroutineScope()
-
-
-    event?.details?.forEachIndexed { index, dayDetails ->
-        if (dayDetails.from != null) {
-            val formattedDate =
-                DateTimeUtil.getDayOfMonth(dayDetails.from!!) + " " + DateTimeUtil.getMonthAbbreviation(
-                    dayDetails.from!!
-                )
-            tabs.add(formattedDate)
-        }
-    }
-
-
-    // Prevent crashing if no tabs exist
-    if (tabs.isEmpty()) return
-
-//    // If there's only one tab, don't show HorizontalPager
-//    if (tabs.size == 1) {
-//        val dayDetails = event?.details?.getOrNull(0)
-//
-//        Surface(
-//            modifier = modifier
-//                .clip(RoundedCornerShape(20.dp))
-//                .background(MaterialTheme.colorScheme.background),
-//        ) {
-//            Column(
-//                modifier = modifier.fillMaxSize()
-//            ) {
-//                // Display event details for the single day
-//                dayDetails?.let {
-//                    val timeDescription =
-//                        "${it.from?.let { DateTimeUtil.getFormattedTime(it) }} - ${
-//                            it.to?.let { DateTimeUtil.getFormattedTime(it) }
-//                        }"
-//                    val eventHours = event.calculateEventHours().toString().plus(" hours")
-//
-//                    // Description Section
-//                    if (!it.about.isNullOrEmpty()) {
-//                        Header(text = "Description")
-//                        Spacer(modifier = Modifier.height(20.dp))
-//                        TextBody(it.about)
-//                    }
-//
-//                    // Event time card
-//                    EventDescriptionCard(
-//                        icon = Icons.Outlined.Schedule,
-//                        iconColor = White,
-//                        shape = RoundedCornerShape(12.dp),
-//                        backgroundColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-//                        label = "Time",
-//                        descriptions = listOf(timeDescription)
-//                    )
-//
-//                    // Event duration card
-//                    EventDescriptionCard(
-//                        icon = Icons.Outlined.Timer,
-//                        iconColor = White,
-//                        shape = RoundedCornerShape(12.dp),
-//                        backgroundColor = DarkGray,
-//                        label = "Duration",
-//                        descriptions = listOf(eventHours)
-//                    )
-//                }
-//            }
-//        }
-//    }
 
     Surface(
         modifier = Modifier
             .clip(RoundedCornerShape(20.dp))
             .background(LightBlack),
     ) {
-        Row(
-            modifier = modifier
+        Column(
+            modifier = modifier.fillMaxSize()
         ) {
-
+            // Create tabs based on sorted details
             TabRow(
                 selectedTabIndex = pagerState.currentPage,
                 modifier = Modifier.fillMaxWidth(),
                 containerColor = LightBlack,
                 contentColor = MaterialTheme.colorScheme.onSurface
             ) {
-                tabs.forEachIndexed { index, tabText ->
+                filteredDetails.forEachIndexed { index, detail ->
                     Tab(
                         selected = pagerState.currentPage == index,
                         onClick = { scope.launch { pagerState.scrollToPage(index) } },
                         text = {
                             Text(
-                                text = tabText,
+                                text = detail.from?.let { date ->
+                                    "${DateTimeUtil.getDayOfMonth(date)} ${
+                                        DateTimeUtil.getMonthAbbreviation(
+                                            date
+                                        )
+                                    }"
+                                } ?: "Day ${index + 1}",
                                 fontFamily = metropolisFamily,
                                 fontSize = 14.sp
                             )
@@ -144,80 +93,114 @@ fun EventTab(
                 }
             }
 
-            // HorizontalPager to display content for each day
             HorizontalPager(
+                userScrollEnabled = false,
                 state = pagerState,
-                modifier = Modifier.fillMaxSize()
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(16.dp)
             ) { page ->
+                val dayDetails = filteredDetails[page]
 
-                // Safely get event details for the current day (page)
-                val dayDetails = event?.details?.getOrNull(page)
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
 
-                if (dayDetails != null) {
+                    dayDetails.name?.let { name ->
+                        Text(
+                            text = name,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 18.sp,
+                            fontFamily = metropolisFamily,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                    }
 
-                    Column(modifier = Modifier.fillMaxSize()) {
+                    // Description
+                    if (!dayDetails.about.isNullOrEmpty()) {
+                        Text(
+                            text = "Description",
+                            modifier = Modifier.padding(top = 4.dp),
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 14.sp,
+                            fontFamily = metropolisFamily,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
 
-                        // Description Section
-                        if (!dayDetails.about.isNullOrEmpty()) {
+                        Text(
+                            text = dayDetails.about,
+                            fontSize = 14.sp,
+                            fontFamily = metropolisFamily,
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f)
+                        )
+                    }
 
-                            Text(
-                                text = "Description",
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 16.sp,
-                                fontFamily = metropolisFamily,
-                                color = MaterialTheme.colorScheme.onSurface,
-                                modifier = modifier.padding(4.dp, bottom = 16.dp),
+                    // Time
+                    val timeDescription = buildString {
+                        dayDetails.from?.let { append(DateTimeUtil.getFormattedTime(it)) }
+                        append(" - ")
+                        dayDetails.to?.let { append(DateTimeUtil.getFormattedTime(it)) }
+                    }
+
+                    EventDescriptionCard(
+                        icon = Icons.Outlined.Schedule,
+                        iconColor = White,
+                        shape = RoundedCornerShape(16.dp),
+                        backgroundColor = DarkGray,
+                        label = "Time",
+                        descriptions = listOf(timeDescription)
+                    )
+
+
+                    dayDetails.from?.let { start ->
+                        dayDetails.to?.let { end ->
+                            val duration = HOURS.between(
+                                Instant.parse(start).atZone(ZoneId.systemDefault()),
+                                Instant.parse(end).atZone(ZoneId.systemDefault())
                             )
 
-                            Spacer(modifier = Modifier.height(20.dp))
+                            EventDescriptionCard(
+                                icon = Icons.Outlined.Timer,
+                                iconColor = White,
+                                shape = RoundedCornerShape(16.dp),
+                                backgroundColor = DarkGray,
+                                label = "Duration",
+                                descriptions = listOf("$duration hours")
+                            )
 
-                            TextBody(dayDetails.about)
+//                            Text(
+//                                text = "Duration: $duration hours",
+//                                fontWeight = FontWeight.Bold,
+//                                fontSize = 14.sp,
+//                                fontFamily = metropolisFamily,
+//                                color = MaterialTheme.colorScheme.onSurface
+//                            )
                         }
-
-                        // Format time range for the event (from - to)
-                        val timeDescription =
-                            "${dayDetails.from?.let { DateTimeUtil.getFormattedTime(it) }} - ${
-                                dayDetails.to?.let { DateTimeUtil.getFormattedTime(it) }
-                            }"
-
-                        // Calculate event duration in hours
-                        val eventHours = event.calculateEventHours().toString().plus(" hours")
-
-
-                        // Event time card
-                        EventDescriptionCard(
-                            icon = Icons.Outlined.Schedule,
-                            iconColor = White,
-                            shape = RoundedCornerShape(12.dp),
-                            backgroundColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-                            label = "Time",
-                            descriptions = listOf(timeDescription),
-                            modifier = Modifier.padding(4.dp)
-                        )
-
-                        // Event duration card
-                        EventDescriptionCard(
-                            icon = Icons.Outlined.Timer,
-                            iconColor = White,
-                            shape = RoundedCornerShape(12.dp),
-                            backgroundColor = DarkGray,
-                            label = "Duration",
-                            descriptions = listOf(eventHours)
-                        )
-
                     }
-                } else {
 
-                    Text(
-                        text = "No details available for this day",
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
-                    )
+                    // Venue
+                    dayDetails.venue?.let { venue ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceAround,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            EventDescriptionCard(
+                                icon = Icons.Outlined.LocationOn,
+                                iconColor = White,
+                                shape = RoundedCornerShape(16.dp),
+                                backgroundColor = DarkGray,
+                                label = "Venue",
+                                descriptions = listOf(venue.name),
+                                venueIcon = Icons.Outlined.Directions
+                            )
+                        }
+                    }
                 }
             }
+
         }
     }
 }

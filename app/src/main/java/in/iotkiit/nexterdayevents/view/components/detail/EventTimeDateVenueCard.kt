@@ -85,7 +85,13 @@ fun EventTimeDateVenueCard(
             )
 
             // Venue information
-            val venueName = event.details.firstOrNull()?.venue?.name ?: "Online"
+            val venueName = when {
+                event.details.size > 1 && event.details.all { it.venue?.name != null } -> {
+                    "Multiple venues"
+                }
+                else -> event.details.firstOrNull()?.venue?.name ?: "Online"
+            }
+
             Row(
                 horizontalArrangement = Arrangement.Start,
                 verticalAlignment = Alignment.CenterVertically,
@@ -93,7 +99,7 @@ fun EventTimeDateVenueCard(
             ) {
                 Icon(
                     modifier = Modifier.padding(8.dp),
-                    imageVector = if (event.details.firstOrNull()?.venue?.name == null) {
+                    imageVector = if (venueName == "Online") {
                         Icons.Outlined.Videocam
                     } else {
                         Icons.Outlined.LocationOn

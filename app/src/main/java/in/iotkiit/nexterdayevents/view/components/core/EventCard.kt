@@ -39,7 +39,7 @@ fun EventCard(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
-            .background(MaterialTheme.colorScheme.surface)
+            .background(color = LightBlack)
             .clickable { onClick() }
     ) {
 

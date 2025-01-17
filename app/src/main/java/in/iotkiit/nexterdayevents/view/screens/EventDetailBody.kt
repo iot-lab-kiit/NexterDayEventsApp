@@ -9,14 +9,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AlternateEmail
 import androidx.compose.material.icons.outlined.Badge
+import androidx.compose.material.icons.outlined.HourglassBottom
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.Phone
-import androidx.compose.material.icons.outlined.Place
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,7 +33,7 @@ import `in`.iotkiit.nexterdayevents.view.components.detail.EventTab
 import `in`.iotkiit.nexterdayevents.view.components.detail.EventTimeDateVenueCard
 import `in`.iotkiit.nexterdayevents.view.components.detail.TextBody
 import `in`.iotkiit.nexterdayevents.view.util.DateTimeUtil
-import `in`.iotkiit.nexterdayevents.view.util.calculateEventDuration
+import `in`.iotkiit.nexterdayevents.view.util.LinkMethod
 
 @Composable
 fun EventDetailBody(
@@ -51,7 +50,6 @@ fun EventDetailBody(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(vertical = 16.dp)
         ) {
-
             // Event Poster
             event.images.firstOrNull()?.url?.let { imageUrl ->
                 item {
@@ -65,11 +63,9 @@ fun EventDetailBody(
                 }
             }
 
-            // Spacer after poster
-            item { Spacer(modifier = Modifier.height(20.dp)) }
-
             // Event Name
             item {
+                Spacer(modifier = Modifier.height(20.dp))
                 Text(
                     text = event.name,
                     style = MaterialTheme.typography.displayMedium,
@@ -80,145 +76,122 @@ fun EventDetailBody(
                 )
             }
 
-            // Spacer after event name
-            item { Spacer(modifier = Modifier.height(20.dp)) }
-
-            // Event Time, Date, Venue Card
+            // Event Time, Date, Venue
             item {
+                Spacer(modifier = Modifier.height(20.dp))
                 EventTimeDateVenueCard(
                     event = event,
                     modifier = Modifier.fillMaxWidth()
                 )
             }
 
-            // About the Event Section
+            // About the Event
             item {
-
                 Spacer(modifier = Modifier.height(20.dp))
-
                 Header(
                     text = "About the Event",
-                    modifier = Modifier.padding(
-                        end = 16.dp,
-                        top = 16.dp,
-                    )
+                    modifier = Modifier.padding(end = 16.dp, top = 16.dp)
                 )
-
                 TextBody(event.about)
-
-                Spacer(modifier = Modifier.height(20.dp))
             }
-
-            // Event Tabs or Single Day Details
-            if (event.calculateEventDuration() > 1) {
-                item {
-                    EventTab(
-                        event = event,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-            } else {
-                items(event.details) { detail ->
-                    val descriptions = listOfNotNull(
-                        "${DateTimeUtil.getFormattedTime(detail.from.orEmpty())} - ${
-                            DateTimeUtil.getFormattedTime(detail.to.orEmpty())
-                        }",
-                        detail.about.orEmpty()
-                    )
-
-                    detail.venue?.let {
-                        EventDescriptionCard(
-                            icon = Icons.Outlined.Place,
-                            iconColor = LightGray,
-                            shape = RoundedCornerShape(12.dp),
-                            backgroundColor = DarkGray,
-                            label = "Venue",
-                            descriptions = listOf(it.name ?: "Unknown Venue")
-                        )
-                    }
-                }
-            }
-
 
             item {
-                Spacer(modifier = Modifier.height(48.dp))
 
-                Header(
-                    text = "Organizer Details",
-                    modifier = Modifier.padding(
-                        end = 16.dp,
-                        top = 16.dp,
-                    )
+                EventTab(
+                    event = event,
+                    modifier = Modifier.fillMaxWidth()
                 )
+
+//                EventTabExample()
             }
 
+            // More Details
             item {
+                Spacer(modifier = Modifier.height(40.dp))
+                Header(
+                    text = "More Details",
+                    modifier = Modifier.padding(end = 16.dp, top = 16.dp)
+                )
+                Spacer(modifier = Modifier.height(12.dp))
                 EventDescriptionCard(
                     icon = Icons.Outlined.Badge,
                     iconColor = LightGray,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(16.dp),
                     backgroundColor = DarkGray,
                     label = "Organizer",
-                    descriptions = listOf(event.society.name)
+                    descriptions = listOf(event.society.name.orEmpty())
                 )
-
-                Spacer(modifier = Modifier.height(12.dp))
             }
 
             // Website
-            item {
-                EventDescriptionCard(
-                    icon = Icons.Outlined.Link,
-                    iconColor = LightGray,
-                    shape = RoundedCornerShape(12.dp),
-                    backgroundColor = DarkGray,
-                    label = "Website",
-                    descriptions = listOf(event.websiteUrl)
-                )
+            event.websiteUrl?.takeIf { it.isNotBlank() }?.let { url ->
+                item {
+                    Spacer(modifier = Modifier.height(12.dp))
 
-                Spacer(modifier = Modifier.height(12.dp))
+                    EventDescriptionCard(
+                        icon = Icons.Outlined.Link,
+                        iconColor = LightGray,
+                        shape = RoundedCornerShape(16.dp),
+                        backgroundColor = DarkGray,
+                        label = "Website",
+                        descriptions = listOf(url),
+                        contactMethod = LinkMethod.WEBSITE
+                    )
+                }
             }
 
 
             // Email
             item {
+
+                Spacer(modifier = Modifier.height(12.dp))
+
                 EventDescriptionCard(
                     icon = Icons.Outlined.AlternateEmail,
                     iconColor = LightGray,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(16.dp),
                     backgroundColor = DarkGray,
                     label = "Email",
-                    descriptions = event.emails
+                    descriptions = event.emails,
+                    contactMethod = LinkMethod.EMAIL
                 )
-
-                Spacer(modifier = Modifier.height(12.dp))
             }
 
+            // Call
             item {
+                Spacer(modifier = Modifier.height(12.dp))
                 EventDescriptionCard(
                     icon = Icons.Outlined.Phone,
                     iconColor = LightGray,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(16.dp),
                     backgroundColor = DarkGray,
                     label = "Call us",
-                    descriptions = event.phoneNumbers
+                    descriptions = event.phoneNumbers,
+                    contactMethod = LinkMethod.PHONE
                 )
+            }
 
+            // Deadline
+            item {
+                Spacer(modifier = Modifier.height(12.dp))
+                EventDescriptionCard(
+                    icon = Icons.Outlined.HourglassBottom,
+                    iconColor = LightGray,
+                    shape = RoundedCornerShape(16.dp),
+                    backgroundColor = DarkGray,
+                    label = "Deadline",
+                    descriptions = listOf(DateTimeUtil.getFormattedDeadlineWithTime(event.deadline)),
+                )
             }
 
 
-            // Guidelines Section
+            // Guidelines
             if (event.guidelines.isNotEmpty()) {
                 item {
-
-                    Spacer(modifier = Modifier.height(20.dp))
-
+                    Spacer(modifier = Modifier.height(40.dp))
                     Header(
                         text = "Guidelines",
-                        modifier = Modifier.padding(
-                            end = 16.dp,
-                            top = 16.dp,
-                        )
+                        modifier = Modifier.padding(end = 16.dp, top = 16.dp)
                     )
                 }
                 items(event.guidelines.size) { index ->

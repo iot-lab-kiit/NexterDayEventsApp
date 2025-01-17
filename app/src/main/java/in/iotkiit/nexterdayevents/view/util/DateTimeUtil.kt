@@ -43,4 +43,14 @@ object DateTimeUtil {
     // "6:00 PM"
     fun getFormattedTime(isoDateTime: String): String =
         formatDateTime(isoDateTime, "h:mm a")
+
+    // "Sun, 3 Jan, 2025"
+    fun getFormattedDeadline(isoDateTime: String): String =
+        formatDateTime(isoDateTime, "EEE, d MMM, yyyy")
+
+    // "20 Jan, 2025 at 11:59 PM"
+    fun getFormattedDeadlineWithTime(isoDateTime: String): String =
+        formatDateTime(isoDateTime, "d MMM, yyyy 'at' h:mm a")
+
+
 }
