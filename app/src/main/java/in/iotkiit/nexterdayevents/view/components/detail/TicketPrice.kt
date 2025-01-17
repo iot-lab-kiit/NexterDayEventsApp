@@ -13,19 +13,21 @@ import `in`.iotkiit.nexterdayevents.ui.theme.metropolisFamily
 @Composable
 fun TicketPrice(
     price: String,
-    companionText: String = "Amount",
+    companionText: String = "Price",
     modifier: Modifier = Modifier
 ) {
     Column(
         modifier = modifier,
         verticalArrangement = Arrangement.Center
     ) {
+
         Text(
             text = companionText,
             color = Color.Gray,
             style = MaterialTheme.typography.bodySmall,
             fontFamily = metropolisFamily
         )
+
         Text(
             text = price,
             fontWeight = FontWeight.SemiBold,

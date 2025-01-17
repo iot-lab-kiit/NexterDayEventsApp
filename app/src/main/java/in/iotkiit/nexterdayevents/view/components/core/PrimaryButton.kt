@@ -19,16 +19,15 @@ fun PrimaryButton(
     text: String,
     shape: Shape,
     colors: ButtonColors,
-    onClick: () -> Unit = {}
+    onClick: () -> Unit = {},
+    enabled: Boolean = true
 ) {
-
-
-    // Button
     Button(
         shape = shape,
         colors = colors,
         modifier = modifier,
         onClick = onClick,
+        enabled = enabled
     ) {
         Text(
             text = text,

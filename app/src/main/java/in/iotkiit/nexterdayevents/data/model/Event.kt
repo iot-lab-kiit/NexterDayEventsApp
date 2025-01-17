@@ -42,6 +42,9 @@ data class Event(
     @SerializedName("to")
     val to: String,
 
+    @SerializedName("deadline")
+    val deadline: String,
+
     @SerializedName("participationCount")
     val participationCount: Int,
 
@@ -61,5 +64,8 @@ data class Event(
     val images: List<Image>,
 
     @SerializedName("joined")
-    val joined: Boolean
+    val joined: Boolean,
+
+    @SerializedName("isFavorite")
+    val isFavorite: Boolean
 )

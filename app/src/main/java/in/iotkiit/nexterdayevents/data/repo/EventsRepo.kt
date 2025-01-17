@@ -1,5 +1,6 @@
 package `in`.iotkiit.nexterdayevents.data.repo
 
+import com.google.gson.Gson
 import `in`.iotkiit.nexterdayevents.data.model.CustomResponse
 import `in`.iotkiit.nexterdayevents.data.model.Event
 import `in`.iotkiit.nexterdayevents.data.model.PaginatedData
@@ -7,6 +8,7 @@ import `in`.iotkiit.nexterdayevents.data.remote.EventApi
 import `in`.iotkiit.nexterdayevents.state.UiState
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
+import retrofit2.HttpException
 import javax.inject.Inject
 
 class EventsRepo @Inject constructor(
@@ -29,6 +31,18 @@ class EventsRepo @Inject constructor(
             e.printStackTrace()
             null
         }
+    }
+
+    suspend fun getPopularEvents(
+        accessToken: String
+    ) : UiState<CustomResponse<PaginatedData<Event>>> {
+        val response = api.getAllPopularEvents(
+            accessToken = accessToken
+        )
+        if(response.isSuccessful)
+            return UiState.Success(response.body()!!)
+        else
+            return UiState.Failed(response.message())
     }
 
     suspend fun getEventById(
@@ -68,9 +82,22 @@ class EventsRepo @Inject constructor(
                 if (response.success) {
                     emit(UiState.Success(response))
                 } else {
-                    emit(UiState.Success(response))
+                    emit(UiState.Failed(response.message ?: "An unexpected error occurred"))
                 }
-            } catch (e: Exception) {
+            }
+            catch (e: HttpException) {
+                // Parse error body if available
+                val errorBody = e.response()?.errorBody()?.string()
+                val errorMessage = try {
+                    // Deserialize the error body to get the message
+                    val errorResponse = Gson().fromJson(errorBody, CustomResponse::class.java)
+                    errorResponse.message ?: "An unexpected error occurred"
+                } catch (parseException: Exception) {
+                    "An unexpected error occurred"
+                }
+                emit(UiState.Failed(errorMessage))
+                }
+            catch (e: Exception) {
                 emit(UiState.Failed(e.message ?: "An unexpected error occurred"))
             }
         }

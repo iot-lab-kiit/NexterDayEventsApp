@@ -23,7 +23,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import `in`.iotkiit.nexterdayevents.ui.theme.Gray
+import `in`.iotkiit.nexterdayevents.ui.theme.DarkGray
 import `in`.iotkiit.nexterdayevents.ui.theme.White
 import `in`.iotkiit.nexterdayevents.ui.theme.metropolisFamily
 
@@ -58,7 +58,7 @@ fun VenueCard(
             .fillMaxWidth()
             .padding(4.dp, vertical = 4.dp),
         colors = CardColors(
-            containerColor = Gray,
+            containerColor = DarkGray,
             contentColor = MaterialTheme.colorScheme.onBackground,
             disabledContainerColor = Color.Unspecified,
             disabledContentColor = Color.Unspecified,

@@ -16,9 +16,10 @@ private val DarkColorScheme = darkColorScheme(
 )
 
 @Composable
-fun EventsAppTheme(
+fun NexterDayEventsTheme(
     content: @Composable () -> Unit
 ) {
+
     // Always use the dark color scheme
     val colorScheme = DarkColorScheme
 
@@ -26,6 +27,7 @@ fun EventsAppTheme(
     if (!view.isInEditMode) {
         val activity = view.context as? Activity
         activity?.window?.let { window ->
+
             // Enable edge-to-edge with transparent system bars
             WindowCompat.setDecorFitsSystemWindows(window, false)
             window.statusBarColor = Color.Transparent.toArgb()

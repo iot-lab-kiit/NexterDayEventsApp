@@ -1,248 +1,198 @@
 package `in`.iotkiit.nexterdayevents.view.screens
 
-import androidx.compose.foundation.Image
+import android.annotation.SuppressLint
+import android.widget.Toast
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.IosShare
-import androidx.compose.material.icons.outlined.*
-import androidx.compose.material3.*
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalView
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
-import coil.compose.rememberImagePainter
-import `in`.iotkiit.nexterdayevents.view.components.core.TopBar
-import `in`.iotkiit.nexterdayevents.data.model.Event
-import `in`.iotkiit.nexterdayevents.ui.theme.Gray
-import `in`.iotkiit.nexterdayevents.ui.theme.LightGray
+import `in`.iotkiit.nexterdayevents.navigation.Screen
+import `in`.iotkiit.nexterdayevents.state.UiState
 import `in`.iotkiit.nexterdayevents.view.components.core.BottomRegistrationBar
-import `in`.iotkiit.nexterdayevents.view.components.core.Header
-import `in`.iotkiit.nexterdayevents.view.components.detail.EventDescriptionCard
-import `in`.iotkiit.nexterdayevents.view.components.detail.TextBody
-import `in`.iotkiit.nexterdayevents.view.components.detail.VenueCard
+import `in`.iotkiit.nexterdayevents.view.components.core.TopBar
+import `in`.iotkiit.nexterdayevents.view.util.LinkHandler
+import `in`.iotkiit.nexterdayevents.view.util.LinkMethod
+import `in`.iotkiit.nexterdayevents.view.util.shareEvent
+import `in`.iotkiit.nexterdayevents.vm.EventsFetchViewModel
 
+@SuppressLint("UnrememberedMutableState")
 @Composable
 fun EventDetailScreen(
-    event: Event,
+    eventId: String,
     navController: NavController,
     modifier: Modifier = Modifier,
-    onRegisterClick: ((String?) -> Unit)? = null
+    eventsFetchViewModel: EventsFetchViewModel = hiltViewModel()
 ) {
     val context = LocalContext.current
 
-    Scaffold(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background),
+    val view = LocalView.current
 
-        topBar = {
-            TopBar(
-                modifier = modifier,
-                navigationIcon = {
-                    IconButton(
-                        onClick = { navController.popBackStack() }
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = null
-                        )
-                    }
-                },
-                actions = {
-                    IconButton(onClick = { }) {
-                        Icon(
-                            imageVector = Icons.Default.FavoriteBorder,
-                            contentDescription = "Favourite"
-                        )
-                    }
-                    IconButton(onClick = {
-//                        val intent = createWhatsAppIntent(event, context = context)
-//                        context.startActivity(intent)
-                    }) {
-                        Icon(
-                            imageVector = Icons.Default.IosShare,
-                            contentDescription = "Share"
-                        )
-                    }
-                },
-                title = event.name
-            )
-        },
+    val joinEventState = eventsFetchViewModel.joinEventState.collectAsState().value
 
-        bottomBar = {
-            BottomRegistrationBar(
-                price = event.price,
-                onRegisterClick = {
-                    onRegisterClick?.invoke(event.registrationUrl)
+    val eventState = eventsFetchViewModel.eventById.collectAsState().value
+
+    LaunchedEffect(joinEventState) {
+        when (joinEventState) {
+
+            is UiState.Success -> {
+                Toast.makeText(context, "Event Joined", Toast.LENGTH_SHORT).show()
+            }
+
+            is UiState.Failed -> {
+                Toast.makeText(context, "Please fill the details.", Toast.LENGTH_SHORT).show()
+                navController.navigate(Screen.ParticipantForm.route)
+            }
+
+            else -> {}
+        }
+    }
+
+    when (eventState) {
+        is UiState.Idle -> {
+            eventsFetchViewModel.getEventById(eventId)
+        }
+
+        is UiState.Success -> {
+            val event = eventState.data.data
+            Scaffold(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(MaterialTheme.colorScheme.background),
+
+                topBar = {
+                    TopBar(
+                        modifier = modifier,
+                        navigationIcon = {
+                            IconButton(
+                                onClick = { navController.popBackStack() }
+                            ) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                    contentDescription = null
+                                )
+                            }
+                        },
+                        actions = {
+                            IconButton(
+                                onClick = {
+                                    if (event!!.isFavorite) {
+                                        eventsFetchViewModel.unfavoriteEvent(eventId)
+                                    } else {
+                                        eventsFetchViewModel.favoriteEvent(eventId)
+                                    }
+                                }
+                            ) {
+                                Icon(
+                                    imageVector = if (event!!.isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
+                                    contentDescription = if (event.isFavorite) "Unfavorite" else "Favorite"
+                                )
+                            }
+                            IconButton(onClick = {
+                                val shareText =
+                                    "Check out this event: ${event!!.name}\n\n${event.about}\n\nMore details: ${event.websiteUrl.orEmpty()}"
+                                val shareImageUrl = event.images.firstOrNull()?.url
+
+                                if (shareImageUrl != null) {
+                                    shareEvent(context, shareText, shareImageUrl)
+                                } else {
+                                    Toast.makeText(
+                                        context,
+                                        "No image available to share!",
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                }
+                            }) {
+                                Icon(
+                                    imageVector = Icons.Default.IosShare,
+                                    contentDescription = "Share"
+                                )
+                            }
+
+                        },
+                        title = event!!.name
+                    )
+                },
+
+                bottomBar = {
+                    BottomRegistrationBar(
+                        price = event!!.price,
+                        status = event.joined,
+                        onRegisterClick = {
+                            if (event.paid)
+                                event.registrationUrl?.let {
+                                    LinkHandler().handleContactAction(
+                                        LinkMethod.WEBSITE,
+                                        it,
+                                        context,
+                                        view
+                                    )
+                                }
+                            else {
+                                LinkHandler().performHapticFeedback(view)
+                                eventsFetchViewModel.joinEvent(eventId)
+                            }
+                        }
+                    )
                 }
-            )
+            ) { innerPadding ->
+                Surface(
+                    modifier = Modifier.padding(innerPadding)
+                ) {
+                    if (event != null) {
+                        EventDetailBody(event = event)
+                    }
+                }
+            }
         }
-    ) { innerPadding ->
-        Surface(
-            modifier = Modifier.padding(innerPadding)
-        ) {
-            EventDetailBody(event = event)
+
+        is UiState.Loading -> {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(MaterialTheme.colorScheme.background),
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator()
+            }
         }
+
+        is UiState.Failed -> {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(MaterialTheme.colorScheme.background),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = eventState.message ?: "Something went wrong!",
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodyLarge
+                )
+            }
+        }
+
+        else -> {}
     }
 }
 
-@Composable
-fun EventDetailBody(
-    event: Event,
-    modifier: Modifier = Modifier
-) {
-    Box(
-        modifier = modifier
-            .background(MaterialTheme.colorScheme.surfaceContainerLowest)
-            .padding(horizontal = 16.dp)
-            .fillMaxSize()
-    ) {
-
-        Column(
-            modifier = Modifier
-                .verticalScroll(rememberScrollState())
-                .fillMaxSize()
-        ) {
-            // Display event poster
-            event.images.firstOrNull()?.url?.let { imageUrl ->
-                Image(
-                    painter = rememberImagePainter(data = imageUrl),
-                    contentDescription = "Event Poster",
-                    modifier = Modifier
-                        .padding(top = 16.dp, bottom = 4.dp, start = 4.dp, end = 4.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .align(Alignment.CenterHorizontally),
-                    contentScale = ContentScale.Crop
-                )
-            }
-
-            Spacer(modifier = Modifier.height(20.dp))
-
-            Text(
-                text = event.name,
-                style = MaterialTheme.typography.displayMedium,
-                textAlign = TextAlign.Start,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 8.dp)
-            )
-
-            Spacer(modifier = Modifier.height(20.dp))
-
-            // Display event time and venue
-            EventDescriptionCard(
-                icon = Icons.Outlined.Schedule,
-                iconColor = LightGray,
-                shape = RoundedCornerShape(12.dp),
-                backgroundColor = Gray,
-                label = "Time",
-                description = "${event.from} - ${event.to}"
-            )
-
-            EventDescriptionCard(
-                icon = Icons.Outlined.Place,
-                iconColor = LightGray,
-                shape = RoundedCornerShape(12.dp),
-                backgroundColor = Gray,
-                label = "Venue",
-                description = event.details.firstOrNull()?.venue?.name ?: "Unknown"
-            )
-
-            Spacer(modifier = Modifier.height(48.dp))
-
-            Header(
-                text = "About the event",
-                modifier = Modifier
-            )
-
-            TextBody(event.about)
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            event.emails.forEach { email ->
-                EventDescriptionCard(
-                    icon = Icons.Outlined.Email,
-                    iconColor = LightGray,
-                    shape = RoundedCornerShape(12.dp),
-                    backgroundColor = Gray,
-                    label = "Email",
-                    description = email
-                )
-            }
-
-            event.phoneNumbers.forEach { phoneNumber ->
-                EventDescriptionCard(
-                    icon = Icons.Outlined.Phone,
-                    iconColor = LightGray,
-                    shape = RoundedCornerShape(12.dp),
-                    backgroundColor = Gray,
-                    label = "Phone",
-                    description = phoneNumber
-                )
-            }
-
-            Spacer(modifier = Modifier.height(40.dp))
-
-            Header("Venue")
-
-            event.details.firstOrNull()?.venue?.let { venue ->
-                VenueCard(
-                    modifier = Modifier.padding(top = 16.dp),
-                    venue = venue.name,
-                    mapUrl = venue.mapUrl
-                )
-            }
-
-            Spacer(modifier = Modifier.height(40.dp))
-
-            Header("Guidelines")
-
-            event.guidelines.forEach { guideline ->
-                TextBody(guideline)
-            }
-        }
-    }
-}
-
-//fun createWhatsAppIntent(
-//    event: Event,
-//    context: Context
-//): Intent {
-//    val message = """
-//        Event: ${event.name}
-//        Date: ${event.from} - ${event.to}
-//        Venue: ${event.details.firstOrNull()?.venue?.name ?: "Unknown"}
-//    """.trimIndent()
-//
-//    // Convert first image URL to bitmap if available
-//    val bitmap = BitmapFactory.decodeResource(context.resources, R.drawable.poster1) // Fallback image
-//
-//    val file = File(context.cacheDir, "images")
-//    file.mkdirs()
-//    val imageFile = File(file, "shared_image.png")
-//    val fos = FileOutputStream(imageFile)
-//    bitmap.compress(Bitmap.CompressFormat.PNG, 100, fos)
-//    fos.close()
-//
-//    val imageUri: Uri =
-//        FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", imageFile)
-//
-//    return Intent().apply {
-//        action = Intent.ACTION_SEND
-//        putExtra(Intent.EXTRA_TEXT, message)
-//        putExtra(Intent.EXTRA_STREAM, imageUri)
-//        type = "image/png"
-//        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-//    }
-//}

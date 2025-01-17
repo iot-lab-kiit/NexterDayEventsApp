@@ -1,6 +1,9 @@
 package `in`.iotkiit.nexterdayevents.vm
 
 import android.util.Log
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -21,8 +24,70 @@ class ParticipantViewModel @Inject constructor(
     private val authRepo: AuthRepo
 ) : ViewModel() {
 
-    private val _getProfileState: MutableStateFlow<UiState<CustomResponse<Participant>>> =
-        MutableStateFlow(UiState.Idle)
+    var participant by mutableStateOf(
+        ParticipantDetailRequest("", "", "", "", 1)
+    )
+        private set
+
+    var phoneError by mutableStateOf<String?>(null)
+    var whatsappError by mutableStateOf<String?>(null)
+
+    private val _updateProfileState =
+        MutableStateFlow<UiState<CustomResponse<Unit>>>(UiState.Idle)
+    val updateProfileState = _updateProfileState.asStateFlow()
+
+    private fun validatePhoneNumber(phoneNumber: String) {
+        phoneError = if (phoneNumber.length == 10 && phoneNumber.all { it.isDigit() }) {
+            null
+        } else {
+            "Phone number must be exactly 10 digits"
+        }
+    }
+
+    private fun validateWhatsAppNumber(whatsappNumber: String) {
+        whatsappError = if (whatsappNumber.length == 10 && whatsappNumber.all { it.isDigit() }) {
+            null
+        } else {
+            "WhatsApp number must be exactly 10 digits"
+        }
+    }
+
+    fun updateField(field: String, value: String) {
+        participant = when (field) {
+            "name" -> participant.copy(name = value)
+            "branch" -> participant.copy(branch = value)
+            "phoneNumber" -> {
+                validatePhoneNumber(value)
+                participant.copy(phoneNumber = value)
+            }
+            "whatsappNumber" -> {
+                validateWhatsAppNumber(value)
+                participant.copy(whatsappNumber = value)
+            }
+            "studyYear" -> participant.copy(studyYear = value.toIntOrNull() ?: 1)
+            else -> participant
+        }
+    }
+
+    fun updateUserProfile() {
+        _updateProfileState.value = UiState.Loading
+        viewModelScope.launch {
+            try {
+                participantRepo.updateProfile(
+                    authRepo.getIdToken(),
+                    participant
+                ).collect { response ->
+                    _updateProfileState.value = response
+                    Log.d("Update Profile", "$response")
+                }
+            } catch (e: Exception) {
+                _updateProfileState.value = UiState.Failed(e.message ?: "Unable to Update Profile")
+            }
+        }
+    }
+
+    private val _getProfileState =
+        MutableStateFlow<UiState<CustomResponse<Participant>>>(UiState.Idle)
     val getProfileState = _getProfileState.asStateFlow()
 
     fun getUserProfile() {
@@ -40,27 +105,4 @@ class ParticipantViewModel @Inject constructor(
             }
         }
     }
-
-    private val _updateProfileState: MutableStateFlow<UiState<CustomResponse<Participant>>> =
-        MutableStateFlow(UiState.Idle)
-    val updateProfileState = _updateProfileState.value
-
-    fun updateUserProfile(
-        participantDetailRequest: ParticipantDetailRequest
-    ) {
-        _updateProfileState.value = UiState.Loading
-        viewModelScope.launch {
-            try {
-                participantRepo.updateProfile(
-                    authRepo.getIdToken(),
-                    participantDetailRequest
-                ).collect { response ->
-                    Log.d("Update Profile", "$response")
-                }
-            } catch (e: Exception) {
-                _updateProfileState.value = UiState.Failed(e.message ?: "Unable to Update Profile")
-            }
-        }
-    }
-
 }

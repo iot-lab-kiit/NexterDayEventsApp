@@ -6,7 +6,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import dagger.hilt.android.AndroidEntryPoint
 import `in`.iotkiit.nexterdayevents.navigation.AppNavigation
-import `in`.iotkiit.nexterdayevents.ui.theme.EventsAppTheme
+import `in`.iotkiit.nexterdayevents.ui.theme.NexterDayEventsTheme
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -14,7 +14,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            EventsAppTheme {
+            NexterDayEventsTheme {
                 AppNavigation()
             }
         }

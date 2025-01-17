@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -18,23 +17,24 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import `in`.iotkiit.nexterdayevents.view.components.detail.TicketPrice
+import `in`.iotkiit.nexterdayevents.ui.theme.LightBlack
 import `in`.iotkiit.nexterdayevents.ui.theme.Purple
 import `in`.iotkiit.nexterdayevents.ui.theme.White
+import `in`.iotkiit.nexterdayevents.view.components.detail.TicketPrice
+import `in`.iotkiit.nexterdayevents.view.util.toCurrencyStringWithRupee
 
 @Composable
 fun BottomRegistrationBar(
     price: Double,
     onRegisterClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    status: Boolean
 ) {
-
-
     Surface(
         modifier = modifier
             .fillMaxWidth()
             .padding(WindowInsets.navigationBars.asPaddingValues()),
-        color = MaterialTheme.colorScheme.background
+        color = LightBlack
     ) {
         HorizontalDivider(
             modifier = Modifier.fillMaxWidth(),
@@ -53,14 +53,19 @@ fun BottomRegistrationBar(
         ) {
 
 
-            // Shows the ticket price
-            TicketPrice(price = price.toString())
+            // Shows the ticket price or "Free"
+            val ticketPriceText = if (price == 0.0) "Free" else price.toCurrencyStringWithRupee()
+            TicketPrice(
+                price = ticketPriceText,
+                companionText = "Ticket Price"
+            )
 
+            val buttonText = if (status) "Joined" else "Register"
 
             // Register Button
             PrimaryButton(
                 modifier = Modifier,
-                text = "Register",
+                text = buttonText,
                 shape = RoundedCornerShape(8.dp),
                 colors = ButtonColors(
                     containerColor = Purple,
@@ -68,6 +73,7 @@ fun BottomRegistrationBar(
                     disabledContainerColor = Color.Gray,
                     disabledContentColor = White
                 ),
+                enabled = !status,
                 onClick = onRegisterClick
             )
         }
