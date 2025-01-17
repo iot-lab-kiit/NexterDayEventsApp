@@ -1,17 +1,23 @@
 package `in`.iotkiit.nexterdayevents.navigation
 
+import android.util.Log
+import android.widget.Toast
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import androidx.navigation.navigation
+import com.google.firebase.auth.FirebaseAuth
 import `in`.iotkiit.nexterdayevents.view.screens.EventDetailScreen
 import `in`.iotkiit.nexterdayevents.view.screens.EventListScreen
 import `in`.iotkiit.nexterdayevents.view.screens.ParticipantFormScreen
 import `in`.iotkiit.nexterdayevents.view.screens.ProfileScreen
 
 fun NavGraphBuilder.mainNavGraph(navController: NavController) {
+
+    val auth = FirebaseAuth.getInstance()
+
     navigation(
         startDestination = Screen.EventList.route,
         route = "main"
@@ -50,8 +56,13 @@ fun NavGraphBuilder.mainNavGraph(navController: NavController) {
                 navController = navController,
                 onBackClick = { navController.popBackStack() },
                 onLogOutClick = {
-                    navController.navigate("login_graph") {
-                        popUpTo("main") { inclusive = true }
+                    try {
+                        auth.signOut()
+                        navController.navigate("login_graph") {
+                            popUpTo("main") { inclusive = true }
+                        }
+                    } catch (e: Exception) {
+                        Log.e("Logout", "Logout failed: ${e.message}")
                     }
                 }
             )

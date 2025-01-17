@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -19,9 +18,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import `in`.iotkiit.nexterdayevents.ui.theme.LightBlack
-import `in`.iotkiit.nexterdayevents.view.components.detail.TicketPrice
 import `in`.iotkiit.nexterdayevents.ui.theme.Purple
 import `in`.iotkiit.nexterdayevents.ui.theme.White
+import `in`.iotkiit.nexterdayevents.view.components.detail.TicketPrice
 import `in`.iotkiit.nexterdayevents.view.util.toCurrencyStringWithRupee
 
 @Composable

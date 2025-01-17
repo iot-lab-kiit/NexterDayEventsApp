@@ -7,6 +7,7 @@ import `in`.iotkiit.nexterdayevents.data.remote.AuthApi
 import `in`.iotkiit.nexterdayevents.state.UiState
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
 
 class AuthRepo @Inject constructor(
@@ -36,9 +37,17 @@ class AuthRepo @Inject constructor(
 
     suspend fun getIdToken(): String {
         return try {
-            Log.d("AuthRepo", auth.currentUser?.getIdToken(false)?.result?.token ?: "No Token Found")
-            "Bearer ${auth.currentUser?.getIdToken(false)?.result?.token ?: "No Token Found"}"
-        }catch (e: Exception){
+            val currentUser = auth.currentUser
+            if (currentUser != null) {
+                val idTokenResult = currentUser.getIdToken(true).await()
+                val token = idTokenResult?.token ?: "No Token Found"
+                Log.d("AuthRepo", token)
+                "Bearer $token"
+            } else {
+                "No Token Found"
+            }
+        } catch (e: Exception) {
+            Log.e("AuthRepo", "Error getting token", e)
             "No Token Found"
         }
     }

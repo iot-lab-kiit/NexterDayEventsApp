@@ -38,8 +38,8 @@ fun EventCard(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .background(LightBlack)
             .clip(RoundedCornerShape(16.dp))
+            .background(MaterialTheme.colorScheme.surface)
             .clickable { onClick() }
     ) {
 

@@ -1,6 +1,5 @@
 package `in`.iotkiit.nexterdayevents.view.screens
 
-import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -15,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -24,10 +22,12 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -36,11 +36,14 @@ import androidx.navigation.NavController
 import androidx.paging.LoadState
 import androidx.paging.compose.collectAsLazyPagingItems
 import coil.compose.rememberAsyncImagePainter
+import com.airbnb.lottie.compose.LottieAnimation
+import com.airbnb.lottie.compose.LottieCompositionSpec
+import com.airbnb.lottie.compose.LottieConstants
+import com.airbnb.lottie.compose.rememberLottieComposition
 import com.google.firebase.auth.FirebaseAuth
 import `in`.iotkiit.nexterdayevents.R
 import `in`.iotkiit.nexterdayevents.navigation.Screen
 import `in`.iotkiit.nexterdayevents.state.UiState
-import `in`.iotkiit.nexterdayevents.ui.theme.DarkBlack
 import `in`.iotkiit.nexterdayevents.view.components.core.EventCard
 import `in`.iotkiit.nexterdayevents.view.components.core.Header
 import `in`.iotkiit.nexterdayevents.view.components.core.TopBar
@@ -59,6 +62,8 @@ fun EventListScreen(
     val eventsList = viewModel.eventsResponse.collectAsLazyPagingItems()
     val popularEventsState = viewModel.popularEvents.collectAsState().value
 
+    val loadingLottie by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.loading))
+
     Scaffold(
         topBar = {
             TopBar(
@@ -71,7 +76,7 @@ fun EventListScreen(
                         }
                     ) {
                         Surface(
-                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            color = MaterialTheme.colorScheme.surfaceContainerLowest,
                             shape = CircleShape
                         ) {
                             if (profileImageUrl != null) {
@@ -95,7 +100,7 @@ fun EventListScreen(
     ) { paddingValues ->
 
         Surface(
-            color = DarkBlack
+            color = MaterialTheme.colorScheme.surfaceContainerLowest
         ) {
 
             LazyColumn(
@@ -133,7 +138,20 @@ fun EventListScreen(
 
                     is UiState.Loading -> {
                         item {
-                            CircularProgressIndicator()
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxHeight()
+                                    .fillMaxWidth(),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center
+                            ) {
+                                LottieAnimation(
+                                    composition = loadingLottie,
+                                    modifier = Modifier.size(180.dp),
+                                    contentScale = ContentScale.Fit,
+                                    iterations = LottieConstants.IterateForever
+                                )
+                            }
                         }
                     }
 
@@ -169,7 +187,6 @@ fun EventListScreen(
                 items(eventsList.itemCount) { index ->
                     val event = eventsList[index]
                     event?.let {
-                        Log.d("ImageURL", event.images[0].url)
                         val venue = if (event.details.get(0).venue != null)
                             event.details[0].venue!!.name
                         else "Online"
@@ -189,7 +206,6 @@ fun EventListScreen(
                         )
 
                     }
-                    Log.d("EventListScreen", event.toString())
                 }
 
                 eventsList.apply {
@@ -203,13 +219,12 @@ fun EventListScreen(
                                     horizontalAlignment = Alignment.CenterHorizontally,
                                     verticalArrangement = Arrangement.Center
                                 ) {
-                                    LinearProgressIndicator()
-//                                    LottieAnimation(
-//                                        composition = loadingAnimComposition,
-//                                        modifier = Modifier.size(128.dp),
-//                                        contentScale = ContentScale.Fit,
-//                                        iterations = LottieConstants.IterateForever
-//                                    )
+                                    LottieAnimation(
+                                        composition = loadingLottie,
+                                        modifier = Modifier.size(180.dp),
+                                        contentScale = ContentScale.Fit,
+                                        iterations = LottieConstants.IterateForever
+                                    )
                                 }
                             }
                         }

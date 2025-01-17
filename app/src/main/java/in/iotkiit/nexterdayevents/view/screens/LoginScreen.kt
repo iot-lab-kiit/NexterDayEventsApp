@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -17,7 +18,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color.Companion.Black
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -52,6 +53,8 @@ fun LoginScreen(
     val verifyTokenState = loginViewModel.verifyTokenState.collectAsState().value
     var navigated by remember { mutableStateOf(false) }
 
+    val googleLoading by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.google_loading))
+
     val launcher = rememberFirebaseAuthLauncher(onAuthComplete = { result ->
         user = result.user
         val userCurr = FirebaseAuth.getInstance().currentUser
@@ -77,22 +80,20 @@ fun LoginScreen(
 
     when (verifyTokenState) {
         is UiState.Loading -> {
-            Toast.makeText(context, "Verifying...", Toast.LENGTH_SHORT).show()
+            Unit
         }
 
         is UiState.Success -> {
             LaunchedEffect(verifyTokenState) {
                 if (!navigated) {
-                    navigated = true // Mark navigation as done
+                    navigated = true
                     onLoginSuccess()
-                    Toast.makeText(context, "Login successful!", Toast.LENGTH_SHORT).show()
                 }
             }
         }
 
         is UiState.Failed -> {
-            val errorMessage = (verifyTokenState as UiState.Failed).message
-            Toast.makeText(context, "Error: $errorMessage", Toast.LENGTH_LONG).show()
+            Toast.makeText(context, "Login Failed!", Toast.LENGTH_LONG).show()
         }
 
         else -> Unit
@@ -104,7 +105,7 @@ fun LoginScreen(
 
     Surface(
         modifier = Modifier.fillMaxSize(),
-        color = Black
+        color = MaterialTheme.colorScheme.surfaceContainerLowest
     ) {
         Column(
             modifier = Modifier.fillMaxSize(),
@@ -151,6 +152,15 @@ fun LoginScreen(
                             launcher.launch(googleSignInClient.signInIntent)
                         }
                     }
+                }
+
+                if (verifyTokenState is UiState.Loading) {
+                    LottieAnimation(
+                        modifier = Modifier.size(180.dp),
+                        composition = googleLoading,
+                        iterations = LottieConstants.IterateForever,
+                        contentScale = ContentScale.Fit
+                    )
                 }
             }
         }
