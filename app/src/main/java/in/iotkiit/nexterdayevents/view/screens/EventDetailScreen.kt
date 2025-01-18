@@ -1,5 +1,6 @@
 package `in`.iotkiit.nexterdayevents.view.screens
 
+import android.util.Log
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -63,8 +64,13 @@ fun EventDetailScreen(
             }
 
             is UiState.Failed -> {
-                Toast.makeText(context, "Please fill the details.", Toast.LENGTH_SHORT).show()
-                navController.navigate(Screen.ParticipantForm.route)
+                Log.d("Join Event Log", joinEventState.message)
+                if(joinEventState.message == "participant details not found") {
+                    navController.navigate(Screen.ParticipantForm.route)
+                    Toast.makeText(context, "Enter Participant Details", Toast.LENGTH_SHORT).show()
+                }
+                else
+                    Toast.makeText(context, joinEventState.message, Toast.LENGTH_SHORT).show()
             }
 
             else -> {}
