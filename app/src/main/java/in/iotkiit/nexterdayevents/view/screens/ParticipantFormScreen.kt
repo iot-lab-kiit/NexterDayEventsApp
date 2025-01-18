@@ -7,9 +7,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -22,11 +27,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -35,7 +39,10 @@ import androidx.navigation.NavController
 import com.google.firebase.auth.FirebaseAuth
 import `in`.iotkiit.nexterdayevents.state.UiState
 import `in`.iotkiit.nexterdayevents.ui.theme.DarkBlack
+import `in`.iotkiit.nexterdayevents.ui.theme.Purple
 import `in`.iotkiit.nexterdayevents.ui.theme.metropolisFamily
+import `in`.iotkiit.nexterdayevents.view.components.core.PrimaryButton
+import `in`.iotkiit.nexterdayevents.view.components.core.ShimmerImage
 import `in`.iotkiit.nexterdayevents.view.components.core.TopBar
 import `in`.iotkiit.nexterdayevents.view.components.profile.CustomTextField
 import `in`.iotkiit.nexterdayevents.view.components.profile.DropdownTextField
@@ -52,8 +59,6 @@ fun ParticipantFormScreen(
     val auth = FirebaseAuth.getInstance()
     val currentUser = auth.currentUser
 
-
-    var expanded by remember { mutableStateOf(false) }
 
     val participant = viewModel.participant
     val updateProfileState by viewModel.updateProfileState.collectAsState()
@@ -102,26 +107,27 @@ fun ParticipantFormScreen(
         }
     ) { paddingValues ->
 
+        val scrollState = rememberScrollState()
+
         Surface(
             modifier = modifier
+                .verticalScroll(scrollState)
                 .fillMaxSize()
                 .padding(paddingValues),
             color = DarkBlack
         ) {
             Column(
-                modifier = Modifier
-                    .padding(16.dp)
-                    .fillMaxSize(),
+                modifier = Modifier.fillMaxSize(),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
 
-//                ShimmerImage(
-//                    imgUrl = image,
-//                    modifier = Modifier
-//                        .padding(16.dp)
-//                        .size(96.dp)
-//                        .clip(CircleShape)
-//                )
+                ShimmerImage(
+                    imgUrl = image,
+                    modifier = Modifier
+                        .padding(16.dp)
+                        .size(96.dp)
+                        .clip(CircleShape)
+                )
 
                 ProfileCardWithShimmer(
                     userName = userName,
@@ -135,7 +141,8 @@ fun ParticipantFormScreen(
                 CustomTextField(
                     value = participant.name,
                     onValueChange = { viewModel.updateField("name", it) },
-                    label = "Name"
+                    label = "Name",
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                 )
 
                 Spacer(modifier = Modifier.height(8.dp))
@@ -143,13 +150,15 @@ fun ParticipantFormScreen(
                 CustomTextField(
                     value = participant.branch,
                     onValueChange = { viewModel.updateField("branch", it) },
-                    label = "Branch"
+                    label = "Branch",
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                 )
 
                 Spacer(modifier = Modifier.height(8.dp))
 
                 DropdownTextField(
-                    options = options
+                    options = options,
+                    label = "Year of Study",
                 )
                 Spacer(modifier = Modifier.height(8.dp))
 
@@ -196,10 +205,6 @@ fun ParticipantFormScreen(
 
                 Spacer(modifier = Modifier.height(8.dp))
 
-                Surface(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                ) {
 
 //                    OutlinedTextField(
 //                        value = participant.studyYear.toString(),
@@ -218,24 +223,23 @@ fun ParticipantFormScreen(
 //                    )
 
 
-                    Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(16.dp))
 
-                    if (updateProfileState is UiState.Loading) {
-                        CircularProgressIndicator()
-                    } else {
-//                        PrimaryButton(
-//                            onClick = { viewModel.updateUserProfile() },
-//                            text = "Submit",
-//                            shape = MaterialTheme.shapes.medium,
-//                            colors = ButtonDefaults.buttonColors(
-//                                containerColor = Purple,
-//                                contentColor = Color.White,
-//                                disabledContainerColor = Color.Gray,
-//                                disabledContentColor = Color.Black
-//                            ),
-//                            modifier = Modifier.fillMaxWidth()
-//                        )
-                    }
+                if (updateProfileState is UiState.Loading) {
+                    CircularProgressIndicator()
+                } else {
+                    PrimaryButton(
+                        onClick = { viewModel.updateUserProfile() },
+                        text = "Save",
+                        shape = MaterialTheme.shapes.medium,
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Purple,
+                            contentColor = Color.White,
+                            disabledContainerColor = Color.Gray,
+                            disabledContentColor = Color.Black
+                        ),
+                        modifier = Modifier.fillMaxWidth()
+                    )
                 }
             }
         }

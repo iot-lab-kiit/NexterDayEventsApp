@@ -18,12 +18,15 @@ fun CustomTextField(
     value: String,
     onValueChange: (String) -> Unit,
     label: String,
+    readOnly: Boolean = false,
+    trailingIcon: @Composable (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
 
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
+        readOnly = readOnly,
         modifier = modifier.fillMaxWidth(),
         label = {
             Text(
@@ -31,6 +34,7 @@ fun CustomTextField(
                 fontFamily = metropolisFamily
             )
         },
+        trailingIcon = trailingIcon,
         shape = RoundedCornerShape(8.dp),
         singleLine = true,
         colors = TextFieldDefaults.colors(

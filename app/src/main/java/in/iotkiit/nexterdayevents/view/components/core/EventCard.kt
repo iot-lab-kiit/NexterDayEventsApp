@@ -29,7 +29,7 @@ import `in`.iotkiit.nexterdayevents.ui.theme.metropolisFamily
 fun EventCard(
     modifier: Modifier = Modifier,
     eventName: String?,
-    eventDate: String?, // ISO DateTime format
+    eventDate: String?,
     societyName: String?,
     imageUrl: String,
     venue: String?,
