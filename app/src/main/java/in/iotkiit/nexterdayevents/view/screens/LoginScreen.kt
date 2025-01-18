@@ -88,6 +88,7 @@ fun LoginScreen(
                 if (!navigated) {
                     navigated = true
                     onLoginSuccess()
+                    loginViewModel.resetState()
                 }
             }
         }
