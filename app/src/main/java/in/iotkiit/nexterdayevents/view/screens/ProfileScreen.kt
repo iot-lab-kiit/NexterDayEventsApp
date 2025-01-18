@@ -107,7 +107,7 @@ fun ProfileScreen(
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.Top
             ) {
-                ProfileCardWithShimmer(userName = userName, userEmail = userEmail, imgUrl = image)
+                ProfileCardWithShimmer(userName = userName, userEmail = userEmail, imgUrl = image, navController = navController)
 
                 Header(
                     text = "Joined Events",
@@ -315,7 +315,6 @@ fun ProfileScreen(
 
                 PrimaryButton(
                     onClick = {
-                        navController.navigate(Screen.ParticipantForm.route)
                     },
                     modifier = Modifier
                         .fillMaxWidth()
