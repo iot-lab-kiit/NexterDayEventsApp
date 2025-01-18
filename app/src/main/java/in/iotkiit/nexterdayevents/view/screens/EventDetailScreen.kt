@@ -1,6 +1,5 @@
 package `in`.iotkiit.nexterdayevents.view.screens
 
-import android.annotation.SuppressLint
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -21,6 +20,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -35,8 +37,9 @@ import `in`.iotkiit.nexterdayevents.view.util.LinkHandler
 import `in`.iotkiit.nexterdayevents.view.util.LinkMethod
 import `in`.iotkiit.nexterdayevents.view.util.shareEvent
 import `in`.iotkiit.nexterdayevents.vm.EventsFetchViewModel
+import kotlinx.coroutines.launch
 
-@SuppressLint("UnrememberedMutableState")
+
 @Composable
 fun EventDetailScreen(
     eventId: String,
@@ -94,18 +97,29 @@ fun EventDetailScreen(
                             }
                         },
                         actions = {
+                            val isFavorite = remember { mutableStateOf(event!!.isFavorite) }
+                            val scope = rememberCoroutineScope()
                             IconButton(
                                 onClick = {
-                                    if (event!!.isFavorite) {
-                                        eventsFetchViewModel.unfavoriteEvent(eventId)
-                                    } else {
-                                        eventsFetchViewModel.favoriteEvent(eventId)
+                                    isFavorite.value = !isFavorite.value
+                                    scope.launch {
+                                        try {
+                                            if (isFavorite.value) {
+                                                eventsFetchViewModel.favoriteEvent(eventId)
+                                            } else {
+                                                eventsFetchViewModel.unfavoriteEvent(eventId)
+                                            }
+                                        } catch (e: Exception) {
+                                            // Revert on failure
+                                            isFavorite.value = !isFavorite.value
+                                            // Handle error (show snackbar, etc.)
+                                        }
                                     }
                                 }
                             ) {
                                 Icon(
-                                    imageVector = if (event!!.isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
-                                    contentDescription = if (event.isFavorite) "Unfavorite" else "Favorite"
+                                    imageVector = if (isFavorite.value) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
+                                    contentDescription = if (isFavorite.value) "Unfavorite" else "Favorite"
                                 )
                             }
                             IconButton(onClick = {
