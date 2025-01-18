@@ -37,23 +37,20 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.google.firebase.auth.FirebaseAuth
+import `in`.iotkiit.nexterdayevents.navigation.Screen
 import `in`.iotkiit.nexterdayevents.state.UiState
-import `in`.iotkiit.nexterdayevents.ui.theme.DarkBlack
 import `in`.iotkiit.nexterdayevents.ui.theme.Purple
-import `in`.iotkiit.nexterdayevents.ui.theme.metropolisFamily
 import `in`.iotkiit.nexterdayevents.view.components.core.PrimaryButton
 import `in`.iotkiit.nexterdayevents.view.components.core.ShimmerImage
 import `in`.iotkiit.nexterdayevents.view.components.core.TopBar
 import `in`.iotkiit.nexterdayevents.view.components.profile.CustomTextField
 import `in`.iotkiit.nexterdayevents.view.components.profile.DropdownTextField
-import `in`.iotkiit.nexterdayevents.view.components.profile.ProfileCardWithShimmer
 import `in`.iotkiit.nexterdayevents.vm.ParticipantViewModel
 
 @Composable
 fun ParticipantFormScreen(
     navController: NavController,
     viewModel: ParticipantViewModel = hiltViewModel(),
-    onBackClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val auth = FirebaseAuth.getInstance()
@@ -64,8 +61,8 @@ fun ParticipantFormScreen(
     val updateProfileState by viewModel.updateProfileState.collectAsState()
     val context = LocalContext.current
 
-    val userName = currentUser?.displayName ?: "KIIT Student"
-    val userEmail = currentUser?.email ?: "No Email"
+//    val userName = currentUser?.displayName ?: "KIIT Student"
+//    val userEmail = currentUser?.email ?: "No Email"
     val image = currentUser?.photoUrl?.toString() ?: "drawable://profile"
 
 
@@ -88,15 +85,12 @@ fun ParticipantFormScreen(
         }
     }
 
-    Scaffold(
-        topBar = {
+    Scaffold(topBar = {
             TopBar(
                 title = "Edit Details",
                 modifier = Modifier,
                 navigationIcon = {
-                    IconButton(onClick = {
-                        onBackClick()
-                    }) {
+                    IconButton(onClick = { navController.navigateUp() }) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = null
@@ -104,8 +98,7 @@ fun ParticipantFormScreen(
                     }
                 },
             )
-        }
-    ) { paddingValues ->
+    }) { paddingValues ->
 
         val scrollState = rememberScrollState()
 
@@ -114,7 +107,7 @@ fun ParticipantFormScreen(
                 .verticalScroll(scrollState)
                 .fillMaxSize()
                 .padding(paddingValues),
-            color = DarkBlack
+
         ) {
             Column(
                 modifier = Modifier.fillMaxSize(),
@@ -129,12 +122,6 @@ fun ParticipantFormScreen(
                         .clip(CircleShape)
                 )
 
-                ProfileCardWithShimmer(
-                    userName = userName,
-                    userEmail = userEmail,
-                    imgUrl = image,
-                    navController = navController
-                )
 
                 Spacer(modifier = Modifier.height(12.dp))
 
@@ -142,7 +129,8 @@ fun ParticipantFormScreen(
                     value = participant.name,
                     onValueChange = { viewModel.updateField("name", it) },
                     label = "Name",
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                    keyboardOptions = KeyboardOptions.Default
                 )
 
                 Spacer(modifier = Modifier.height(8.dp))
@@ -151,7 +139,8 @@ fun ParticipantFormScreen(
                     value = participant.branch,
                     onValueChange = { viewModel.updateField("branch", it) },
                     label = "Branch",
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                    keyboardOptions = KeyboardOptions.Default
                 )
 
                 Spacer(modifier = Modifier.height(8.dp))
@@ -159,19 +148,19 @@ fun ParticipantFormScreen(
                 DropdownTextField(
                     options = options,
                     label = "Year of Study",
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
                 )
                 Spacer(modifier = Modifier.height(8.dp))
 
 
-                OutlinedTextField(
+                CustomTextField(
                     value = participant.phoneNumber,
                     onValueChange = { viewModel.updateField("phoneNumber", it) },
-                    label = { Text("Phone Number", fontFamily = metropolisFamily) },
+                    label = "Phone Number",
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
-                    isError = viewModel.phoneError != null,
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true
                 )
+
 
                 if (viewModel.phoneError != null) {
                     Text(
@@ -184,14 +173,12 @@ fun ParticipantFormScreen(
 
                 Spacer(modifier = Modifier.height(8.dp))
 
-                OutlinedTextField(
+                CustomTextField(
                     value = participant.whatsappNumber,
                     onValueChange = { viewModel.updateField("whatsappNumber", it) },
-                    label = { Text("WhatsApp Number", fontFamily = metropolisFamily) },
+                    label = "WhatsApp Number",
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
-                    isError = viewModel.whatsappError != null,
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true
                 )
 
                 if (viewModel.whatsappError != null) {
@@ -203,27 +190,10 @@ fun ParticipantFormScreen(
                     )
                 }
 
-                Spacer(modifier = Modifier.height(8.dp))
 
 
-//                    OutlinedTextField(
-//                        value = participant.studyYear.toString(),
-//                        onValueChange = {},
-//                        label = { Text("Select Year", fontFamily = metropolisFamily) },
-//                        readOnly = true,
-//                        trailingIcon = {
-//                            Icon(
-//                                imageVector = if (expanded) Icons.Default.ArrowDropUp else Icons.Default.ArrowDropDown,
-//                                contentDescription = "Toggle dropdown"
-//                            )
-//                        },
-//                        modifier = Modifier
-//                            .fillMaxWidth()
-//                            .clickable { expanded = !expanded }
-//                    )
 
 
-                Spacer(modifier = Modifier.height(16.dp))
 
                 if (updateProfileState is UiState.Loading) {
                     CircularProgressIndicator()
@@ -238,7 +208,9 @@ fun ParticipantFormScreen(
                             disabledContainerColor = Color.Gray,
                             disabledContentColor = Color.Black
                         ),
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier
+                            .padding(top = 64.dp, bottom = 64.dp)
+                            .fillMaxWidth(0.75f)
                     )
                 }
             }

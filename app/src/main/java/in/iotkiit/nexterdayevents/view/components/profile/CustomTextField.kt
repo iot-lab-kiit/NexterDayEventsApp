@@ -2,6 +2,7 @@ package `in`.iotkiit.nexterdayevents.view.components.profile
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldDefaults
@@ -18,6 +19,7 @@ fun CustomTextField(
     value: String,
     onValueChange: (String) -> Unit,
     label: String,
+    keyboardOptions: KeyboardOptions,
     readOnly: Boolean = false,
     trailingIcon: @Composable (() -> Unit)? = null,
     modifier: Modifier = Modifier
@@ -35,6 +37,7 @@ fun CustomTextField(
             )
         },
         trailingIcon = trailingIcon,
+        keyboardOptions = keyboardOptions,
         shape = RoundedCornerShape(8.dp),
         singleLine = true,
         colors = TextFieldDefaults.colors(
