@@ -36,7 +36,7 @@ fun EventDescriptionCard(
     label: String,
     descriptions: List<String?>,
     venueIcon: ImageVector? = null,
-    contactMethod: LinkMethod? = null,
+    linkMethod: LinkMethod? = null,
     mapsUrl: String? = null,
     modifier: Modifier = Modifier
 ) {
@@ -50,14 +50,14 @@ fun EventDescriptionCard(
             .padding(horizontal = 4.dp)
             .fillMaxWidth()
             .clickable(
-                enabled = contactMethod != null,
+                enabled = linkMethod != null,
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null
             ) {
                 descriptions
                     .firstOrNull()
                     ?.let { value ->
-                        contactMethod?.let {
+                        linkMethod?.let {
                             LinkHandler().handleContactAction(
                                 it,
                                 value,

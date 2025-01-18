@@ -5,7 +5,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -34,8 +33,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import androidx.paging.LoadState
@@ -47,6 +48,7 @@ import com.airbnb.lottie.compose.rememberLottieComposition
 import com.google.firebase.auth.FirebaseAuth
 import `in`.iotkiit.nexterdayevents.R
 import `in`.iotkiit.nexterdayevents.navigation.Screen
+import `in`.iotkiit.nexterdayevents.ui.theme.LightGray
 import `in`.iotkiit.nexterdayevents.ui.theme.Purple
 import `in`.iotkiit.nexterdayevents.ui.theme.White
 import `in`.iotkiit.nexterdayevents.view.components.core.EventCard
@@ -107,11 +109,17 @@ fun ProfileScreen(
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.Top
             ) {
-                ProfileCardWithShimmer(userName = userName, userEmail = userEmail, imgUrl = image)
+                ProfileCardWithShimmer(
+                    userName = userName,
+                    userEmail = userEmail,
+                    imgUrl = image,
+                    navController = navController
+                )
 
                 Header(
                     text = "Joined Events",
                     modifier = Modifier.padding(
+                        top = 16.dp,
                         start = 16.dp,
                         end = 16.dp
                     )
@@ -289,49 +297,39 @@ fun ProfileScreen(
                     }
                 }
 
-
-                PrimaryButton(
-                    onClick = {
-                        try {
-                            onLogOutClick()
-                        } catch (e: Exception) {
-                            Toast.makeText(context, "Logout Failed", Toast.LENGTH_SHORT).show()
-                        }
-                    },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp),
-                    text = "Logout",
-                    shape = RoundedCornerShape(16.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        contentColor = White,
-                        containerColor = Purple,
-                        disabledContainerColor = Purple.copy(alpha = 0.5f),
-                        disabledContentColor = White.copy(alpha = 0.5f)
+                Column(
+                    modifier = Modifier.padding(top = 16.dp),
+                    verticalArrangement = Arrangement.Center,
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(
+                        text = "Coded with ❤\uFE0F and ☕ by IoT Lab",
+                        fontSize = 14.sp,
+                        color = LightGray,
+                        fontWeight = FontWeight.SemiBold
                     )
-                )
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                PrimaryButton(
-                    onClick = {
-                        navController.navigate(Screen.ParticipantForm.route)
-                    },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp),
-                    text = "Update Details",
-                    shape = RoundedCornerShape(16.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        contentColor = White,
-                        containerColor = Purple,
-                        disabledContainerColor = Purple.copy(alpha = 0.5f),
-                        disabledContentColor = White.copy(alpha = 0.5f)
+                    PrimaryButton(
+                        onClick = {
+                            try {
+                                onLogOutClick()
+                            } catch (e: Exception) {
+                                Toast.makeText(context, "Logout Failed", Toast.LENGTH_SHORT).show()
+                            }
+                        },
+                        modifier = Modifier
+                            .padding(vertical = 8.dp, horizontal = 20.dp)
+                            .fillMaxWidth(),
+                        text = "Logout",
+                        shape = RoundedCornerShape(16.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            contentColor = White,
+                            containerColor = Purple,
+                            disabledContainerColor = Purple.copy(alpha = 0.5f),
+                            disabledContentColor = White.copy(alpha = 0.5f)
+                        )
                     )
-                )
+                }
             }
-
         }
     }
-
 }
