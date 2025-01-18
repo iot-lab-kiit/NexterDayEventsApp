@@ -3,6 +3,7 @@ package `in`.iotkiit.nexterdayevents.view.components.detail
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -49,24 +50,6 @@ fun EventDescriptionCard(
         modifier = Modifier
             .padding(horizontal = 4.dp)
             .fillMaxWidth()
-            .clickable(
-                enabled = linkMethod != null,
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null
-            ) {
-                descriptions
-                    .firstOrNull()
-                    ?.let { value ->
-                        linkMethod?.let {
-                            LinkHandler().handleContactAction(
-                                it,
-                                value,
-                                context,
-                                view
-                            )
-                        }
-                    }
-            }
     ) {
         Row(
             modifier = Modifier.weight(1f)
@@ -92,43 +75,71 @@ fun EventDescriptionCard(
                     modifier = Modifier.padding(horizontal = 4.dp)
                 )
 
-                Text(
-                    text = descriptions.filterNotNull().joinToString(", "),
-                    fontSize = 13.sp,
-                    fontFamily = metropolisFamily,
-                    fontWeight = FontWeight.SemiBold,
-                    color = Color.White,
-                    modifier = Modifier.padding(horizontal = 4.dp)
-                )
+                if (linkMethod != null && linkMethod != LinkMethod.MAP) {
+                    // For clickable items (email, phone, website)
+                    descriptions.filterNotNull().forEach { description ->
+                        Text(
+                            text = description,
+                            fontSize = 13.sp,
+                            fontFamily = metropolisFamily,
+                            fontWeight = FontWeight.SemiBold,
+                            color = Color.White,
+                            modifier = Modifier
+                                .padding(horizontal = 4.dp)
+                                .clickable(
+                                    interactionSource = remember { MutableInteractionSource() },
+                                    indication = null
+                                ) {
+                                    LinkHandler().handleContactAction(
+                                        linkMethod,
+                                        description,
+                                        context,
+                                        view
+                                    )
+                                }
+                        )
+                    }
+                } else {
+                    // For non-clickable items including venue text
+                    Text(
+                        text = descriptions.filterNotNull().joinToString(", "),
+                        fontSize = 13.sp,
+                        fontFamily = metropolisFamily,
+                        fontWeight = FontWeight.SemiBold,
+                        color = Color.White,
+                        modifier = Modifier.padding(horizontal = 4.dp)
+                    )
+                }
             }
         }
 
         if (venueIcon != null && mapsUrl != null) {
-            Icon(
-                imageVector = venueIcon,
-                contentDescription = "Directions",
-                tint = White,
-                modifier = modifier
+            Box(
+                modifier = Modifier
                     .weight(0.25f)
                     .padding(8.dp)
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null
-                    ) {
-                        mapsUrl.let {
+            ) {
+                Icon(
+                    imageVector = venueIcon,
+                    contentDescription = "Directions",
+                    tint = White,
+                    modifier = Modifier
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null
+                        ) {
                             LinkHandler().handleContactAction(
                                 LinkMethod.MAP,
-                                it,
+                                mapsUrl,
                                 context,
                                 view
                             )
                         }
-                    }
-            )
+                )
+            }
         }
     }
 }
-
 
 @Composable
 fun EventDetailIcon(

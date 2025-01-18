@@ -117,7 +117,7 @@ fun EventDetailBody(
                     shape = RoundedCornerShape(16.dp),
                     backgroundColor = DarkGray,
                     label = "Organizer",
-                    descriptions = listOf(event.society.name.orEmpty())
+                    descriptions = listOf(event.society.name)
                 )
             }
 
