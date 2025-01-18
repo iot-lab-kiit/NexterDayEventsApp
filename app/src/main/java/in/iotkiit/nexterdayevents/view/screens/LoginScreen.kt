@@ -93,6 +93,7 @@ fun LoginScreen(
         }
 
         is UiState.Failed -> {
+            Firebase.auth.signOut()
             Toast.makeText(context, "Login Failed!", Toast.LENGTH_LONG).show()
         }
 
