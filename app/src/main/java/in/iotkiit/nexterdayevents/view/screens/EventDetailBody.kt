@@ -13,9 +13,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AlternateEmail
 import androidx.compose.material.icons.outlined.Badge
-import androidx.compose.material.icons.outlined.HourglassBottom
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.Phone
+import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -133,7 +133,7 @@ fun EventDetailBody(
                     backgroundColor = DarkGray,
                     label = "Email",
                     descriptions = event.emails,
-                    contactMethod = LinkMethod.EMAIL
+                    linkMethod = LinkMethod.EMAIL
                 )
             }
 
@@ -149,7 +149,7 @@ fun EventDetailBody(
                     backgroundColor = DarkGray,
                     label = "Call us",
                     descriptions = event.phoneNumbers,
-                    contactMethod = LinkMethod.PHONE
+                    linkMethod = LinkMethod.PHONE
                 )
             }
 
@@ -159,7 +159,7 @@ fun EventDetailBody(
                 Spacer(modifier = Modifier.height(12.dp))
 
                 EventDescriptionCard(
-                    icon = Icons.Outlined.HourglassBottom,
+                    icon = Icons.Outlined.Timer,
                     iconColor = LightGray,
                     shape = RoundedCornerShape(16.dp),
                     backgroundColor = DarkGray,
@@ -180,7 +180,7 @@ fun EventDetailBody(
                         backgroundColor = DarkGray,
                         label = "Website",
                         descriptions = listOf(url),
-                        contactMethod = LinkMethod.WEBSITE
+                        linkMethod = LinkMethod.WEBSITE
                     )
                 }
             }
