@@ -129,8 +129,7 @@ fun ProfileScreen(
                     modifier = Modifier
                         .padding(horizontal = 16.dp)
                         .background(Color.Transparent)
-                        .fillMaxWidth()
-                        .height(200.dp),
+                        .fillMaxWidth(),
                     contentPadding = PaddingValues(bottom = 16.dp)
                 ) {
                     items(joinedEventsList.itemCount) { index ->
@@ -219,8 +218,7 @@ fun ProfileScreen(
                     modifier = Modifier
                         .padding(horizontal = 16.dp)
                         .background(Color.Transparent)
-                        .fillMaxWidth()
-                        .height(200.dp),
+                        .fillMaxWidth(),
                     contentPadding = PaddingValues(bottom = 16.dp)
                 ) {
                     items(favouriteEventsList.itemCount) { index ->
