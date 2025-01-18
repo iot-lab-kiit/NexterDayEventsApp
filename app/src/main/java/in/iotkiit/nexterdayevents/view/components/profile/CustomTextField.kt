@@ -1,0 +1,48 @@
+package `in`.iotkiit.nexterdayevents.view.components.profile
+
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import `in`.iotkiit.nexterdayevents.ui.theme.LightGray
+import `in`.iotkiit.nexterdayevents.ui.theme.White
+import `in`.iotkiit.nexterdayevents.ui.theme.metropolisFamily
+
+@Composable
+fun CustomTextField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    label: String,
+    modifier: Modifier = Modifier
+) {
+
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        modifier = modifier.fillMaxWidth(),
+        label = {
+            Text(
+                text = label,
+                fontFamily = metropolisFamily
+            )
+        },
+        shape = RoundedCornerShape(8.dp),
+        singleLine = true,
+        colors = TextFieldDefaults.colors(
+            focusedTextColor = White,
+            unfocusedTextColor = White,
+            focusedContainerColor = Color.Transparent,
+            unfocusedContainerColor = Color.Transparent,
+            focusedIndicatorColor = White,
+            unfocusedIndicatorColor = LightGray,
+            focusedLabelColor = White,
+            unfocusedLabelColor = LightGray,
+            cursorColor = White,
+        ),
+    )
+}
