@@ -34,6 +34,7 @@ import `in`.iotkiit.nexterdayevents.navigation.Screen
 import `in`.iotkiit.nexterdayevents.state.UiState
 import `in`.iotkiit.nexterdayevents.view.components.core.BottomRegistrationBar
 import `in`.iotkiit.nexterdayevents.view.components.core.TopBar
+import `in`.iotkiit.nexterdayevents.view.util.DateTimeUtil
 import `in`.iotkiit.nexterdayevents.view.util.LinkHandler
 import `in`.iotkiit.nexterdayevents.view.util.LinkMethod
 import `in`.iotkiit.nexterdayevents.view.util.shareEvent
@@ -65,11 +66,10 @@ fun EventDetailScreen(
 
             is UiState.Failed -> {
                 Log.d("Join Event Log", joinEventState.message)
-                if(joinEventState.message == "participant details not found") {
+                if (joinEventState.message == "participant details not found") {
                     navController.navigate(Screen.ParticipantForm.route)
                     Toast.makeText(context, "Enter Participant Details", Toast.LENGTH_SHORT).show()
-                }
-                else
+                } else
                     Toast.makeText(context, joinEventState.message, Toast.LENGTH_SHORT).show()
             }
 
@@ -129,8 +129,22 @@ fun EventDetailScreen(
                                 )
                             }
                             IconButton(onClick = {
-                                val shareText =
-                                    "Check out this event: ${event!!.name}\n\n${event.about}\n\nMore details: ${event.websiteUrl.orEmpty()}"
+                                val event = eventState.data.data!!
+                                val society = event.society
+                                val shareText = """
+        🌟 Event: ${event.name}
+        🏛 Organized by: ${society.name}
+        📧 Contact Email: ${society.email ?: event.emails.joinToString(", ")}
+        📞 Phone: ${society.phoneNumber ?: event.phoneNumbers.joinToString(", ")}
+        🗓 Event Date: 
+        From ${DateTimeUtil.getFormattedDate(event.from)} at ${DateTimeUtil.getFormattedTime(event.from)} 
+        To ${DateTimeUtil.getFormattedDate(event.to)} at ${DateTimeUtil.getFormattedTime(event.to)}
+        ⏳ Registration Deadline: ${DateTimeUtil.getFormattedDeadlineWithTime(event.deadline)}
+        💰 Price: ${if (event.paid) "₹${event.price}" else "Free"}
+        🔗 Register here: ${event.registrationUrl.orEmpty()}
+        🌐 More info: ${event.websiteUrl.orEmpty()}
+    """.trimIndent()
+
                                 val shareImageUrl = event.images.firstOrNull()?.url
 
                                 if (shareImageUrl != null) {
