@@ -33,6 +33,7 @@ import `in`.iotkiit.nexterdayevents.R
 import `in`.iotkiit.nexterdayevents.navigation.Screen
 import `in`.iotkiit.nexterdayevents.ui.theme.DarkGray
 import `in`.iotkiit.nexterdayevents.ui.theme.LightGray
+import `in`.iotkiit.nexterdayevents.ui.theme.metropolisFamily
 import `in`.iotkiit.nexterdayevents.view.components.core.ShimmerImage
 
 @Composable
@@ -76,6 +77,7 @@ fun ProfileCardWithShimmer(
                         text = userName,
                         fontSize = 20.sp,
                         fontWeight = FontWeight.SemiBold,
+                        fontFamily = metropolisFamily,
                         color = Color.White
                     )
                     Text(
