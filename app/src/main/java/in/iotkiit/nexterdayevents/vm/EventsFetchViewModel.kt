@@ -56,25 +56,6 @@ class EventsFetchViewModel @Inject constructor(
         }
     }
 
-    private val _carouselResponse: MutableStateFlow<PagingData<Event>> =
-        MutableStateFlow(PagingData.empty())
-    val carouselResponse = _carouselResponse.asStateFlow()
-
-    fun fetchCarouselEvents() {
-        viewModelScope.launch {
-            Pager(
-                PagingConfig(
-                    pageSize = 10,
-                    enablePlaceholders = true
-                )
-            ) {
-                carouselPagingSource
-            }.flow.cachedIn(viewModelScope).collect {
-                _carouselResponse.value = it
-            }
-        }
-    }
-
     private val _joinEventState: MutableStateFlow<UiState<CustomResponse<Unit>>> =
         MutableStateFlow(UiState.Idle)
     val joinEventState = _joinEventState.asStateFlow()
@@ -115,6 +96,29 @@ class EventsFetchViewModel @Inject constructor(
                 )
             } catch (e: Exception) {
                 _popularEvents.value = UiState.Failed(e.message ?: "Unable to Fetch Popular Events")
+            }
+        }
+    }
+
+    private val _carouselEvents: MutableStateFlow<UiState<CustomResponse<PaginatedData<Event>>>> =
+        MutableStateFlow(UiState.Idle)
+    val carouselEvents = _carouselEvents.asStateFlow()
+
+    fun getCarouselEventList() {
+        getCarouselEvents()
+    }
+
+    private fun getCarouselEvents() {
+        _carouselEvents.value = UiState.Loading
+
+        viewModelScope.launch {
+            try {
+                _carouselEvents.value = eventsRepo.getCarousel(
+                    accessToken = authRepo.getIdToken()
+                )
+            } catch (e: Exception) {
+                _carouselEvents.value =
+                    UiState.Failed(e.message ?: "Unable to Fetch Carousel Events")
             }
         }
     }

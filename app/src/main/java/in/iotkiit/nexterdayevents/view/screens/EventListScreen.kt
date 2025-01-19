@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -52,8 +51,7 @@ import `in`.iotkiit.nexterdayevents.vm.EventsFetchViewModel
 
 @Composable
 fun EventListScreen(
-    navController: NavController,
-    viewModel: EventsFetchViewModel = hiltViewModel()
+    navController: NavController, viewModel: EventsFetchViewModel = hiltViewModel()
 ) {
     val user = remember { FirebaseAuth.getInstance().currentUser }
     val displayName = user?.displayName ?: "User"
@@ -61,43 +59,36 @@ fun EventListScreen(
 
     val eventsList = viewModel.eventsResponse.collectAsLazyPagingItems()
     val popularEventsState = viewModel.popularEvents.collectAsState().value
+    val carouselEventsState = viewModel.carouselEvents.collectAsState().value
 
     val loadingLottie by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.loading))
 
-    Scaffold(
-        topBar = {
-            TopBar(
-                title = " 👋  Hi, $displayName!",
-                actions = {
-                    IconButton(
-                        modifier = Modifier.padding(horizontal = 8.dp),
-                        onClick = {
-                            navController.navigate(Screen.Profile.route)
-                        }
-                    ) {
-                        Surface(
-                            color = MaterialTheme.colorScheme.surfaceContainerLowest,
-                            shape = CircleShape
-                        ) {
-                            if (profileImageUrl != null) {
-                                Image(
-                                    painter = rememberAsyncImagePainter(profileImageUrl),
-                                    contentDescription = "Profile Icon",
-                                    modifier = Modifier.size(32.dp)
-                                )
-                            } else {
-                                Image(
-                                    painter = painterResource(R.drawable.profile),
-                                    contentDescription = "Profile Icon",
-                                    modifier = Modifier.size(32.dp)
-                                )
-                            }
-                        }
+    Scaffold(topBar = {
+        TopBar(title = " 👋  Hi, $displayName!", actions = {
+            IconButton(modifier = Modifier.padding(horizontal = 8.dp), onClick = {
+                navController.navigate(Screen.Profile.route)
+            }) {
+                Surface(
+                    color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                    shape = CircleShape
+                ) {
+                    if (profileImageUrl != null) {
+                        Image(
+                            painter = rememberAsyncImagePainter(profileImageUrl),
+                            contentDescription = "Profile Icon",
+                            modifier = Modifier.size(32.dp)
+                        )
+                    } else {
+                        Image(
+                            painter = painterResource(R.drawable.profile),
+                            contentDescription = "Profile Icon",
+                            modifier = Modifier.size(32.dp)
+                        )
                     }
                 }
-            )
-        }
-    ) { paddingValues ->
+            }
+        })
+    }) { paddingValues ->
 
         Surface(
             color = MaterialTheme.colorScheme.surfaceContainerLowest
@@ -116,12 +107,8 @@ fun EventListScreen(
                     Spacer(modifier = Modifier.height(4.dp))
 
                     Header(
-                        text = "Popular Events",
-                        modifier = Modifier.padding(
-                            start = 16.dp,
-                            end = 16.dp,
-                            top = 16.dp,
-                            bottom = 4.dp
+                        text = "Popular Events", modifier = Modifier.padding(
+                            start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp
                         )
                     )
 
@@ -130,7 +117,6 @@ fun EventListScreen(
                 when (popularEventsState) {
                     is UiState.Idle -> {
                         viewModel.getPopularEventList()
-                        viewModel.fetchCarouselEvents()
                     }
 
                     is UiState.Loading -> {
@@ -157,8 +143,7 @@ fun EventListScreen(
                             val popularEvents = popularEventsState.data.data!!.data
 
                             PopularEvents(
-                                popularEvents,
-                                navController = navController
+                                popularEvents, navController = navController
                             )
 
                         }
@@ -169,11 +154,62 @@ fun EventListScreen(
 
                 item {
 
+                    Spacer(modifier = Modifier.height(4.dp))
+
+                    Header(
+                        text = "Carousel Events", modifier = Modifier.padding(
+                            start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp
+                        )
+                    )
+
+                }
+
+                when (carouselEventsState) {
+                    is UiState.Idle -> {
+                        viewModel.getCarouselEventList()
+                    }
+
+                    is UiState.Loading -> {
+                        item {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxHeight()
+                                    .fillMaxWidth(),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center
+                            ) {
+                                LottieAnimation(
+                                    composition = loadingLottie,
+                                    modifier = Modifier.size(180.dp),
+                                    contentScale = ContentScale.Fit,
+                                    iterations = LottieConstants.IterateForever
+                                )
+                            }
+                        }
+                    }
+
+                    is UiState.Success -> {
+                        item {
+                            val carouselEvents = carouselEventsState.data.data!!.data
+
+                            PopularEvents(
+                                carouselEvents, navController = navController
+                            )
+
+                        }
+                    }
+
+                    else -> {}
+                }
+
+
+
+                item {
+
                     Spacer(modifier = Modifier.height(8.dp))
 
                     Header(
-                        text = "Upcoming Events",
-                        modifier = Modifier.padding(
+                        text = "Upcoming Events", modifier = Modifier.padding(
                             start = 16.dp,
                             end = 16.dp,
                             top = 16.dp,
@@ -184,9 +220,9 @@ fun EventListScreen(
                 items(eventsList.itemCount) { index ->
                     val event = eventsList[index]
                     event?.let {
-                        val venue = if (event.details.get(0).venue != null)
-                            event.details[0].venue!!.name
-                        else "Online"
+                        val venue =
+                            if (event.details.get(0).venue != null) event.details[0].venue!!.name
+                            else "Online"
                         EventCard(
                             eventName = event.name,
                             eventDate = event.from,
@@ -197,8 +233,7 @@ fun EventListScreen(
                                 navController.navigate(Screen.EventDetail.route + "/${event.id}")
                             },
                             modifier = Modifier.padding(
-                                horizontal = 20.dp,
-                                vertical = 12.dp
+                                horizontal = 20.dp, vertical = 12.dp
                             )
                         )
 

@@ -35,14 +35,26 @@ class EventsRepo @Inject constructor(
 
     suspend fun getPopularEvents(
         accessToken: String
-    ) : UiState<CustomResponse<PaginatedData<Event>>> {
+    ): UiState<CustomResponse<PaginatedData<Event>>> {
         val response = api.getAllPopularEvents(
             accessToken = accessToken
         )
-        if(response.isSuccessful)
+        if (response.isSuccessful)
             return UiState.Success(response.body()!!)
         else
             return UiState.Failed(response.message())
+    }
+
+    suspend fun getCarousel(
+        accessToken: String
+    ): UiState<CustomResponse<PaginatedData<Event>>> {
+        val response = api.getCarousel(
+            accessToken = accessToken
+        )
+        return if (response.isSuccessful)
+            UiState.Success(response.body()!!)
+        else
+            UiState.Failed(response.message())
     }
 
     suspend fun getEventById(
@@ -84,8 +96,7 @@ class EventsRepo @Inject constructor(
                 } else {
                     emit(UiState.Failed(response.message ?: "An unexpected error occurred"))
                 }
-            }
-            catch (e: HttpException) {
+            } catch (e: HttpException) {
                 // Parse error body if available
                 val errorBody = e.response()?.errorBody()?.string()
                 val errorMessage = try {
@@ -96,8 +107,7 @@ class EventsRepo @Inject constructor(
                     "An unexpected error occurred"
                 }
                 emit(UiState.Failed(errorMessage))
-                }
-            catch (e: Exception) {
+            } catch (e: Exception) {
                 emit(UiState.Failed(e.message ?: "An unexpected error occurred"))
             }
         }
