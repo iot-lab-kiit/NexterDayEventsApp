@@ -11,7 +11,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.IosShare
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -134,8 +133,8 @@ fun EventDetailScreen(
                                 val shareText = """
         🌟 Event: ${event.name}
         🏛 Organized by: ${society.name}
-        📧 Contact Email: ${society.email ?: event.emails.joinToString(", ")}
-        📞 Phone: ${society.phoneNumber ?: event.phoneNumbers.joinToString(", ")}
+        📧 Contact Email: ${event.emails.joinToString(", ")}
+        📞 Phone: ${event.phoneNumbers.joinToString(", ")}
         🗓 Event Date: 
         From ${DateTimeUtil.getFormattedDate(event.from)} at ${DateTimeUtil.getFormattedTime(event.from)} 
         To ${DateTimeUtil.getFormattedDate(event.to)} at ${DateTimeUtil.getFormattedTime(event.to)}
@@ -207,7 +206,7 @@ fun EventDetailScreen(
                     .background(MaterialTheme.colorScheme.background),
                 contentAlignment = Alignment.Center
             ) {
-                CircularProgressIndicator()
+
             }
         }
 
