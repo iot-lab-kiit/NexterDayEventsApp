@@ -12,10 +12,7 @@ class EventsPagingSource @Inject constructor(
     private val authRepo: AuthRepo
 ) : PagingSource<Int, Event>() {
 
-    override fun getRefreshKey(state: PagingState<Int, Event>): Int? = state.anchorPosition?.let { anchorPosition ->
-        state.closestPageToPosition(anchorPosition)?.prevKey?.plus(1)
-            ?: state.closestPageToPosition(anchorPosition)?.nextKey?.minus(1)
-    }
+    override fun getRefreshKey(state: PagingState<Int, Event>): Int? = state.anchorPosition
 
     override suspend fun load(params: LoadParams<Int>): LoadResult<Int, Event> {
         val page = params.key ?: 1

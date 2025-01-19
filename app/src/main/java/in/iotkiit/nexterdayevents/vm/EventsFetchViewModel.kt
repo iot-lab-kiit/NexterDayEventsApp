@@ -12,7 +12,6 @@ import `in`.iotkiit.nexterdayevents.data.model.CustomResponse
 import `in`.iotkiit.nexterdayevents.data.model.Event
 import `in`.iotkiit.nexterdayevents.data.model.PaginatedData
 import `in`.iotkiit.nexterdayevents.data.repo.AuthRepo
-import `in`.iotkiit.nexterdayevents.data.repo.CarouselPagingSource
 import `in`.iotkiit.nexterdayevents.data.repo.EventsPagingSource
 import `in`.iotkiit.nexterdayevents.data.repo.EventsRepo
 import `in`.iotkiit.nexterdayevents.data.repo.FavoriteEventsPagingSource
@@ -28,7 +27,6 @@ class EventsFetchViewModel @Inject constructor(
     private val eventsPagingSource: EventsPagingSource,
     private val joinedEventsPagingSource: JoinedEventsPagingSource,
     private val favouriteEventsPagingSource: FavoriteEventsPagingSource,
-    private val carouselPagingSource: CarouselPagingSource,
     private val authRepo: AuthRepo,
     private val eventsRepo: EventsRepo
 ) : ViewModel() {

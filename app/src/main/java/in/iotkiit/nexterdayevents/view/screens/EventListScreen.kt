@@ -149,6 +149,14 @@ fun EventListScreen(
                         }
                     }
 
+                    is UiState.Failed -> {
+                        item {
+                            Text(
+                                text = popularEventsState.message ?: "Something went wrong!",
+                                color = MaterialTheme.colorScheme.error)
+                        }
+                    }
+
                     else -> {}
                 }
 
@@ -221,8 +229,11 @@ fun EventListScreen(
                     val event = eventsList[index]
                     event?.let {
                         val venue =
-                            if (event.details.get(0).venue != null) event.details[0].venue!!.name
-                            else "Online"
+                            if (event.details.isNotEmpty() && event.details[0].venue != null) {
+                                event.details[0].venue!!.name
+                            } else {
+                                "Online"
+                            }
                         EventCard(
                             eventName = event.name,
                             eventDate = event.from,
