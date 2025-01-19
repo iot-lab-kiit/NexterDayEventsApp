@@ -34,6 +34,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import `in`.iotkiit.nexterdayevents.data.model.Event
+import `in`.iotkiit.nexterdayevents.ui.theme.Gray
 import `in`.iotkiit.nexterdayevents.ui.theme.LightBlack
 import `in`.iotkiit.nexterdayevents.ui.theme.White
 import `in`.iotkiit.nexterdayevents.ui.theme.metropolisFamily
@@ -65,7 +66,7 @@ fun EventTab(
         modifier = modifier
             .border(
                 width = 2.dp,
-                color = `in`.iotkiit.nexterdayevents.ui.theme.DarkGray,
+                color = Gray,
                 shape = RoundedCornerShape(20.dp)
             )
             .clip(RoundedCornerShape(20.dp))

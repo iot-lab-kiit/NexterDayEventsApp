@@ -24,7 +24,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import `in`.iotkiit.nexterdayevents.data.model.Event
-import `in`.iotkiit.nexterdayevents.ui.theme.DarkGray
+import `in`.iotkiit.nexterdayevents.ui.theme.Gray
 import `in`.iotkiit.nexterdayevents.view.util.DateTimeUtil
 
 @Composable
@@ -35,7 +35,7 @@ fun EventTimeDateVenueCard(
     Card(
         modifier = modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            containerColor = DarkGray,
+            containerColor = Gray,
             contentColor = MaterialTheme.colorScheme.onSurface
         ),
         shape = RoundedCornerShape(16.dp)

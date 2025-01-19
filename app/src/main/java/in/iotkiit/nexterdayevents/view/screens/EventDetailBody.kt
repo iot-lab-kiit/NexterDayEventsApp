@@ -24,7 +24,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import `in`.iotkiit.nexterdayevents.data.model.Event
-import `in`.iotkiit.nexterdayevents.ui.theme.DarkGray
+import `in`.iotkiit.nexterdayevents.ui.theme.Gray
 import `in`.iotkiit.nexterdayevents.ui.theme.LightGray
 import `in`.iotkiit.nexterdayevents.view.components.core.Header
 import `in`.iotkiit.nexterdayevents.view.components.core.ShimmerImage
@@ -115,7 +115,7 @@ fun EventDetailBody(
                     icon = Icons.Outlined.Badge,
                     iconColor = LightGray,
                     shape = RoundedCornerShape(16.dp),
-                    backgroundColor = DarkGray,
+                    backgroundColor = Gray,
                     label = "Organizer",
                     descriptions = listOf(event.society.name)
                 )
@@ -130,7 +130,7 @@ fun EventDetailBody(
                     icon = Icons.Outlined.AlternateEmail,
                     iconColor = LightGray,
                     shape = RoundedCornerShape(16.dp),
-                    backgroundColor = DarkGray,
+                    backgroundColor = Gray,
                     label = "Email",
                     descriptions = event.emails,
                     linkMethod = LinkMethod.EMAIL
@@ -146,7 +146,7 @@ fun EventDetailBody(
                     icon = Icons.Outlined.Phone,
                     iconColor = LightGray,
                     shape = RoundedCornerShape(16.dp),
-                    backgroundColor = DarkGray,
+                    backgroundColor = Gray,
                     label = "Call us",
                     descriptions = event.phoneNumbers,
                     linkMethod = LinkMethod.PHONE
@@ -162,7 +162,7 @@ fun EventDetailBody(
                     icon = Icons.Outlined.Timer,
                     iconColor = LightGray,
                     shape = RoundedCornerShape(16.dp),
-                    backgroundColor = DarkGray,
+                    backgroundColor = Gray,
                     label = "Deadline",
                     descriptions = listOf(DateTimeUtil.getFormattedDeadlineWithTime(event.deadline)),
                 )
@@ -177,7 +177,7 @@ fun EventDetailBody(
                         icon = Icons.Outlined.Link,
                         iconColor = LightGray,
                         shape = RoundedCornerShape(16.dp),
-                        backgroundColor = DarkGray,
+                        backgroundColor = Gray,
                         label = "Website",
                         descriptions = listOf(url),
                         linkMethod = LinkMethod.WEBSITE

@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -19,7 +18,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import `in`.iotkiit.nexterdayevents.ui.theme.DarkBlack
-import `in`.iotkiit.nexterdayevents.ui.theme.DarkGray
+import `in`.iotkiit.nexterdayevents.ui.theme.Gray
+import `in`.iotkiit.nexterdayevents.ui.theme.LightBlack
 import `in`.iotkiit.nexterdayevents.ui.theme.LightGray
 import `in`.iotkiit.nexterdayevents.ui.theme.White
 import `in`.iotkiit.nexterdayevents.ui.theme.metropolisFamily
@@ -37,12 +37,12 @@ fun DateCard(
     Box(
             modifier = modifier
                 .border(
-                    width = 1.dp,
-                    color = DarkGray,
+                    width = 2.dp,
+                    color = Gray,
                     shape = RoundedCornerShape(10.dp)
                 )
                 .clip(RoundedCornerShape(10.dp))
-                .background(DarkBlack)
+                .background(LightBlack)
     ) {
         Column(
             verticalArrangement = Arrangement.SpaceEvenly,
@@ -54,7 +54,7 @@ fun DateCard(
                 fontWeight = FontWeight.SemiBold,
                 fontSize = 12.sp,
                 modifier = Modifier
-                    .background(color = DarkGray)
+                    .background(color = Gray)
                     .padding(horizontal = 14.dp)
             )
 

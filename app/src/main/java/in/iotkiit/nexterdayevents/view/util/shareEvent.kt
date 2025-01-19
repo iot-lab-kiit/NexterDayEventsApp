@@ -5,14 +5,12 @@ import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
 import androidx.core.content.FileProvider
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.*
 import java.io.File
 import java.io.InputStream
 import java.net.URL
 
-suspend fun downloadImage(context: Context, imageUrl: String): Uri? {
+private suspend fun downloadImage(context: Context, imageUrl: String): Uri? {
     return withContext(Dispatchers.IO) {
         try {
             val url = URL(imageUrl)
@@ -31,8 +29,8 @@ suspend fun downloadImage(context: Context, imageUrl: String): Uri? {
 }
 
 fun shareEvent(context: Context, text: String, imageUrl: String) {
-    kotlinx.coroutines.GlobalScope.launch(Dispatchers.Main) {
-        val imageUri = downloadImage(context, imageUrl)
+    CoroutineScope(Dispatchers.Main).launch {
+        val imageUri = withContext(Dispatchers.IO) { downloadImage(context, imageUrl) }
         if (imageUri != null) {
             val shareIntent = Intent().apply {
                 action = Intent.ACTION_SEND

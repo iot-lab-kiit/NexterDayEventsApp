@@ -111,10 +111,6 @@ fun EventListScreen(
                 contentPadding = PaddingValues(bottom = 16.dp),
             ) {
 
-//                item {
-//                    ImageSlider()
-//                }
-
                 item {
 
                     Spacer(modifier = Modifier.height(4.dp))
@@ -200,8 +196,8 @@ fun EventListScreen(
                                 navController.navigate(Screen.EventDetail.route + "/${event.id}")
                             },
                             modifier = Modifier.padding(
-                                horizontal = 16.dp,
-                                vertical = 8.dp
+                                horizontal = 20.dp,
+                                vertical = 12.dp
                             )
                         )
 
