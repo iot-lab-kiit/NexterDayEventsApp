@@ -130,6 +130,7 @@ fun EventListScreen(
                 when (popularEventsState) {
                     is UiState.Idle -> {
                         viewModel.getPopularEventList()
+                        viewModel.fetchCarouselEvents()
                     }
 
                     is UiState.Loading -> {
