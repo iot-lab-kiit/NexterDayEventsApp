@@ -317,7 +317,9 @@ fun EventListScreen(
                             imageUrl = event.images[0].url,
                             venue = venue,
                             onClick = {
-                                navController.navigate(Screen.EventDetail.route + "/${event.id}")
+                                navController.navigate(Screen.EventDetail.route + "/${event.id}") {
+                                    launchSingleTop = true
+                                }
                             },
                             modifier = Modifier.padding(
                                 horizontal = 20.dp, vertical = 12.dp

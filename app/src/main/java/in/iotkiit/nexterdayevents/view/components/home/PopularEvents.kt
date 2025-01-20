@@ -48,7 +48,9 @@ fun PopularEvents(
                     societyName = popularEvent.society.name,
                     imageUrl = popularEvent.images[0].url,
                     onClick = {
-                        navController.navigate(Screen.EventDetail.route + "/${popularEvent.id}")
+                        navController.navigate(Screen.EventDetail.route + "/${popularEvent.id}") {
+                            launchSingleTop = true
+                        }
                     },
                     venue = venue
                 )

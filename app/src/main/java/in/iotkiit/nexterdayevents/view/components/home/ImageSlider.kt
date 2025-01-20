@@ -113,7 +113,9 @@ fun ImageSlider(
                         .aspectRatio(1f)
                         .clip(RoundedCornerShape(20.dp))
                         .clickable {
-                            navController.navigate(Screen.EventDetail.route + "/${currentEvent.id}")
+                            navController.navigate(Screen.EventDetail.route + "/${currentEvent.id}"){
+                                launchSingleTop = true
+                            }
                         },
                     shape = RoundedCornerShape(20.dp),
                     color = Color.Transparent
