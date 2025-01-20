@@ -46,20 +46,29 @@ import com.airbnb.lottie.compose.LottieConstants
 import com.airbnb.lottie.compose.rememberLottieComposition
 import com.google.firebase.auth.FirebaseAuth
 import `in`.iotkiit.nexterdayevents.R
+import `in`.iotkiit.nexterdayevents.data.model.Image
 import `in`.iotkiit.nexterdayevents.navigation.Screen
 import `in`.iotkiit.nexterdayevents.state.UiState
 import `in`.iotkiit.nexterdayevents.view.components.core.EventCard
 import `in`.iotkiit.nexterdayevents.view.components.core.Header
 import `in`.iotkiit.nexterdayevents.view.components.core.TopBar
+import `in`.iotkiit.nexterdayevents.view.components.home.ImageSlider
 import `in`.iotkiit.nexterdayevents.view.components.home.PopularEvents
+import `in`.iotkiit.nexterdayevents.view.util.parseDate
 import `in`.iotkiit.nexterdayevents.vm.EventsFetchViewModel
 import retrofit2.HttpException
 import java.net.UnknownHostException
+import java.time.Instant
+import java.time.LocalDateTime
 
 @Composable
 fun EventListScreen(
     navController: NavController, viewModel: EventsFetchViewModel = hiltViewModel()
 ) {
+
+    val currentDate = LocalDateTime.now()
+    val sevenDaysFromNow = currentDate.plusDays(7)
+
     val user = remember { FirebaseAuth.getInstance().currentUser }
     val displayName = user?.displayName ?: "User"
     val profileImageUrl = user?.photoUrl?.toString()
@@ -116,13 +125,90 @@ fun EventListScreen(
                 contentPadding = PaddingValues(bottom = 16.dp),
             ) {
 
-                item {
+                when (carouselEventsState) {
+                    is UiState.Idle -> {
+                        viewModel.getCarouselEventList()
+                    }
 
-                    Spacer(modifier = Modifier.height(4.dp))
+                    is UiState.Loading -> {
+                        item {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxHeight()
+                                    .fillMaxWidth(),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center
+                            ) {
+                                LottieAnimation(
+                                    composition = loadingLottie,
+                                    modifier = Modifier.size(180.dp),
+                                    contentScale = ContentScale.Fit,
+                                    iterations = LottieConstants.IterateForever
+                                )
+                            }
+                        }
+                    }
+
+                    is UiState.Success -> {
+                        item {
+                            val carouselEvents = carouselEventsState.data.data!!.data
+
+                            val filteredEvents = carouselEvents.filter { event ->
+                                !parseDate(event.to).isBefore(currentDate) && !parseDate(event.to).isAfter(sevenDaysFromNow)
+                            }
+
+                            if (filteredEvents.isNotEmpty()) {
+                                ImageSlider(
+                                    filteredEvents,
+                                    navController = navController
+                                )
+                            } else {
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxHeight()
+                                        .fillMaxWidth(),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.Center
+                                ) {
+                                    LottieAnimation(
+                                        composition = noEventsLottie,
+                                        modifier = Modifier.size(220.dp),
+                                        contentScale = ContentScale.Fit,
+                                        iterations = LottieConstants.IterateForever
+                                    )
+                                }
+                            }
+
+                        }
+                    }
+
+                    is UiState.Failed -> {
+                        item {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxHeight()
+                                    .fillMaxWidth(),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center
+                            ) {
+                                LottieAnimation(
+                                    composition = noInternetLottie,
+                                    modifier = Modifier.size(180.dp),
+                                    contentScale = ContentScale.Fit,
+                                    iterations = LottieConstants.IterateForever
+                                )
+                            }
+                        }
+                    }
+
+                    else -> {}
+                }
+
+                item {
 
                     Header(
                         text = "Popular Events", modifier = Modifier.padding(
-                            start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp
+                            start = 16.dp, end = 16.dp, bottom = 4.dp
                         )
                     )
 
@@ -201,94 +287,6 @@ fun EventListScreen(
 
                     else -> {}
                 }
-
-                item {
-
-                    Spacer(modifier = Modifier.height(4.dp))
-
-                    Header(
-                        text = "Carousel Events", modifier = Modifier.padding(
-                            start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp
-                        )
-                    )
-
-                }
-
-                when (carouselEventsState) {
-                    is UiState.Idle -> {
-                        viewModel.getCarouselEventList()
-                    }
-
-                    is UiState.Loading -> {
-                        item {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxHeight()
-                                    .fillMaxWidth(),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.Center
-                            ) {
-                                LottieAnimation(
-                                    composition = loadingLottie,
-                                    modifier = Modifier.size(180.dp),
-                                    contentScale = ContentScale.Fit,
-                                    iterations = LottieConstants.IterateForever
-                                )
-                            }
-                        }
-                    }
-
-                    is UiState.Success -> {
-                        item {
-                            val carouselEvents = carouselEventsState.data.data!!.data
-
-                            if (carouselEvents.isNotEmpty()) {
-                                PopularEvents(
-                                    carouselEvents, navController = navController
-                                )
-                            } else {
-                                Column(
-                                    modifier = Modifier
-                                        .fillMaxHeight()
-                                        .fillMaxWidth(),
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.Center
-                                ) {
-                                    LottieAnimation(
-                                        composition = noEventsLottie,
-                                        modifier = Modifier.size(220.dp),
-                                        contentScale = ContentScale.Fit,
-                                        iterations = LottieConstants.IterateForever
-                                    )
-                                }
-                            }
-
-                        }
-                    }
-
-                    is UiState.Failed -> {
-                        item {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxHeight()
-                                    .fillMaxWidth(),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.Center
-                            ) {
-                                LottieAnimation(
-                                    composition = noInternetLottie,
-                                    modifier = Modifier.size(180.dp),
-                                    contentScale = ContentScale.Fit,
-                                    iterations = LottieConstants.IterateForever
-                                )
-                            }
-                        }
-                    }
-
-                    else -> {}
-                }
-
-
 
                 item {
 

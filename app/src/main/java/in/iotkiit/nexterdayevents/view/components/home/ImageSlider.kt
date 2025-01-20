@@ -4,6 +4,7 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.updateTransition
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -29,25 +30,24 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
+import androidx.navigation.NavController
+import coil.compose.rememberAsyncImagePainter
 import `in`.iotkiit.nexterdayevents.data.model.Event
-import `in`.iotkiit.nexterdayevents.view.components.core.ShimmerImage
+import `in`.iotkiit.nexterdayevents.navigation.Screen
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.absoluteValue
 
 @Composable
 fun ImageSlider(
-    event: List<Event>,
-    onClick: () -> Unit = {},
-    modifier: Modifier = Modifier
+    sliderEvents: List<Event>,
+    modifier: Modifier = Modifier,
+    navController: NavController
 ) {
-    val sliderEvents = listOf(
-        Color.White,
-        Color.Yellow,
-        Color.Gray
-    )
+
     val infinitePages = List(1000) { it % sliderEvents.size }
     val pagerState = rememberPagerState(
         pageCount = { infinitePages.size },
@@ -110,20 +110,19 @@ fun ImageSlider(
                             )
                         }
                         .fillMaxWidth()
-                        .aspectRatio(1.5f)
+                        .aspectRatio(1f)
                         .clip(RoundedCornerShape(20.dp))
-                        .clickable { onClick() },
+                        .clickable {
+                            navController.navigate(Screen.EventDetail.route + "/${currentEvent.id}")
+                        },
                     shape = RoundedCornerShape(20.dp),
                     color = Color.Transparent
                 ) {
-                    ShimmerImage(
-                        imgUrl = event[index].images.get(0).url,
-                        modifier = Modifier
-                    )
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .background(currentEvent)
+                    Image(
+                        painter = rememberAsyncImagePainter(model = currentEvent.images.get(0).url),
+                        contentDescription = null,
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Fit
                     )
                 }
             }
