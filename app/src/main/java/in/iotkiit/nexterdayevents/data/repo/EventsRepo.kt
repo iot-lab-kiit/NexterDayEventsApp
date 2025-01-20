@@ -1,5 +1,6 @@
 package `in`.iotkiit.nexterdayevents.data.repo
 
+import android.util.Log.e
 import com.google.gson.Gson
 import `in`.iotkiit.nexterdayevents.data.model.CustomResponse
 import `in`.iotkiit.nexterdayevents.data.model.Event
@@ -8,6 +9,7 @@ import `in`.iotkiit.nexterdayevents.data.remote.EventApi
 import `in`.iotkiit.nexterdayevents.state.UiState
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
+import okio.IOException
 import retrofit2.HttpException
 import javax.inject.Inject
 
@@ -75,8 +77,12 @@ class EventsRepo @Inject constructor(
                 } else {
                     emit(UiState.Failed(response.message ?: "An unexpected error occurred"))
                 }
+            } catch (e: IOException) {
+                emit(UiState.Failed("No internet connection or network error"))
+            } catch (e: HttpException) {
+                emit(UiState.Failed("HTTP error: ${e.message ?: "Internal Server Error"}"))
             } catch (e: Exception) {
-                emit(UiState.Failed(e.message ?: "An unexpected error occurred"))
+                emit(UiState.Failed("Unexpected error: ${e.message ?: "An unexpected error occurred"}"))
             }
         }
     }

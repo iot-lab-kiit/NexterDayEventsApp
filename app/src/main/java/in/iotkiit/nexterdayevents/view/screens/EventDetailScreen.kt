@@ -70,6 +70,7 @@ fun EventDetailScreen(
     val eventState = eventsFetchViewModel.eventById.collectAsState().value
 
     val loadingLottie by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.loading))
+    val noInternetLottie by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.internet_error_anim))
 
     LaunchedEffect(joinEventState) {
         when (joinEventState) {
@@ -227,14 +228,22 @@ fun EventDetailScreen(
         }
 
         is UiState.Failed -> {
-            Box(
+            Column(
                 modifier = Modifier
-                    .fillMaxSize()
+                    .fillMaxHeight()
+                    .fillMaxWidth()
                     .background(MaterialTheme.colorScheme.background),
-                contentAlignment = Alignment.Center
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
             ) {
+                LottieAnimation(
+                    composition = noInternetLottie,
+                    modifier = Modifier.size(180.dp),
+                    contentScale = ContentScale.Fit,
+                    iterations = LottieConstants.IterateForever
+                )
                 Text(
-                    text = eventState.message ?: "Something went wrong!",
+                    text = eventState.message,
                     color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodyLarge
                 )
