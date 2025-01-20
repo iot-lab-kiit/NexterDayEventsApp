@@ -80,6 +80,7 @@ fun ProfileCardWithShimmer(
                     )
                     Text(
                         text = userEmail,
+                        fontFamily = metropolisFamily,
                         fontSize = 14.sp,
                         color = LightGray
                     )
