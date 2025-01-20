@@ -60,7 +60,7 @@ fun EventCard(
                 )
             }
             Column(
-                modifier = Modifier.padding(start = 12.dp),
+                modifier = Modifier,
                 verticalArrangement = Arrangement.Center
             ) {
                 if (eventName != null) {
