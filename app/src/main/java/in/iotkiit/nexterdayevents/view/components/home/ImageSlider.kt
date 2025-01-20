@@ -82,7 +82,7 @@ fun ImageSlider(
         ) {
             HorizontalPager(
                 state = pagerState,
-                key = { infinitePages[it] },
+                key = { index -> "${index}-${infinitePages[index]}"},
                 pageSpacing = 16.dp,
                 contentPadding = PaddingValues(horizontal = 16.dp)
             ) { index ->
