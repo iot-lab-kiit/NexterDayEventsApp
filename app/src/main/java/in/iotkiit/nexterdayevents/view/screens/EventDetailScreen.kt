@@ -44,8 +44,11 @@ import com.airbnb.lottie.compose.rememberLottieComposition
 import `in`.iotkiit.nexterdayevents.R
 import `in`.iotkiit.nexterdayevents.navigation.Screen
 import `in`.iotkiit.nexterdayevents.state.UiState
+import `in`.iotkiit.nexterdayevents.ui.theme.DarkBlack
+import `in`.iotkiit.nexterdayevents.ui.theme.LightBlack
 import `in`.iotkiit.nexterdayevents.view.components.core.BottomRegistrationBar
 import `in`.iotkiit.nexterdayevents.view.components.core.TopBar
+import `in`.iotkiit.nexterdayevents.view.components.detail.EventDetailLoading
 import `in`.iotkiit.nexterdayevents.view.util.DateTimeUtil
 import `in`.iotkiit.nexterdayevents.view.util.LinkHandler
 import `in`.iotkiit.nexterdayevents.view.util.LinkMethod
@@ -210,19 +213,13 @@ fun EventDetailScreen(
         }
 
         is UiState.Loading -> {
-            Column(
+            Surface(
                 modifier = Modifier
-                    .background(MaterialTheme.colorScheme.background)
-                    .fillMaxHeight()
-                    .fillMaxWidth(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
+                    .fillMaxSize()
+                    .background(DarkBlack),
             ) {
-                LottieAnimation(
-                    composition = loadingLottie,
-                    modifier = Modifier.size(180.dp),
-                    contentScale = ContentScale.Fit,
-                    iterations = LottieConstants.IterateForever
+                EventDetailLoading(
+                    modifier = Modifier.padding(16.dp)
                 )
             }
         }

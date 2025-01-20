@@ -23,6 +23,7 @@ import coil.compose.AsyncImage
 import coil.decode.SvgDecoder
 import coil.request.CachePolicy
 import coil.request.ImageRequest
+import com.google.android.play.integrity.internal.y
 
 
 @Composable
@@ -61,23 +62,23 @@ fun ShimmerImage(imgUrl: String, modifier: Modifier) {
 fun shimmerBrush(showShimmer: Boolean = true, targetValue: Float = 1000f): Brush {
     return if (showShimmer) {
         val shimmerColors = listOf(
-            Color.LightGray.copy(alpha = 0.6f),
+            Color.White.copy(alpha = 0.3f),
             Color.LightGray.copy(alpha = 0.2f),
-            Color.LightGray.copy(alpha = 0.6f),
+            Color.White.copy(alpha = 0.3f),
         )
 
         val transition = rememberInfiniteTransition()
         val translateAnimation = transition.animateFloat(
-            initialValue = 0f,
+            initialValue = -targetValue,
             targetValue = targetValue,
             animationSpec = infiniteRepeatable(
-                animation = tween(800), repeatMode = RepeatMode.Reverse
+                animation = tween(800), repeatMode = RepeatMode.Restart
             ), label = ""
         )
         Brush.linearGradient(
             colors = shimmerColors,
-            start = Offset.Zero,
-            end = Offset(x = translateAnimation.value, y = translateAnimation.value)
+            start = Offset(x = translateAnimation.value, y = 0f),
+            end = Offset(x = translateAnimation.value + 300f, y = 0f)
         )
     } else {
         Brush.linearGradient(
