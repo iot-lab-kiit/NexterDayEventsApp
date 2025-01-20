@@ -3,9 +3,14 @@ package `in`.iotkiit.nexterdayevents.view.screens
 import android.util.Log
 import android.widget.Toast
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Favorite
@@ -20,15 +25,23 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
+import com.airbnb.lottie.compose.LottieAnimation
+import com.airbnb.lottie.compose.LottieCompositionSpec
+import com.airbnb.lottie.compose.LottieConstants
+import com.airbnb.lottie.compose.rememberLottieComposition
+import `in`.iotkiit.nexterdayevents.R
 import `in`.iotkiit.nexterdayevents.navigation.Screen
 import `in`.iotkiit.nexterdayevents.state.UiState
 import `in`.iotkiit.nexterdayevents.view.components.core.BottomRegistrationBar
@@ -56,6 +69,8 @@ fun EventDetailScreen(
 
     val eventState = eventsFetchViewModel.eventById.collectAsState().value
 
+    val loadingLottie by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.loading))
+
     LaunchedEffect(joinEventState) {
         when (joinEventState) {
 
@@ -66,15 +81,12 @@ fun EventDetailScreen(
             is UiState.Failed -> {
                 Log.d("Join Event Log", joinEventState.message)
                 if (joinEventState.message == "participant details not found") {
-                    navController.navigate(Screen.ParticipantForm.route) {
-                        popUpTo(Screen.EventDetail.route) {
-                            inclusive = true
-                            saveState = true
-                        }
-                    }
+                    navController.currentBackStackEntry?.savedStateHandle?.set(
+                        "returnDestination", Screen.EventDetail.route
+                    )
+                    navController.navigate(Screen.ParticipantForm.route)
                     Toast.makeText(context, "Enter Participant Details", Toast.LENGTH_SHORT).show()
-                } else
-                    Toast.makeText(context, joinEventState.message, Toast.LENGTH_SHORT).show()
+                } else Toast.makeText(context, joinEventState.message, Toast.LENGTH_SHORT).show()
             }
 
             else -> {}
@@ -88,110 +100,104 @@ fun EventDetailScreen(
 
         is UiState.Success -> {
             val event = eventState.data.data
-            Scaffold(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.background),
+            Scaffold(modifier = Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background),
 
                 topBar = {
-                    TopBar(
-                        modifier = modifier,
-                        navigationIcon = {
-                            IconButton(
-                                onClick = { navController.popBackStack() }
-                            ) {
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                    contentDescription = null
-                                )
-                            }
-                        },
-                        actions = {
-                            val isFavorite = remember { mutableStateOf(event!!.isFavorite) }
-                            val scope = rememberCoroutineScope()
-                            IconButton(
-                                onClick = {
-                                    isFavorite.value = !isFavorite.value
-                                    scope.launch {
-                                        try {
-                                            if (isFavorite.value) {
-                                                eventsFetchViewModel.favoriteEvent(eventId)
-                                            } else {
-                                                eventsFetchViewModel.unfavoriteEvent(eventId)
-                                            }
-                                        } catch (e: Exception) {
-                                            // Revert on failure
-                                            isFavorite.value = !isFavorite.value
-                                            // Handle error (show snackbar, etc.)
-                                        }
+                    TopBar(modifier = modifier, navigationIcon = {
+                        IconButton(onClick = { navController.popBackStack() }) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = null
+                            )
+                        }
+                    }, actions = {
+                        val isFavorite = remember { mutableStateOf(event!!.isFavorite) }
+                        val scope = rememberCoroutineScope()
+                        IconButton(onClick = {
+                            isFavorite.value = !isFavorite.value
+                            scope.launch {
+                                try {
+                                    if (isFavorite.value) {
+                                        eventsFetchViewModel.favoriteEvent(eventId)
+                                    } else {
+                                        eventsFetchViewModel.unfavoriteEvent(eventId)
                                     }
+                                } catch (e: Exception) {
+                                    // Revert on failure
+                                    isFavorite.value = !isFavorite.value
+                                    // Handle error (show snackbar, etc.)
                                 }
-                            ) {
-                                Icon(
-                                    imageVector = if (isFavorite.value) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
-                                    contentDescription = if (isFavorite.value) "Unfavorite" else "Favorite"
-                                )
                             }
-                            IconButton(onClick = {
-                                val event = eventState.data.data!!
-                                val society = event.society
-                                val shareText = """
+                        }) {
+                            Icon(
+                                imageVector = if (isFavorite.value) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
+                                contentDescription = if (isFavorite.value) "Unfavorite" else "Favorite"
+                            )
+                        }
+                        IconButton(onClick = {
+                            val event = eventState.data.data!!
+                            val society = event.society
+                            val shareText = """
                                 🌟 Event Name: ${event.name}
                                 🏛 Organized by: ${society.name}
                                 📧 Contact Email: ${event.emails.joinToString(", ")}
                                 📞 Phone: ${event.phoneNumbers.joinToString(", ")}
                                 🗓 Event Date: 
-                                ⌚ From: ${DateTimeUtil.getFormattedDate(event.from)} at ${DateTimeUtil.getFormattedTime(event.from)} 
-                                ⌚ To: ${DateTimeUtil.getFormattedDate(event.to)} at ${DateTimeUtil.getFormattedTime(event.to)}
-                                ⏳ Registration Deadline: ${DateTimeUtil.getFormattedDeadlineWithTime(event.deadline)}
+                                ⌚ From: ${DateTimeUtil.getFormattedDate(event.from)} at ${
+                                DateTimeUtil.getFormattedTime(
+                                    event.from
+                                )
+                            } 
+                                ⌚ To: ${DateTimeUtil.getFormattedDate(event.to)} at ${
+                                DateTimeUtil.getFormattedTime(
+                                    event.to
+                                )
+                            }
+                                ⏳ Registration Deadline: ${
+                                DateTimeUtil.getFormattedDeadlineWithTime(
+                                    event.deadline
+                                )
+                            }
                                 💰 Price: ${if (event.paid) "₹${event.price}" else "Free"}
                                  """.trimIndent()
 
-                                val shareImageUrl = event.images.firstOrNull()?.url
+                            val shareImageUrl = event.images.firstOrNull()?.url
 
-                                if (shareImageUrl != null) {
-                                    shareEvent(context, shareText, shareImageUrl)
-                                } else {
-                                    Toast.makeText(
-                                        context,
-                                        "No image available to share!",
-                                        Toast.LENGTH_SHORT
-                                    ).show()
-                                }
-                            }) {
-                                Icon(
-                                    imageVector = Icons.Default.IosShare,
-                                    contentDescription = "Share"
-                                )
+                            if (shareImageUrl != null) {
+                                shareEvent(context, shareText, shareImageUrl)
+                            } else {
+                                Toast.makeText(
+                                    context, "No image available to share!", Toast.LENGTH_SHORT
+                                ).show()
                             }
+                        }) {
+                            Icon(
+                                imageVector = Icons.Default.IosShare,
+                                contentDescription = "Share"
+                            )
+                        }
 
-                        },
-                        title = event!!.name
+                    }, title = event!!.name
                     )
                 },
 
                 bottomBar = {
-                    BottomRegistrationBar(
-                        price = event!!.price,
+                    BottomRegistrationBar(price = event!!.price,
                         status = event.joined,
                         onRegisterClick = {
-                            if (event.paid)
-                                event.registrationUrl?.let {
-                                    LinkHandler().handleContactAction(
-                                        LinkMethod.WEBSITE,
-                                        it,
-                                        context,
-                                        view
-                                    )
-                                }
+                            if (event.paid) event.registrationUrl?.let {
+                                LinkHandler().handleContactAction(
+                                    LinkMethod.WEBSITE, it, context, view
+                                )
+                            }
                             else {
                                 LinkHandler().performHapticFeedback(view)
                                 eventsFetchViewModel.joinEvent(eventId)
                             }
-                        }
-                    )
-                }
-            ) { innerPadding ->
+                        })
+                }) { innerPadding ->
                 Surface(
                     modifier = Modifier.padding(innerPadding)
                 ) {
@@ -203,13 +209,20 @@ fun EventDetailScreen(
         }
 
         is UiState.Loading -> {
-            Box(
+            Column(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.background),
-                contentAlignment = Alignment.Center
+                    .background(MaterialTheme.colorScheme.background)
+                    .fillMaxHeight()
+                    .fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
             ) {
-
+                LottieAnimation(
+                    composition = loadingLottie,
+                    modifier = Modifier.size(180.dp),
+                    contentScale = ContentScale.Fit,
+                    iterations = LottieConstants.IterateForever
+                )
             }
         }
 

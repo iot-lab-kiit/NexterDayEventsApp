@@ -1,5 +1,8 @@
 package `in`.iotkiit.nexterdayevents.view.screens
 
+import android.app.Activity
+import androidx.activity.compose.BackHandler
+import androidx.annotation.Nullable
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -28,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -67,6 +71,11 @@ fun EventListScreen(
     val loadingLottie by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.loading))
     val noInternetLottie by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.internet_error_anim))
     val noEventsLottie by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.no_events_anim))
+
+    val activity = (LocalContext.current as? Activity)
+    BackHandler {
+        activity?.finish()
+    }
 
     Scaffold(topBar = {
         TopBar(title = " 👋  Hi, $displayName!", actions = {
@@ -147,12 +156,11 @@ fun EventListScreen(
                         item {
                             val popularEvents = popularEventsState.data.data!!.data
 
-                            if(popularEvents.isNotEmpty()) {
+                            if (popularEvents.isNotEmpty()) {
                                 PopularEvents(
                                     popularEvents, navController = navController
                                 )
-                            }
-                            else {
+                            } else {
                                 Column(
                                     modifier = Modifier
                                         .fillMaxHeight()
@@ -234,12 +242,11 @@ fun EventListScreen(
                         item {
                             val carouselEvents = carouselEventsState.data.data!!.data
 
-                            if(carouselEvents.isNotEmpty()) {
+                            if (carouselEvents.isNotEmpty()) {
                                 PopularEvents(
                                     carouselEvents, navController = navController
                                 )
-                            }
-                            else {
+                            } else {
                                 Column(
                                     modifier = Modifier
                                         .fillMaxHeight()

@@ -1,8 +1,11 @@
 package `in`.iotkiit.nexterdayevents.view.screens
 
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -15,11 +18,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -31,12 +32,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
+import com.airbnb.lottie.compose.LottieAnimation
+import com.airbnb.lottie.compose.LottieCompositionSpec
+import com.airbnb.lottie.compose.LottieConstants
+import com.airbnb.lottie.compose.rememberLottieComposition
 import com.google.firebase.auth.FirebaseAuth
+import `in`.iotkiit.nexterdayevents.R
 import `in`.iotkiit.nexterdayevents.navigation.Screen
 import `in`.iotkiit.nexterdayevents.state.UiState
 import `in`.iotkiit.nexterdayevents.ui.theme.Purple
@@ -53,24 +60,45 @@ fun ParticipantFormScreen(
     viewModel: ParticipantViewModel = hiltViewModel(),
     modifier: Modifier = Modifier
 ) {
+    val returnDestination = navController.previousBackStackEntry
+        ?.savedStateHandle
+        ?.get<String>("returnDestination")
+
+    BackHandler {
+        if (returnDestination == Screen.EventDetail.route) {
+            navController.navigate(Screen.EventList.route) {
+                popUpTo(Screen.EventList.route) {
+                    inclusive = false
+                    saveState = true
+                }
+            }
+        } else
+            navController.navigateUp()
+    }
     val auth = FirebaseAuth.getInstance()
     val currentUser = auth.currentUser
-
 
     val participant = viewModel.participant
     val updateProfileState by viewModel.updateProfileState.collectAsState()
     val context = LocalContext.current
 
-//    val userName = currentUser?.displayName ?: "KIIT Student"
-//    val userEmail = currentUser?.email ?: "No Email"
     val image = currentUser?.photoUrl?.toString() ?: "drawable://profile"
 
+    val loadingLottie by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.loading))
 
     LaunchedEffect(updateProfileState) {
         when (updateProfileState) {
             is UiState.Success -> {
                 Toast.makeText(context, "Profile Updated Successfully!", Toast.LENGTH_SHORT).show()
-                navController.popBackStack()
+                if (returnDestination == Screen.EventDetail.route) {
+                    navController.navigate(Screen.EventList.route) {
+                        popUpTo(Screen.EventList.route) {
+                            inclusive = false
+                            saveState = true
+                        }
+                    }
+                } else
+                    navController.navigateUp()
             }
 
             is UiState.Failed -> {
@@ -86,18 +114,18 @@ fun ParticipantFormScreen(
     }
 
     Scaffold(topBar = {
-            TopBar(
-                title = "Edit Details",
-                modifier = Modifier,
-                navigationIcon = {
-                    IconButton(onClick = { navController.navigateUp() }) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = null
-                        )
-                    }
-                },
-            )
+        TopBar(
+            title = "Edit Details",
+            modifier = Modifier,
+            navigationIcon = {
+                IconButton(onClick = { navController.navigateUp() }) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = null
+                    )
+                }
+            },
+        )
     }) { paddingValues ->
 
         val scrollState = rememberScrollState()
@@ -108,7 +136,7 @@ fun ParticipantFormScreen(
                 .fillMaxSize()
                 .padding(paddingValues),
 
-        ) {
+            ) {
             Column(
                 modifier = Modifier.fillMaxSize(),
                 horizontalAlignment = Alignment.CenterHorizontally
@@ -191,15 +219,27 @@ fun ParticipantFormScreen(
                 }
 
 
-
-
-
-
                 if (updateProfileState is UiState.Loading) {
-                    CircularProgressIndicator()
+                    Column(
+                        modifier = Modifier
+                            .fillMaxHeight()
+                            .fillMaxWidth(),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        LottieAnimation(
+                            composition = loadingLottie,
+                            modifier = Modifier.size(180.dp),
+                            contentScale = ContentScale.Fit,
+                            iterations = LottieConstants.IterateForever
+                        )
+                    }
                 } else {
                     PrimaryButton(
-                        onClick = { viewModel.updateUserProfile() },
+                        onClick = {
+                            viewModel.updateUserProfile()
+
+                        },
                         text = "Save",
                         shape = MaterialTheme.shapes.medium,
                         colors = ButtonDefaults.buttonColors(
@@ -224,5 +264,5 @@ val options = listOf(
     "Second Year",
     "Third Year",
     "Fourth Year",
-    "Above"
+    "Fifth Year"
 )
