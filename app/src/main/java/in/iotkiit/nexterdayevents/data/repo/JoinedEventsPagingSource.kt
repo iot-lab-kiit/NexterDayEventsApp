@@ -5,6 +5,7 @@ import androidx.paging.PagingState
 import `in`.iotkiit.nexterdayevents.data.model.Event
 import retrofit2.HttpException
 import java.io.IOException
+import java.net.UnknownHostException
 import javax.inject.Inject
 
 class JoinedEventsPagingSource @Inject constructor(
@@ -25,7 +26,7 @@ class JoinedEventsPagingSource @Inject constructor(
                 accessToken = authRepo.getIdToken()
             )
 
-            val data = response?.data?.data ?: emptyList()
+            val data = response?.data?.data ?: throw IOException("No data available from server") // Extracting items from the response
             val nextKey = if (data.isEmpty()) null else currentPage + 1
             val prevKey = if (currentPage == 1) null else currentPage - 1
 
@@ -34,12 +35,13 @@ class JoinedEventsPagingSource @Inject constructor(
                 prevKey = prevKey,
                 nextKey = nextKey
             )
-        } catch (exception: IOException) {
-            LoadResult.Error(exception)
-        } catch (exception: HttpException) {
-            LoadResult.Error(exception)
-        } catch (exception: Exception) {
-            LoadResult.Error(exception)
+        } catch (e: IOException) {
+            LoadResult.Error(UnknownHostException("No internet connection or network error"))
+        } catch (e: HttpException) {
+            LoadResult.Error(e)
+        } catch (e: Exception) {
+            // Catch any other unexpected errors
+            LoadResult.Error(e)
         }
     }
 }

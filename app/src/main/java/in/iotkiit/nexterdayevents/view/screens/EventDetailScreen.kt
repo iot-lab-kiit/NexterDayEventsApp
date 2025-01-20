@@ -136,18 +136,16 @@ fun EventDetailScreen(
                                 val event = eventState.data.data!!
                                 val society = event.society
                                 val shareText = """
-                                        🌟 Event: ${event.name}
-                                     🏛 Organized by: ${society.name}
+                                🌟 Event Name: ${event.name}
+                                🏛 Organized by: ${society.name}
                                 📧 Contact Email: ${event.emails.joinToString(", ")}
                                 📞 Phone: ${event.phoneNumbers.joinToString(", ")}
                                 🗓 Event Date: 
-                                From ${DateTimeUtil.getFormattedDate(event.from)} at ${DateTimeUtil.getFormattedTime(event.from)} 
-                                To ${DateTimeUtil.getFormattedDate(event.to)} at ${DateTimeUtil.getFormattedTime(event.to)}
-                                    ⏳ Registration Deadline: ${DateTimeUtil.getFormattedDeadlineWithTime(event.deadline)}
-                                            💰 Price: ${if (event.paid) "₹${event.price}" else "Free"}
-                                🔗 Register here: ${event.registrationUrl.orEmpty()}
-                                    🌐 More info: ${event.websiteUrl.orEmpty()}
-                                            """.trimIndent()
+                                ⌚ From: ${DateTimeUtil.getFormattedDate(event.from)} at ${DateTimeUtil.getFormattedTime(event.from)} 
+                                ⌚ To: ${DateTimeUtil.getFormattedDate(event.to)} at ${DateTimeUtil.getFormattedTime(event.to)}
+                                ⏳ Registration Deadline: ${DateTimeUtil.getFormattedDeadlineWithTime(event.deadline)}
+                                💰 Price: ${if (event.paid) "₹${event.price}" else "Free"}
+                                 """.trimIndent()
 
                                 val shareImageUrl = event.images.firstOrNull()?.url
 

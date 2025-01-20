@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,6 +19,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -57,6 +59,8 @@ import `in`.iotkiit.nexterdayevents.view.components.core.PrimaryButton
 import `in`.iotkiit.nexterdayevents.view.components.core.TopBar
 import `in`.iotkiit.nexterdayevents.view.components.profile.ProfileCardWithShimmer
 import `in`.iotkiit.nexterdayevents.vm.EventsFetchViewModel
+import retrofit2.HttpException
+import java.net.UnknownHostException
 
 @Composable
 fun ProfileScreen(
@@ -75,6 +79,8 @@ fun ProfileScreen(
     val favouriteEventsList = eventsViewModel.fetchFavoriteEventsState.collectAsLazyPagingItems()
 
     val loadingLottie by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.loading))
+    val noInternetLottie by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.internet_error_anim))
+    val noEventsLottie by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.no_events_anim))
 
     LaunchedEffect(Unit) {
         eventsViewModel.fetchJoinedEvents()
@@ -172,16 +178,51 @@ fun ProfileScreen(
                                 }
                             }
 
-                            loadState.refresh is LoadState.Error || loadState.append is LoadState.Error -> {
+                            loadState.refresh is LoadState.Error -> {
+                                val error = (loadState.refresh as LoadState.Error).error
+                                val errorMessage = when (error) {
+                                    is UnknownHostException -> "No Internet Connection"
+                                    is HttpException -> "Server error: ${error.code()}"
+                                    else -> "Unexpected error: ${error.localizedMessage ?: "Unknown error"}"
+                                }
                                 item {
                                     Text(
-                                        text = "Error occurred while loading events",
+                                        text = errorMessage,
                                         color = Color.Red,
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .padding(16.dp),
                                         textAlign = TextAlign.Center
                                     )
+                                }
+                            }
+
+                            loadState.append is LoadState.Error -> {
+                                val appendError = (loadState.append as LoadState.Error).error
+                                val appendErrorMessage = when (appendError) {
+                                    is UnknownHostException -> "No Internet Connection"
+                                    is HttpException -> "Server error: ${appendError.code()}"
+                                    else -> "Unexpected error: ${appendError.localizedMessage ?: "Unknown error"}"
+                                }
+                                item {
+                                    Column(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(16.dp),
+                                        horizontalAlignment = Alignment.CenterHorizontally
+                                    ) {
+                                        Text(
+                                            text = appendErrorMessage,
+                                            color = Color.Red,
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(16.dp),
+                                            textAlign = TextAlign.Center
+                                        )
+                                        Button(onClick = { joinedEventsList.retry() }) {
+                                            Text("Retry")
+                                        }
+                                    }
                                 }
                             }
 
@@ -194,10 +235,11 @@ fun ProfileScreen(
                                         horizontalAlignment = Alignment.CenterHorizontally,
                                         verticalArrangement = Arrangement.Center
                                     ) {
-                                        Text(
-                                            text = "No events available",
-                                            modifier = Modifier.padding(top = 16.dp),
-                                            style = MaterialTheme.typography.bodyMedium
+                                        LottieAnimation(
+                                            composition = noEventsLottie,
+                                            modifier = Modifier.size(180.dp),
+                                            contentScale = ContentScale.Fit,
+                                            iterations = LottieConstants.IterateForever
                                         )
                                     }
                                 }
@@ -261,16 +303,51 @@ fun ProfileScreen(
                                 }
                             }
 
-                            loadState.refresh is LoadState.Error || loadState.append is LoadState.Error -> {
+                            loadState.refresh is LoadState.Error -> {
+                                val error = (loadState.refresh as LoadState.Error).error
+                                val errorMessage = when (error) {
+                                    is UnknownHostException -> "No Internet Connection"
+                                    is HttpException -> "Server error: ${error.code()}"
+                                    else -> "Unexpected error: ${error.localizedMessage ?: "Unknown error"}"
+                                }
                                 item {
                                     Text(
-                                        text = "Error occurred while loading events",
+                                        text = errorMessage,
                                         color = Color.Red,
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .padding(16.dp),
                                         textAlign = TextAlign.Center
                                     )
+                                }
+                            }
+
+                            loadState.append is LoadState.Error -> {
+                                val appendError = (loadState.append as LoadState.Error).error
+                                val appendErrorMessage = when (appendError) {
+                                    is UnknownHostException -> "No Internet Connection"
+                                    is HttpException -> "Server error: ${appendError.code()}"
+                                    else -> "Unexpected error: ${appendError.localizedMessage ?: "Unknown error"}"
+                                }
+                                item {
+                                    Column(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(16.dp),
+                                        horizontalAlignment = Alignment.CenterHorizontally
+                                    ) {
+                                        Text(
+                                            text = appendErrorMessage,
+                                            color = Color.Red,
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(16.dp),
+                                            textAlign = TextAlign.Center
+                                        )
+                                        Button(onClick = { favouriteEventsList.retry() }) {
+                                            Text("Retry")
+                                        }
+                                    }
                                 }
                             }
 
@@ -283,10 +360,11 @@ fun ProfileScreen(
                                         horizontalAlignment = Alignment.CenterHorizontally,
                                         verticalArrangement = Arrangement.Center
                                     ) {
-                                        Text(
-                                            text = "No favourite events.",
-                                            modifier = Modifier.padding(top = 16.dp),
-                                            style = MaterialTheme.typography.bodyMedium
+                                        LottieAnimation(
+                                            composition = noEventsLottie,
+                                            modifier = Modifier.size(180.dp),
+                                            contentScale = ContentScale.Fit,
+                                            iterations = LottieConstants.IterateForever
                                         )
                                     }
                                 }
@@ -294,6 +372,8 @@ fun ProfileScreen(
                         }
                     }
                 }
+
+                Spacer(modifier = Modifier.weight(1f))
 
                 Column(
                     modifier = Modifier.padding(top = 16.dp),

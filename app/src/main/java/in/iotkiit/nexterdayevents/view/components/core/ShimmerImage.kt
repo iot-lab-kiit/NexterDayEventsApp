@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import coil.ImageLoader
 import coil.compose.AsyncImage
 import coil.decode.SvgDecoder
+import coil.request.CachePolicy
 import coil.request.ImageRequest
 
 
@@ -31,14 +32,18 @@ fun ShimmerImage(imgUrl: String, modifier: Modifier) {
     // Create an ImageLoader with SVG support
     val imageLoader = ImageLoader.Builder(LocalContext.current)
         .components {
-            add(SvgDecoder.Factory())
+            add(SvgDecoder.Factory()) // Adds SVG support
         }
+        .crossfade(true) // Enables crossfade animation
+        .diskCachePolicy(CachePolicy.ENABLED) // Enables disk caching
+        .memoryCachePolicy(CachePolicy.ENABLED) // Enables memory caching
         .build()
 
     AsyncImage(
         model = ImageRequest.Builder(LocalContext.current)
             .data(imgUrl)
-            .crossfade(true) // Optional: Add a fade-in animation
+            .diskCacheKey(imgUrl) // Unique key for disk cache
+            .memoryCacheKey(imgUrl) // Unique key for memory cache
             .build(),
         contentDescription = "Shimmer loading",
         imageLoader = imageLoader,
@@ -47,6 +52,7 @@ fun ShimmerImage(imgUrl: String, modifier: Modifier) {
             .width(150.dp)
             .heightIn(min = 220.dp),
         onSuccess = { showShimmer.value = false },
+        onError = { showShimmer.value = false },
         contentScale = ContentScale.Crop
     )
 }

@@ -86,7 +86,7 @@ fun EventTimeDateVenueCard(
 
             // Venue information
             val venueName = when {
-                event.details.size > 1 && event.details.all { it.venue?.name != null } -> {
+                event.details.size > 1  -> {
                     "Multiple venues"
                 }
                 else -> event.details.firstOrNull()?.venue?.name ?: "Online"
@@ -163,6 +163,8 @@ private fun formatEventDateForDisplay(event: Event): String {
         // Multi-day event - show the time for the first day
         "${DateTimeUtil.getDayOfWeekAbbreviation(event.from)}, ${DateTimeUtil.getDayOfMonth(event.from)} ${
             DateTimeUtil.getMonthAbbreviation(event.from)
-        }, ${DateTimeUtil.getYear(event.from)} onwards"
+        }, ${DateTimeUtil.getYear(event.from)} to ${DateTimeUtil.getDayOfWeekAbbreviation(event.to)}, ${DateTimeUtil.getDayOfMonth(event.to)} ${
+            DateTimeUtil.getMonthAbbreviation(event.to)
+        }, ${DateTimeUtil.getYear(event.to)}"
     }
 }
