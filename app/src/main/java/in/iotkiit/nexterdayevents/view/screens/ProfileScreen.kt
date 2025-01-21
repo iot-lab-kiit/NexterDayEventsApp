@@ -141,6 +141,11 @@ fun ProfileScreen(
                     items(joinedEventsList.itemCount) { index ->
                         val event = joinedEventsList[index]
                         if (event != null) {
+                            val venue = when {
+                                event.details.size > 1 -> "Multiple Venue"
+                                event.details.isNotEmpty() && event.details[0].venue != null -> event.details[0].venue!!.name
+                                else -> "Online Event"
+                            }
                             EventCard(
                                 modifier = Modifier
                                     .padding(end = 16.dp)
@@ -152,7 +157,7 @@ fun ProfileScreen(
                                 onClick = {
                                     navController.navigate(Screen.EventDetail.route + "/${event.id}")
                                 },
-                                venue = event.details.getOrNull(0)?.venue?.name ?: "N/A"
+                                venue = venue
                             )
                         }
                     }
@@ -266,6 +271,11 @@ fun ProfileScreen(
                     items(favouriteEventsList.itemCount) { index ->
                         val event = favouriteEventsList[index]
                         if (event != null) {
+                            val venue = when {
+                                event.details.size > 1 -> "Multiple Venue"
+                                event.details.isNotEmpty() && event.details[0].venue != null -> event.details[0].venue!!.name
+                                else -> "Online Event"
+                            }
                             EventCard(
                                 modifier = Modifier
                                     .padding(end = 16.dp)
@@ -277,7 +287,7 @@ fun ProfileScreen(
                                 onClick = {
                                     navController.navigate(Screen.EventDetail.route + "/${event.id}")
                                 },
-                                venue = event.details.getOrNull(0)?.venue?.name ?: "N/A"
+                                venue = venue
                             )
                         }
                     }

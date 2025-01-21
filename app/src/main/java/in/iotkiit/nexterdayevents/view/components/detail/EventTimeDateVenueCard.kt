@@ -154,13 +154,15 @@ fun EventTimeDateVenueCard(
 
 // Helper function to format date conditionally
 private fun formatEventDateForDisplay(event: Event): String {
-    return if (event.from == event.to) {
-        // Single-day event - don't show the time (no "At 6 PM")
+    return if (DateTimeUtil.getDayOfMonth(event.from) == DateTimeUtil.getDayOfMonth(event.to) &&
+        DateTimeUtil.getMonthAbbreviation(event.from) == DateTimeUtil.getMonthAbbreviation(event.to) &&
+        DateTimeUtil.getYear(event.from) == DateTimeUtil.getYear(event.to)) {
+        // Single-day event
         "${DateTimeUtil.getDayOfWeekAbbreviation(event.from)}, ${DateTimeUtil.getDayOfMonth(event.from)} ${
             DateTimeUtil.getMonthAbbreviation(event.from)
         }, ${DateTimeUtil.getYear(event.from)}"
     } else {
-        // Multi-day event - show the time for the first day
+        // Multi-day event
         "${DateTimeUtil.getDayOfWeekAbbreviation(event.from)}, ${DateTimeUtil.getDayOfMonth(event.from)} ${
             DateTimeUtil.getMonthAbbreviation(event.from)
         }, ${DateTimeUtil.getYear(event.from)} to ${DateTimeUtil.getDayOfWeekAbbreviation(event.to)}, ${DateTimeUtil.getDayOfMonth(event.to)} ${

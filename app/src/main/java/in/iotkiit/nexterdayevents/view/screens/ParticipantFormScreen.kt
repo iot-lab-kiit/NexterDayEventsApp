@@ -118,7 +118,17 @@ fun ParticipantFormScreen(
             title = "Edit Details",
             modifier = Modifier,
             navigationIcon = {
-                IconButton(onClick = { navController.navigateUp() }) {
+                IconButton(onClick = {
+                    if (returnDestination == Screen.EventDetail.route) {
+                        navController.navigate(Screen.EventList.route) {
+                            popUpTo(Screen.EventList.route) {
+                                inclusive = false
+                                saveState = true
+                            }
+                        }
+                    } else
+                        navController.navigateUp()
+                }) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = null
