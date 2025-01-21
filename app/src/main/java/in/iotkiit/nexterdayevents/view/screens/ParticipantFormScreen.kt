@@ -269,7 +269,7 @@ fun ParticipantFormScreen(
 }
 
 
-val options = listOf(
+private val options = listOf(
     "First Year",
     "Second Year",
     "Third Year",

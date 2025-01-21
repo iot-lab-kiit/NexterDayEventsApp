@@ -85,10 +85,7 @@ fun EventDetailScreen(
             is UiState.Failed -> {
                 Log.d("Join Event Log", joinEventState.message)
                 if (joinEventState.message == "participant details not found") {
-                    navController.currentBackStackEntry?.savedStateHandle?.set(
-                        "returnDestination", Screen.EventDetail.route
-                    )
-                    navController.navigate(Screen.ParticipantForm.route)
+                    navController.navigate(Screen.EventRegistrationForm.route + "/${eventId}")
                     Toast.makeText(context, "Enter Participant Details", Toast.LENGTH_SHORT).show()
                 } else Toast.makeText(context, joinEventState.message, Toast.LENGTH_SHORT).show()
             }
