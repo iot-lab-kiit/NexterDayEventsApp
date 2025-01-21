@@ -18,6 +18,7 @@ import androidx.compose.material.icons.outlined.Directions
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Timer
+import androidx.compose.material.icons.outlined.Videocam
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
@@ -180,34 +181,42 @@ fun EventTab(
                                 label = "Duration",
                                 descriptions = listOf("$duration hours")
                             )
-
-//                            Text(
-//                                text = "Duration: $duration hours",
-//                                fontWeight = FontWeight.Bold,
-//                                fontSize = 14.sp,
-//                                fontFamily = metropolisFamily,
-//                                color = MaterialTheme.colorScheme.onSurface
-//                            )
                         }
                     }
 
-                    dayDetails.venue?.let { venue ->
+                    dayDetails.venue.let { venue ->
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceAround,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            EventDescriptionCard(
-                                icon = Icons.Outlined.LocationOn,
-                                iconColor = White,
-                                shape = RoundedCornerShape(16.dp),
-                                backgroundColor = DarkGray,
-                                label = "Venue",
-                                descriptions = listOf(venue.name),
-                                venueIcon = Icons.Outlined.Directions,
-                                linkMethod = LinkMethod.MAP,
-                                mapsUrl = venue.mapUrl
-                            )
+                            if(venue == null) {
+                                EventDescriptionCard(
+                                    icon = Icons.Outlined.Videocam,
+                                    iconColor = White,
+                                    shape = RoundedCornerShape(16.dp),
+                                    backgroundColor = DarkGray,
+                                    label = "Venue",
+                                    descriptions = listOf("Online Event"),
+                                    venueIcon = Icons.Outlined.Directions,
+                                    linkMethod = LinkMethod.MAP,
+                                    mapsUrl = null
+                                )
+                            }
+                            else {
+                                EventDescriptionCard(
+                                    icon = Icons.Outlined.LocationOn,
+                                    iconColor = White,
+                                    shape = RoundedCornerShape(16.dp),
+                                    backgroundColor = DarkGray,
+                                    label = "Venue",
+                                    descriptions = listOf(venue.name),
+                                    venueIcon = Icons.Outlined.Directions,
+                                    linkMethod = LinkMethod.MAP,
+                                    mapsUrl = venue.mapUrl
+                                )
+                            }
+
                         }
                     }
 

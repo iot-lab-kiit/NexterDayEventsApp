@@ -34,10 +34,10 @@ fun PopularEvents(
             val popularEvent = popularEvents[index]
             popularEvent.let {
                 Log.d("ImageURL", popularEvent.images[0].url)
-                val venue = if (popularEvent.details.isNotEmpty() && popularEvent.details[0].venue != null) {
-                    popularEvent.details[0].venue!!.name
-                } else {
-                    "Online"
+                val venue = when {
+                    popularEvent.details.size > 1 -> "Multiple Venue"
+                    popularEvent.details.isNotEmpty() && popularEvent.details[0].venue != null -> popularEvent.details[0].venue!!.name
+                    else -> "Online Event"
                 }
                 EventCard(
                     modifier = Modifier

@@ -163,7 +163,7 @@ fun EventDetailBody(
                     iconColor = LightGray,
                     shape = RoundedCornerShape(16.dp),
                     backgroundColor = Gray,
-                    label = "Deadline",
+                    label = "Registration Deadline",
                     descriptions = listOf(DateTimeUtil.getFormattedDeadlineWithTime(event.deadline)),
                 )
             }

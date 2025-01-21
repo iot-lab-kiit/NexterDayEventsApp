@@ -304,12 +304,11 @@ fun EventListScreen(
                 items(eventsList.itemCount) { index ->
                     val event = eventsList[index]
                     event?.let {
-                        val venue =
-                            if (event.details.isNotEmpty() && event.details[0].venue != null) {
-                                event.details[0].venue!!.name
-                            } else {
-                                "Online"
-                            }
+                        val venue = when {
+                            event.details.size > 1 -> "Multiple Venue"
+                            event.details.isNotEmpty() && event.details[0].venue != null -> event.details[0].venue!!.name
+                            else -> "Online Event"
+                        }
                         EventCard(
                             eventName = event.name,
                             eventDate = event.from,

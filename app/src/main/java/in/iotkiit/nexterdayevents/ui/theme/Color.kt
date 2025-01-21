@@ -15,7 +15,7 @@ val White = Color(0xFFFFFFFF)
 val LightGray = Color(0xFF9C9B9F)
 val Gray = Color(0xFF1E1E20)
 
-val DarkGray = Color(0xFF161618)
+val DarkGray = Color(0xFF1E1E20)
 
 val LightBlack = Color(0xFF141118)
 val DarkBlack = Color(0xFF0F0C13)
