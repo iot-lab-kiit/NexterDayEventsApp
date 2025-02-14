@@ -17,7 +17,10 @@ fun NavGraphBuilder.loginNavGraph(navController: NavController, loginViewModel: 
                 onLoginSuccess = {
                     // Navigate to the main navigation graph after login
                     navController.navigate("main") {
-                        popUpTo("login_graph") { inclusive = true }
+                        popUpTo("login_graph") {
+                            inclusive = true
+                            saveState = true
+                        }
                     }
                 },
                 loginViewModel = loginViewModel

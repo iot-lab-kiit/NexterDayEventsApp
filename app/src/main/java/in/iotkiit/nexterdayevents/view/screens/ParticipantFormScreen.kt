@@ -1,28 +1,26 @@
 package `in`.iotkiit.nexterdayevents.view.screens
 
 import android.widget.Toast
-import androidx.compose.foundation.clickable
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccountCircle
-import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.ArrowDropUp
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -30,42 +28,77 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
+import com.airbnb.lottie.compose.LottieAnimation
+import com.airbnb.lottie.compose.LottieCompositionSpec
+import com.airbnb.lottie.compose.LottieConstants
+import com.airbnb.lottie.compose.rememberLottieComposition
+import com.google.firebase.auth.FirebaseAuth
+import `in`.iotkiit.nexterdayevents.R
+import `in`.iotkiit.nexterdayevents.navigation.Screen
 import `in`.iotkiit.nexterdayevents.state.UiState
 import `in`.iotkiit.nexterdayevents.ui.theme.Purple
-import `in`.iotkiit.nexterdayevents.ui.theme.metropolisFamily
 import `in`.iotkiit.nexterdayevents.view.components.core.PrimaryButton
+import `in`.iotkiit.nexterdayevents.view.components.core.ShimmerImage
+import `in`.iotkiit.nexterdayevents.view.components.core.TopBar
+import `in`.iotkiit.nexterdayevents.view.components.profile.CustomTextField
+import `in`.iotkiit.nexterdayevents.view.components.profile.DropdownTextField
 import `in`.iotkiit.nexterdayevents.vm.ParticipantViewModel
 
 @Composable
 fun ParticipantFormScreen(
     navController: NavController,
-    modifier: Modifier = Modifier,
-    viewModel: ParticipantViewModel = hiltViewModel()
+    viewModel: ParticipantViewModel = hiltViewModel(),
+    modifier: Modifier = Modifier
 ) {
-    var expanded by remember { mutableStateOf(false) }
-    val years = listOf("1", "2", "3", "4", "5")
+    val returnDestination = navController.previousBackStackEntry
+        ?.savedStateHandle
+        ?.get<String>("returnDestination")
+
+    BackHandler {
+        if (returnDestination == Screen.EventDetail.route) {
+            navController.navigate(Screen.EventList.route) {
+                popUpTo(Screen.EventList.route) {
+                    inclusive = false
+                    saveState = true
+                }
+            }
+        } else
+            navController.navigateUp()
+    }
+    val auth = FirebaseAuth.getInstance()
+    val currentUser = auth.currentUser
+
     val participant = viewModel.participant
     val updateProfileState by viewModel.updateProfileState.collectAsState()
     val context = LocalContext.current
+
+    val image = currentUser?.photoUrl?.toString() ?: "drawable://profile"
+
+    val loadingLottie by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.loading))
 
     LaunchedEffect(updateProfileState) {
         when (updateProfileState) {
             is UiState.Success -> {
                 Toast.makeText(context, "Profile Updated Successfully!", Toast.LENGTH_SHORT).show()
-                navController.popBackStack()
+                if (returnDestination == Screen.EventDetail.route) {
+                    navController.navigate(Screen.EventList.route) {
+                        popUpTo(Screen.EventList.route) {
+                            inclusive = false
+                            saveState = true
+                        }
+                    }
+                } else
+                    navController.navigateUp()
             }
 
             is UiState.Failed -> {
@@ -80,65 +113,92 @@ fun ParticipantFormScreen(
         }
     }
 
-    Scaffold { paddingValues ->
+    Scaffold(topBar = {
+        TopBar(
+            title = "Edit Details",
+            modifier = Modifier,
+            navigationIcon = {
+                IconButton(onClick = {
+                    if (returnDestination == Screen.EventDetail.route) {
+                        navController.navigate(Screen.EventList.route) {
+                            popUpTo(Screen.EventList.route) {
+                                inclusive = false
+                                saveState = true
+                            }
+                        }
+                    } else
+                        navController.navigateUp()
+                }) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = null
+                    )
+                }
+            },
+        )
+    }) { paddingValues ->
+
+        val scrollState = rememberScrollState()
+
         Surface(
             modifier = modifier
+                .verticalScroll(scrollState)
                 .fillMaxSize()
                 .padding(paddingValues),
-            color = MaterialTheme.colorScheme.surface
-        ) {
+
+            ) {
             Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.Center,
+                modifier = Modifier.fillMaxSize(),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Icon(
-                    imageVector = Icons.Default.AccountCircle,
-                    contentDescription = "Profile Icon",
-                    modifier = Modifier.size(160.dp)
+
+                ShimmerImage(
+                    imgUrl = image,
+                    modifier = Modifier
+                        .padding(16.dp)
+                        .size(96.dp)
+                        .clip(CircleShape)
                 )
 
-                Spacer(modifier = Modifier.height(16.dp))
 
-                Text(
-                    text = "Participant Details",
-                    fontSize = 30.sp,
-                    fontFamily = metropolisFamily,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.padding(bottom = 16.dp)
-                )
+                Spacer(modifier = Modifier.height(12.dp))
 
-                OutlinedTextField(
+                CustomTextField(
                     value = participant.name,
                     onValueChange = { viewModel.updateField("name", it) },
-                    label = { Text("Name", fontFamily = metropolisFamily) },
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true
+                    label = "Name",
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                    keyboardOptions = KeyboardOptions.Default
                 )
 
                 Spacer(modifier = Modifier.height(8.dp))
 
-                OutlinedTextField(
+                CustomTextField(
                     value = participant.branch,
                     onValueChange = { viewModel.updateField("branch", it) },
-                    label = { Text("Branch", fontFamily = metropolisFamily) },
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true
+                    label = "Branch",
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                    keyboardOptions = KeyboardOptions.Default
                 )
 
                 Spacer(modifier = Modifier.height(8.dp))
 
-                OutlinedTextField(
+                DropdownTextField(
+                    options = options,
+                    label = "Year of Study",
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+
+
+                CustomTextField(
                     value = participant.phoneNumber,
                     onValueChange = { viewModel.updateField("phoneNumber", it) },
-                    label = { Text("Phone Number", fontFamily = metropolisFamily) },
+                    label = "Phone Number",
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
-                    isError = viewModel.phoneError != null,
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true
                 )
+
 
                 if (viewModel.phoneError != null) {
                     Text(
@@ -151,14 +211,12 @@ fun ParticipantFormScreen(
 
                 Spacer(modifier = Modifier.height(8.dp))
 
-                OutlinedTextField(
+                CustomTextField(
                     value = participant.whatsappNumber,
                     onValueChange = { viewModel.updateField("whatsappNumber", it) },
-                    label = { Text("WhatsApp Number", fontFamily = metropolisFamily) },
+                    label = "WhatsApp Number",
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
-                    isError = viewModel.whatsappError != null,
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true
                 )
 
                 if (viewModel.whatsappError != null) {
@@ -170,59 +228,29 @@ fun ParticipantFormScreen(
                     )
                 }
 
-                Spacer(modifier = Modifier.height(8.dp))
-
-                Surface(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                ) {
-                    OutlinedTextField(
-                        value = participant.studyYear.toString(),
-                        onValueChange = {},
-                        label = { Text("Select Year", fontFamily = metropolisFamily) },
-                        readOnly = true,
-                        trailingIcon = {
-                            Icon(
-                                imageVector = if (expanded) Icons.Default.ArrowDropUp else Icons.Default.ArrowDropDown,
-                                contentDescription = "Toggle dropdown"
-                            )
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { expanded = !expanded }
-                    )
-
-                    DropdownMenu(
-                        expanded = expanded,
-                        onDismissRequest = { expanded = false }
-                    ) {
-                        years.forEach { year ->
-                            DropdownMenuItem(
-                                text = {
-                                    Text(
-                                        text = year,
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurface
-                                    )
-                                },
-                                onClick = {
-                                    viewModel.updateField("studyYear", year)
-                                    expanded = false
-                                }
-                            )
-                        }
-                    }
-                }
-
-
-                Spacer(modifier = Modifier.height(16.dp))
 
                 if (updateProfileState is UiState.Loading) {
-                    CircularProgressIndicator()
+                    Column(
+                        modifier = Modifier
+                            .fillMaxHeight()
+                            .fillMaxWidth(),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        LottieAnimation(
+                            composition = loadingLottie,
+                            modifier = Modifier.size(180.dp),
+                            contentScale = ContentScale.Fit,
+                            iterations = LottieConstants.IterateForever
+                        )
+                    }
                 } else {
                     PrimaryButton(
-                        onClick = { viewModel.updateUserProfile() },
-                        text = "Submit",
+                        onClick = {
+                            viewModel.updateUserProfile()
+
+                        },
+                        text = "Save",
                         shape = MaterialTheme.shapes.medium,
                         colors = ButtonDefaults.buttonColors(
                             containerColor = Purple,
@@ -230,10 +258,21 @@ fun ParticipantFormScreen(
                             disabledContainerColor = Color.Gray,
                             disabledContentColor = Color.Black
                         ),
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier
+                            .padding(top = 64.dp, bottom = 64.dp)
+                            .fillMaxWidth(0.75f)
                     )
                 }
             }
         }
     }
 }
+
+
+val options = listOf(
+    "First Year",
+    "Second Year",
+    "Third Year",
+    "Fourth Year",
+    "Fifth Year"
+)

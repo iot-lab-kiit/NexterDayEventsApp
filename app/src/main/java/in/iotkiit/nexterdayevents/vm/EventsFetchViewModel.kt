@@ -20,6 +20,8 @@ import `in`.iotkiit.nexterdayevents.state.UiState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import okio.IOException
+import retrofit2.HttpException
 import javax.inject.Inject
 
 @HiltViewModel
@@ -98,6 +100,29 @@ class EventsFetchViewModel @Inject constructor(
         }
     }
 
+    private val _carouselEvents: MutableStateFlow<UiState<CustomResponse<PaginatedData<Event>>>> =
+        MutableStateFlow(UiState.Idle)
+    val carouselEvents = _carouselEvents.asStateFlow()
+
+    fun getCarouselEventList() {
+        getCarouselEvents()
+    }
+
+    private fun getCarouselEvents() {
+        _carouselEvents.value = UiState.Loading
+
+        viewModelScope.launch {
+            try {
+                _carouselEvents.value = eventsRepo.getCarousel(
+                    accessToken = authRepo.getIdToken()
+                )
+            } catch (e: Exception) {
+                _carouselEvents.value =
+                    UiState.Failed(e.message ?: "Unable to Fetch Carousel Events")
+            }
+        }
+    }
+
     private val _eventById: MutableStateFlow<UiState<CustomResponse<Event>>> =
         MutableStateFlow(UiState.Idle)
     val eventById = _eventById.asStateFlow()
@@ -113,8 +138,12 @@ class EventsFetchViewModel @Inject constructor(
                     _eventById.value = response
                     Log.d("Event By Id", "$response")
                 }
+            }catch (e: IOException) {
+                _eventById.value = UiState.Failed("Network error: ${e.message ?: "No internet connection or network error"}")
+            } catch (e: HttpException) {
+                _eventById.value = UiState.Failed("HTTP error: ${e.message ?: "Internal Server Error"}")
             } catch (e: Exception) {
-                _eventById.value = UiState.Failed(e.message ?: "Unable to Fetch Event By Id")
+                _eventById.value = UiState.Failed("Unexpected error: ${e.message ?: "Unable to Fetch Event By Id"}")
             }
         }
     }
@@ -133,7 +162,6 @@ class EventsFetchViewModel @Inject constructor(
                 ).collect { response ->
                     _favoriteEventState.value = response
                     Log.d("Favorite Event", "$response")
-                    getEventById(eventId)
                 }
             } catch (e: Exception) {
                 _unfavoriteEventState.value =
@@ -156,7 +184,6 @@ class EventsFetchViewModel @Inject constructor(
                 ).collect { response ->
                     _unfavoriteEventState.value = response
                     Log.d("Unfavorite Event", "$response")
-                    getEventById(eventId)
                 }
             } catch (e: Exception) {
                 _unfavoriteEventState.value =

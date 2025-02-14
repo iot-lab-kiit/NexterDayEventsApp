@@ -1,5 +1,6 @@
 package `in`.iotkiit.nexterdayevents.data.repo
 
+import android.util.Log.e
 import com.google.gson.Gson
 import `in`.iotkiit.nexterdayevents.data.model.CustomResponse
 import `in`.iotkiit.nexterdayevents.data.model.Event
@@ -8,6 +9,7 @@ import `in`.iotkiit.nexterdayevents.data.remote.EventApi
 import `in`.iotkiit.nexterdayevents.state.UiState
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
+import okio.IOException
 import retrofit2.HttpException
 import javax.inject.Inject
 
@@ -35,14 +37,26 @@ class EventsRepo @Inject constructor(
 
     suspend fun getPopularEvents(
         accessToken: String
-    ) : UiState<CustomResponse<PaginatedData<Event>>> {
+    ): UiState<CustomResponse<PaginatedData<Event>>> {
         val response = api.getAllPopularEvents(
             accessToken = accessToken
         )
-        if(response.isSuccessful)
+        if (response.isSuccessful)
             return UiState.Success(response.body()!!)
         else
             return UiState.Failed(response.message())
+    }
+
+    suspend fun getCarousel(
+        accessToken: String
+    ): UiState<CustomResponse<PaginatedData<Event>>> {
+        val response = api.getCarousel(
+            accessToken = accessToken
+        )
+        return if (response.isSuccessful)
+            UiState.Success(response.body()!!)
+        else
+            UiState.Failed(response.message())
     }
 
     suspend fun getEventById(
@@ -63,8 +77,12 @@ class EventsRepo @Inject constructor(
                 } else {
                     emit(UiState.Failed(response.message ?: "An unexpected error occurred"))
                 }
+            } catch (e: IOException) {
+                emit(UiState.Failed("No internet connection or network error"))
+            } catch (e: HttpException) {
+                emit(UiState.Failed("HTTP error: ${e.message ?: "Internal Server Error"}"))
             } catch (e: Exception) {
-                emit(UiState.Failed(e.message ?: "An unexpected error occurred"))
+                emit(UiState.Failed("Unexpected error: ${e.message ?: "An unexpected error occurred"}"))
             }
         }
     }
@@ -84,8 +102,7 @@ class EventsRepo @Inject constructor(
                 } else {
                     emit(UiState.Failed(response.message ?: "An unexpected error occurred"))
                 }
-            }
-            catch (e: HttpException) {
+            } catch (e: HttpException) {
                 // Parse error body if available
                 val errorBody = e.response()?.errorBody()?.string()
                 val errorMessage = try {
@@ -96,8 +113,7 @@ class EventsRepo @Inject constructor(
                     "An unexpected error occurred"
                 }
                 emit(UiState.Failed(errorMessage))
-                }
-            catch (e: Exception) {
+            } catch (e: Exception) {
                 emit(UiState.Failed(e.message ?: "An unexpected error occurred"))
             }
         }

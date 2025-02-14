@@ -6,7 +6,7 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 object DateTimeUtil {
-    private val zoneId = ZoneId.systemDefault()
+    private val zoneId = ZoneId.of("Asia/Kolkata")
 
     // Generalized formatter to get any date-time component
     fun formatDateTime(isoDateTime: String, pattern: String): String {

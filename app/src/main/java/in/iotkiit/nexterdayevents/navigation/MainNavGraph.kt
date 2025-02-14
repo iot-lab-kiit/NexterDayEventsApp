@@ -28,9 +28,7 @@ fun NavGraphBuilder.mainNavGraph(navController: NavController) {
         }
 
         composable(Screen.ParticipantForm.route) {
-            ParticipantFormScreen(
-                navController = navController
-            )
+            ParticipantFormScreen(navController = navController)
         }
 
         val detailScreen = Screen.EventDetail.route

@@ -34,9 +34,11 @@ fun PopularEvents(
             val popularEvent = popularEvents[index]
             popularEvent.let {
                 Log.d("ImageURL", popularEvent.images[0].url)
-                val venue = if (popularEvent.details.get(0).venue != null)
-                    popularEvent.details[0].venue!!.name
-                else "Online"
+                val venue = when {
+                    popularEvent.details.size > 1 -> "Multiple Venue"
+                    popularEvent.details.isNotEmpty() && popularEvent.details[0].venue != null -> popularEvent.details[0].venue!!.name
+                    else -> "Online Event"
+                }
                 EventCard(
                     modifier = Modifier
                         .padding(end = 16.dp)
@@ -46,7 +48,9 @@ fun PopularEvents(
                     societyName = popularEvent.society.name,
                     imageUrl = popularEvent.images[0].url,
                     onClick = {
-                        navController.navigate(Screen.EventDetail.route + "/${popularEvent.id}")
+                        navController.navigate(Screen.EventDetail.route + "/${popularEvent.id}") {
+                            launchSingleTop = true
+                        }
                     },
                     venue = venue
                 )

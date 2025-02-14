@@ -21,7 +21,9 @@ import androidx.compose.ui.unit.dp
 import coil.ImageLoader
 import coil.compose.AsyncImage
 import coil.decode.SvgDecoder
+import coil.request.CachePolicy
 import coil.request.ImageRequest
+import com.google.android.play.integrity.internal.y
 
 
 @Composable
@@ -31,14 +33,18 @@ fun ShimmerImage(imgUrl: String, modifier: Modifier) {
     // Create an ImageLoader with SVG support
     val imageLoader = ImageLoader.Builder(LocalContext.current)
         .components {
-            add(SvgDecoder.Factory())
+            add(SvgDecoder.Factory()) // Adds SVG support
         }
+        .crossfade(true) // Enables crossfade animation
+        .diskCachePolicy(CachePolicy.ENABLED) // Enables disk caching
+        .memoryCachePolicy(CachePolicy.ENABLED) // Enables memory caching
         .build()
 
     AsyncImage(
         model = ImageRequest.Builder(LocalContext.current)
             .data(imgUrl)
-            .crossfade(true) // Optional: Add a fade-in animation
+            .diskCacheKey(imgUrl) // Unique key for disk cache
+            .memoryCacheKey(imgUrl) // Unique key for memory cache
             .build(),
         contentDescription = "Shimmer loading",
         imageLoader = imageLoader,
@@ -47,6 +53,7 @@ fun ShimmerImage(imgUrl: String, modifier: Modifier) {
             .width(150.dp)
             .heightIn(min = 220.dp),
         onSuccess = { showShimmer.value = false },
+        onError = { showShimmer.value = false },
         contentScale = ContentScale.Crop
     )
 }
@@ -55,23 +62,23 @@ fun ShimmerImage(imgUrl: String, modifier: Modifier) {
 fun shimmerBrush(showShimmer: Boolean = true, targetValue: Float = 1000f): Brush {
     return if (showShimmer) {
         val shimmerColors = listOf(
-            Color.LightGray.copy(alpha = 0.6f),
+            Color.White.copy(alpha = 0.3f),
             Color.LightGray.copy(alpha = 0.2f),
-            Color.LightGray.copy(alpha = 0.6f),
+            Color.White.copy(alpha = 0.3f),
         )
 
         val transition = rememberInfiniteTransition()
         val translateAnimation = transition.animateFloat(
-            initialValue = 0f,
+            initialValue = -targetValue,
             targetValue = targetValue,
             animationSpec = infiniteRepeatable(
-                animation = tween(800), repeatMode = RepeatMode.Reverse
+                animation = tween(800), repeatMode = RepeatMode.Restart
             ), label = ""
         )
         Brush.linearGradient(
             colors = shimmerColors,
-            start = Offset.Zero,
-            end = Offset(x = translateAnimation.value, y = translateAnimation.value)
+            start = Offset(x = translateAnimation.value, y = 0f),
+            end = Offset(x = translateAnimation.value + 300f, y = 0f)
         )
     } else {
         Brush.linearGradient(
