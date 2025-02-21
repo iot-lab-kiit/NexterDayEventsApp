@@ -28,10 +28,6 @@ class JoinTeamViewModel @Inject constructor(
     var participantDetail by mutableStateOf(JoinTeam())
         private set
 
-//    private val _updateProfileState =
-//        MutableStateFlow<UiState<CustomResponse<Unit>>>(UiState.Idle)
-//    val updateProfileState = _updateProfileState.asStateFlow()
-
     // IF AUTH NOT REQUIRED
 //    fun addParticipant(emailId: String) {
 //        if (emailId.isNotBlank() && emailId !in participantDetail.emailIds) {
@@ -77,25 +73,6 @@ class JoinTeamViewModel @Inject constructor(
 //        }
 //    }
 
-//    private val _getProfileState =
-//        MutableStateFlow<UiState<CustomResponse<ParticipantDetailRequest>>>(UiState.Idle)
-//    val getProfileState = _getProfileState.asStateFlow()
-
-//    fun getAllParticipants() {
-//        _getProfileState.value = UiState.Loading
-//        viewModelScope.launch {
-//            try {
-//                JoinTeamRepo.getProfile(authRepo.getIdToken()).collect { response ->
-//                    response.data?.let { participant ->
-//                        participantDetail = participant
-//                        _getProfileState.value = UiState.Success(CustomResponse(//))
-//                    }
-//                }
-//            } catch (e: Exception) {
-//                _getProfileState.value = UiState.Failed(e.message ?: "Unable to get Participants")
-//            }
-//        }
-//    }
 }
 
 //// JoinTeam as a normal class with mutable email list
