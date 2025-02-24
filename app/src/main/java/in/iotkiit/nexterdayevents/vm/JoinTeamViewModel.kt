@@ -1,17 +1,15 @@
 package `in`.iotkiit.nexterdayevents.vm
 
 import android.util.Log
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import `in`.iotkiit.nexterdayevents.data.model.CreateTeamBody
 import `in`.iotkiit.nexterdayevents.data.model.CustomResponse
-import `in`.iotkiit.nexterdayevents.data.model.ParticipantDetailRequest
+import `in`.iotkiit.nexterdayevents.data.model.GetTeamResponse
 import `in`.iotkiit.nexterdayevents.data.repo.AuthRepo
+import `in`.iotkiit.nexterdayevents.data.repo.TeamRepo
 import `in`.iotkiit.nexterdayevents.state.UiState
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -19,85 +17,117 @@ import javax.inject.Inject
 
 @HiltViewModel
 class JoinTeamViewModel @Inject constructor(
-    private var joinTeamRepo : JoinTeamRepo,
+    private val teamRepo: TeamRepo,
     private val authRepo: AuthRepo
 ) : ViewModel() {
 
-    // List of participants (email IDs)
-    //var participantDetail by mutableStateOf(JoinTeam(emptyList()))
-    var participantDetail by mutableStateOf(JoinTeam())
-        private set
+    private val _createTeamState: MutableStateFlow<UiState<CustomResponse<Unit>>> =
+        MutableStateFlow(UiState.Idle)
+    val createTeamState = _createTeamState.asStateFlow()
 
-    // IF AUTH NOT REQUIRED
-//    fun addParticipant(emailId: String) {
-//        if (emailId.isNotBlank() && emailId !in participantDetail.emailIds) {
-//            participantDetail = participantDetail.copy(emailIds = participantDetail.emailIds + emailId)
-//        }
-//    }
+    private val _getTeamState: MutableStateFlow<UiState<CustomResponse<GetTeamResponse>>> =
+        MutableStateFlow(UiState.Idle)
+    val getTeamState = _getTeamState.asStateFlow()
 
-    // IF AUTH IS REQUIRED
-    fun addParticipant(emailId: String) {
+    private val _joinTeamState: MutableStateFlow<UiState<CustomResponse<Unit>>> =
+        MutableStateFlow(UiState.Idle)
+    val joinTeamState = _joinTeamState.asStateFlow()
+
+    private val _isRefreshing = MutableStateFlow(false)
+    val isRefreshing = _isRefreshing.asStateFlow()
+
+    fun refreshTeamData(id: String) {
+        _isRefreshing.value = true
+        getTeam(id)
+    }
+
+    fun addParticipant(emailId: String, id: String) {
+        _createTeamState.value = UiState.Loading
         viewModelScope.launch {
             try {
-                val idToken = authRepo.getIdToken() // Get authentication token
+                val idToken = authRepo.getIdToken()
                 if (idToken == "No Token Found") {
                     Log.e("JoinTeamViewModel", "User not authenticated")
+                    _createTeamState.value = UiState.Failed("User not authenticated")
                     return@launch
                 }
 
-                if (emailId.isNotBlank() && emailId !in participantDetail.getEmailIds()) {
-                    participantDetail.addEmail(emailId)
+                if (emailId.isNotBlank()) {
+                    teamRepo.createTeam(idToken, CreateTeamBody(emailId), id).collect { response ->
+                        _createTeamState.value = response
+                        if (response is UiState.Success) {
+                            Log.d("JoinTeamViewModel", "Participant added successfully: ${response.data}")
+                        }
+                    }
+                } else {
+                    _createTeamState.value = UiState.Failed("Invalid email")
                 }
             } catch (e: Exception) {
                 Log.e("JoinTeamViewModel", "Error getting token: ${e.message}")
+                _createTeamState.value = UiState.Failed("Error getting authentication token")
             }
         }
     }
 
+    fun getTeam(id: String) {
+        _getTeamState.value = UiState.Loading
+        viewModelScope.launch {
+            try {
+                val idToken = authRepo.getIdToken()
+                if (idToken == "No Token Found") {
+                    Log.e("JoinTeamViewModel", "User not authenticated")
+                    _getTeamState.value = UiState.Failed("User not authenticated")
+                    return@launch
+                }
 
-//    fun removeParticipant(emailId: String) {
-//        participantDetail = participantDetail.copy(emailIds = participantDetail.emailIds - emailId)
-//    }
+                teamRepo.getTeam(idToken, id).collect { response ->
+                    _getTeamState.value = response
+                    _isRefreshing.value = false
+                    if (response is UiState.Success) {
+                        Log.d("JoinTeamViewModel", "Team fetched successfully: ${response.data}")
+                    }
+                }
+            } catch (e: Exception) {
+                Log.e("JoinTeamViewModel", "Error getting team: ${e.message}")
+                _getTeamState.value = UiState.Failed("Error fetching team details")
+                _isRefreshing.value = false
+            }
+        }
+    }
 
-//    fun updateAllParticipants() {
-//        _updateProfileState.value = UiState.Loading
-//        viewModelScope.launch {
-//            try {
-//                JoinTeamRepo.updateProfile(authRepo.getIdToken(), participantDetail).collect { response ->
-//                    _updateProfileState.value = response
-//                    Log.d("Update Profile", "Updated participants: $response")
-//                }
-//            } catch (e: Exception) {
-//                _updateProfileState.value = UiState.Failed(e.message ?: "Unable to Update Participants")
-//            }
-//        }
-//    }
+    fun joinTeam(id: String) {
+        _joinTeamState.value = UiState.Loading
+        viewModelScope.launch {
+            try {
+                val idToken = authRepo.getIdToken()
+                if (idToken == "No Token Found") {
+                    Log.e("JoinTeamViewModel", "User not authenticated")
+                    _joinTeamState.value = UiState.Failed("User not authenticated")
+                    return@launch
+                }
 
+                teamRepo.joinTeam(idToken, id).collect { response ->
+                    _joinTeamState.value = response
+                    if (response is UiState.Success) {
+                        Log.d("JoinTeamViewModel", "Joined team successfully: ${response.data}")
+                    }
+                }
+            } catch (e: Exception) {
+                Log.e("JoinTeamViewModel", "Error joining team: ${e.message}")
+                _joinTeamState.value = UiState.Failed("Error joining the team")
+            }
+        }
+    }
+
+    fun resetGetTeamState() {
+        _getTeamState.value = UiState.Idle
+    }
+
+    fun resetCreateTeamState() {
+        _createTeamState.value = UiState.Idle
+    }
+
+    fun resetJoinTeamState() {
+        _joinTeamState.value = UiState.Idle
+    }
 }
-
-//// JoinTeam as a normal class with mutable email list
-//class JoinTeam @Inject constructor(
-//    //private val joinTeamApi: JoinTeamApi
-//) {
-//    private val emailIds: MutableList<String> = mutableListOf()
-//
-//    fun getEmailIds(): List<String> = emailIds
-//
-//    fun addEmail(email: String) {
-//        emailIds.add(email)
-//    }
-//}
-//
-//interface JoinTeamApi {
-//
-//}
-//
-////data class JoinTeam(
-////    val emailIds: List<String>
-////)
-//
-//interface JoinTeamRepo {
-//    fun updateProfile(idToken: String, request: ParticipantDetailRequest): Flow<UiState<CustomResponse<Unit>>>
-//    fun getProfile(idToken: String): Flow<UiState<CustomResponse<ParticipantDetailRequest>>>
-//}
-
