@@ -16,7 +16,7 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
-class JoinTeamViewModel @Inject constructor(
+class TeamViewModel @Inject constructor(
     private val teamRepo: TeamRepo,
     private val authRepo: AuthRepo
 ) : ViewModel() {
@@ -122,11 +122,9 @@ class JoinTeamViewModel @Inject constructor(
     fun resetGetTeamState() {
         _getTeamState.value = UiState.Idle
     }
-
     fun resetCreateTeamState() {
         _createTeamState.value = UiState.Idle
     }
-
     fun resetJoinTeamState() {
         _joinTeamState.value = UiState.Idle
     }
