@@ -5,6 +5,7 @@ import androidx.paging.PagingState
 import `in`.iotkiit.nexterdayevents.data.model.Event
 import retrofit2.HttpException
 import java.io.IOException
+import java.net.UnknownHostException
 import javax.inject.Inject
 
 class EventsPagingSource @Inject constructor(
@@ -12,21 +13,18 @@ class EventsPagingSource @Inject constructor(
     private val authRepo: AuthRepo
 ) : PagingSource<Int, Event>() {
 
-    override fun getRefreshKey(state: PagingState<Int, Event>): Int? = state.anchorPosition?.let { anchorPosition ->
-        state.closestPageToPosition(anchorPosition)?.prevKey?.plus(1)
-            ?: state.closestPageToPosition(anchorPosition)?.nextKey?.minus(1)
-    }
+    override fun getRefreshKey(state: PagingState<Int, Event>): Int? = state.anchorPosition
 
     override suspend fun load(params: LoadParams<Int>): LoadResult<Int, Event> {
         val page = params.key ?: 1
         return try {
             val response = repository.fetchAllEvents(
                 page,
-                "createdAt",
-                "desc",
+                "from",
+                "asc",
                 authRepo.getIdToken()
             )
-            val data = response?.data?.data ?: emptyList() // Extracting items from the response
+            val data = response?.data?.data ?: throw IOException("No data available from server") // Extracting items from the response
             val nextKey = if (data.isEmpty()) null else page + 1
             val prevKey = if (page == 1) null else page - 1
 
@@ -36,8 +34,11 @@ class EventsPagingSource @Inject constructor(
                 nextKey = nextKey
             )
         } catch (e: IOException) {
-            LoadResult.Error(e)
+            LoadResult.Error(UnknownHostException("No internet connection or network error"))
         } catch (e: HttpException) {
+            LoadResult.Error(e)
+        } catch (e: Exception) {
+            // Catch any other unexpected errors
             LoadResult.Error(e)
         }
     }

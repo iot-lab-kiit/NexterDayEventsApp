@@ -13,9 +13,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AlternateEmail
 import androidx.compose.material.icons.outlined.Badge
-import androidx.compose.material.icons.outlined.HourglassBottom
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.Phone
+import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,7 +24,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import `in`.iotkiit.nexterdayevents.data.model.Event
-import `in`.iotkiit.nexterdayevents.ui.theme.DarkGray
+import `in`.iotkiit.nexterdayevents.ui.theme.Gray
 import `in`.iotkiit.nexterdayevents.ui.theme.LightGray
 import `in`.iotkiit.nexterdayevents.view.components.core.Header
 import `in`.iotkiit.nexterdayevents.view.components.core.ShimmerImage
@@ -115,9 +115,9 @@ fun EventDetailBody(
                     icon = Icons.Outlined.Badge,
                     iconColor = LightGray,
                     shape = RoundedCornerShape(16.dp),
-                    backgroundColor = DarkGray,
+                    backgroundColor = Gray,
                     label = "Organizer",
-                    descriptions = listOf(event.society.name.orEmpty())
+                    descriptions = listOf(event.society.name)
                 )
             }
 
@@ -130,10 +130,10 @@ fun EventDetailBody(
                     icon = Icons.Outlined.AlternateEmail,
                     iconColor = LightGray,
                     shape = RoundedCornerShape(16.dp),
-                    backgroundColor = DarkGray,
+                    backgroundColor = Gray,
                     label = "Email",
                     descriptions = event.emails,
-                    contactMethod = LinkMethod.EMAIL
+                    linkMethod = LinkMethod.EMAIL
                 )
             }
 
@@ -146,10 +146,10 @@ fun EventDetailBody(
                     icon = Icons.Outlined.Phone,
                     iconColor = LightGray,
                     shape = RoundedCornerShape(16.dp),
-                    backgroundColor = DarkGray,
+                    backgroundColor = Gray,
                     label = "Call us",
                     descriptions = event.phoneNumbers,
-                    contactMethod = LinkMethod.PHONE
+                    linkMethod = LinkMethod.PHONE
                 )
             }
 
@@ -159,11 +159,11 @@ fun EventDetailBody(
                 Spacer(modifier = Modifier.height(12.dp))
 
                 EventDescriptionCard(
-                    icon = Icons.Outlined.HourglassBottom,
+                    icon = Icons.Outlined.Timer,
                     iconColor = LightGray,
                     shape = RoundedCornerShape(16.dp),
-                    backgroundColor = DarkGray,
-                    label = "Deadline",
+                    backgroundColor = Gray,
+                    label = "Registration Deadline",
                     descriptions = listOf(DateTimeUtil.getFormattedDeadlineWithTime(event.deadline)),
                 )
             }
@@ -177,10 +177,10 @@ fun EventDetailBody(
                         icon = Icons.Outlined.Link,
                         iconColor = LightGray,
                         shape = RoundedCornerShape(16.dp),
-                        backgroundColor = DarkGray,
+                        backgroundColor = Gray,
                         label = "Website",
                         descriptions = listOf(url),
-                        contactMethod = LinkMethod.WEBSITE
+                        linkMethod = LinkMethod.WEBSITE
                     )
                 }
             }

@@ -24,7 +24,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import `in`.iotkiit.nexterdayevents.data.model.Event
-import `in`.iotkiit.nexterdayevents.ui.theme.DarkGray
+import `in`.iotkiit.nexterdayevents.ui.theme.Gray
 import `in`.iotkiit.nexterdayevents.view.util.DateTimeUtil
 
 @Composable
@@ -35,7 +35,7 @@ fun EventTimeDateVenueCard(
     Card(
         modifier = modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            containerColor = DarkGray,
+            containerColor = Gray,
             contentColor = MaterialTheme.colorScheme.onSurface
         ),
         shape = RoundedCornerShape(16.dp)
@@ -86,7 +86,7 @@ fun EventTimeDateVenueCard(
 
             // Venue information
             val venueName = when {
-                event.details.size > 1 && event.details.all { it.venue?.name != null } -> {
+                event.details.size > 1  -> {
                     "Multiple venues"
                 }
                 else -> event.details.firstOrNull()?.venue?.name ?: "Online"
@@ -154,15 +154,19 @@ fun EventTimeDateVenueCard(
 
 // Helper function to format date conditionally
 private fun formatEventDateForDisplay(event: Event): String {
-    return if (event.from == event.to) {
-        // Single-day event - don't show the time (no "At 6 PM")
+    return if (DateTimeUtil.getDayOfMonth(event.from) == DateTimeUtil.getDayOfMonth(event.to) &&
+        DateTimeUtil.getMonthAbbreviation(event.from) == DateTimeUtil.getMonthAbbreviation(event.to) &&
+        DateTimeUtil.getYear(event.from) == DateTimeUtil.getYear(event.to)) {
+        // Single-day event
         "${DateTimeUtil.getDayOfWeekAbbreviation(event.from)}, ${DateTimeUtil.getDayOfMonth(event.from)} ${
             DateTimeUtil.getMonthAbbreviation(event.from)
         }, ${DateTimeUtil.getYear(event.from)}"
     } else {
-        // Multi-day event - show the time for the first day
+        // Multi-day event
         "${DateTimeUtil.getDayOfWeekAbbreviation(event.from)}, ${DateTimeUtil.getDayOfMonth(event.from)} ${
             DateTimeUtil.getMonthAbbreviation(event.from)
-        }, ${DateTimeUtil.getYear(event.from)} onwards"
+        }, ${DateTimeUtil.getYear(event.from)} to ${DateTimeUtil.getDayOfWeekAbbreviation(event.to)}, ${DateTimeUtil.getDayOfMonth(event.to)} ${
+            DateTimeUtil.getMonthAbbreviation(event.to)
+        }, ${DateTimeUtil.getYear(event.to)}"
     }
 }

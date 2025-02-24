@@ -18,8 +18,7 @@ import androidx.compose.material.icons.outlined.Directions
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Timer
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material.icons.outlined.Videocam
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
@@ -30,16 +29,13 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Color.Companion.Blue
-import androidx.compose.ui.graphics.Color.Companion.Cyan
 import androidx.compose.ui.graphics.Color.Companion.DarkGray
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import `in`.iotkiit.nexterdayevents.data.model.Event
-import `in`.iotkiit.nexterdayevents.ui.theme.DarkBlack
+import `in`.iotkiit.nexterdayevents.ui.theme.Gray
 import `in`.iotkiit.nexterdayevents.ui.theme.LightBlack
 import `in`.iotkiit.nexterdayevents.ui.theme.White
 import `in`.iotkiit.nexterdayevents.ui.theme.metropolisFamily
@@ -71,7 +67,7 @@ fun EventTab(
         modifier = modifier
             .border(
                 width = 2.dp,
-                color = `in`.iotkiit.nexterdayevents.ui.theme.DarkGray,
+                color = Gray,
                 shape = RoundedCornerShape(20.dp)
             )
             .clip(RoundedCornerShape(20.dp))
@@ -128,7 +124,8 @@ fun EventTab(
                             fontWeight = FontWeight.Bold,
                             fontSize = 18.sp,
                             fontFamily = metropolisFamily,
-                            color = MaterialTheme.colorScheme.onSurface
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.padding(top = 4.dp)
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                     }
@@ -184,34 +181,42 @@ fun EventTab(
                                 label = "Duration",
                                 descriptions = listOf("$duration hours")
                             )
-
-//                            Text(
-//                                text = "Duration: $duration hours",
-//                                fontWeight = FontWeight.Bold,
-//                                fontSize = 14.sp,
-//                                fontFamily = metropolisFamily,
-//                                color = MaterialTheme.colorScheme.onSurface
-//                            )
                         }
                     }
 
-                    dayDetails.venue?.let { venue ->
+                    dayDetails.venue.let { venue ->
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceAround,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            EventDescriptionCard(
-                                icon = Icons.Outlined.LocationOn,
-                                iconColor = White,
-                                shape = RoundedCornerShape(16.dp),
-                                backgroundColor = DarkGray,
-                                label = "Venue",
-                                descriptions = listOf(venue.name),
-                                venueIcon = Icons.Outlined.Directions,
-                                contactMethod = LinkMethod.MAP,
-                                mapsUrl = venue.mapUrl
-                            )
+                            if(venue == null) {
+                                EventDescriptionCard(
+                                    icon = Icons.Outlined.Videocam,
+                                    iconColor = White,
+                                    shape = RoundedCornerShape(16.dp),
+                                    backgroundColor = DarkGray,
+                                    label = "Venue",
+                                    descriptions = listOf("Online Event"),
+                                    venueIcon = Icons.Outlined.Directions,
+                                    linkMethod = LinkMethod.MAP,
+                                    mapsUrl = null
+                                )
+                            }
+                            else {
+                                EventDescriptionCard(
+                                    icon = Icons.Outlined.LocationOn,
+                                    iconColor = White,
+                                    shape = RoundedCornerShape(16.dp),
+                                    backgroundColor = DarkGray,
+                                    label = "Venue",
+                                    descriptions = listOf(venue.name),
+                                    venueIcon = Icons.Outlined.Directions,
+                                    linkMethod = LinkMethod.MAP,
+                                    mapsUrl = venue.mapUrl
+                                )
+                            }
+
                         }
                     }
 

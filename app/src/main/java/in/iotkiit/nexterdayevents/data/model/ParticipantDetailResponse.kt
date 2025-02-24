@@ -5,21 +5,38 @@ import java.util.Date
 
 data class ParticipantDetailResponse(
     @SerializedName("id")
-    val id: String,
-    @SerializedName("name")
-    val name: String,
+    val id : String,
+
+    @SerializedName("firstname")
+    val firstname : String,
+
+    @SerializedName("lastname")
+    val lastname : String,
+
     @SerializedName("branch")
-    val branch: String,
+    val branch : String,
+
     @SerializedName("phoneNumber")
-    val phoneNumber: String,
+    val phoneNumber : String,
+
+    @SerializedName("countryCode")
+    val countryCode : String,
+
     @SerializedName("whatsappNumber")
-    val whatsappNumber: String,
+    val whatsappNumber : String,
+
     @SerializedName("studyYear")
-    val studyYear: Int,
+    val studyYear : Int,
+
+    @SerializedName("personalEmail")
+    val personalEmail : String,
+
     @SerializedName("participantId")
-    val participantId: String,
+    val participantId : String,
+
     @SerializedName("createdAt")
-    val createdAt: Date,
+    val createdAt : String,
+
     @SerializedName("updatedAt")
-    val updatedAt: Date
+    val updatedAt : String
 )

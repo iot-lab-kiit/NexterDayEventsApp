@@ -21,6 +21,10 @@ class LoginViewModel @Inject constructor(
         MutableStateFlow(UiState.Idle)
     val verifyTokenState = _verifyTokenState.asStateFlow()
 
+    fun resetState() {
+        _verifyTokenState.value = UiState.Idle
+    }
+
     fun verifyToken(accessToken: String) {
         _verifyTokenState.value = UiState.Loading
         viewModelScope.launch {

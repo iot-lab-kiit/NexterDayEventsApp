@@ -6,11 +6,13 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import `in`.iotkiit.nexterdayevents.BuildConfig
+import `in`.iotkiit.nexterdayevents.data.model.TeamApi
 import `in`.iotkiit.nexterdayevents.data.remote.AuthApi
 import `in`.iotkiit.nexterdayevents.data.remote.EventApi
 import `in`.iotkiit.nexterdayevents.data.remote.ParticipantApi
 import `in`.iotkiit.nexterdayevents.data.repo.EventsRepo
 import `in`.iotkiit.nexterdayevents.data.repo.ParticipantRepo
+import `in`.iotkiit.nexterdayevents.data.repo.TeamRepo
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
@@ -79,5 +81,14 @@ object AppModule {
     @Provides
     fun providesFirebaseAuth(): FirebaseAuth = FirebaseAuth.getInstance()
 
+    @Provides
+    @Singleton
+    fun provideTeamApi(retrofit: Retrofit): TeamApi {
+        return retrofit.create(TeamApi::class.java)
+    }
+
+    @Singleton
+    @Provides
+    fun provideTeamRepo(api: TeamApi) = TeamRepo(api)
 
 }
