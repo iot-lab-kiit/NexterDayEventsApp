@@ -41,7 +41,7 @@ class TeamViewModel @Inject constructor(
         getTeam(id)
     }
 
-    fun addParticipant(emailId: String, id: String) {
+    fun createTeam(emailId: String, id: String) {
         _createTeamState.value = UiState.Loading
         viewModelScope.launch {
             try {

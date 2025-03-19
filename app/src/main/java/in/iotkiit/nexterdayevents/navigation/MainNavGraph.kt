@@ -8,6 +8,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import androidx.navigation.navigation
 import com.google.firebase.auth.FirebaseAuth
+import `in`.iotkiit.nexterdayevents.view.screens.CreateTeamScreen
 import `in`.iotkiit.nexterdayevents.view.screens.EventDetailScreen
 import `in`.iotkiit.nexterdayevents.view.screens.EventListScreen
 import `in`.iotkiit.nexterdayevents.view.screens.ParticipantFormScreen
@@ -47,6 +48,11 @@ fun NavGraphBuilder.mainNavGraph(navController: NavController) {
                         navController = navController
                     )
             }
+        }
+        composable(Screen.CreateTeam.route){
+            CreateTeamScreen(
+                navController = navController
+            )
         }
         composable(Screen.Profile.route) {
             ProfileScreen(
