@@ -1,6 +1,5 @@
 
 package `in`.iotkiit.nexterdayevents.view.screens
-
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
@@ -18,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
@@ -26,6 +26,7 @@ import com.airbnb.lottie.compose.LottieCompositionSpec
 import com.airbnb.lottie.compose.LottieConstants
 import com.airbnb.lottie.compose.rememberLottieComposition
 import `in`.iotkiit.nexterdayevents.R
+
 import `in`.iotkiit.nexterdayevents.navigation.Screen
 import `in`.iotkiit.nexterdayevents.state.UiState
 import `in`.iotkiit.nexterdayevents.ui.theme.Purple
@@ -47,9 +48,11 @@ fun CreateTeamScreen(
 ) {
     var nextId by remember { mutableStateOf(0) }
     var teamMembers by remember { mutableStateOf(listOf(TeamMember(0, ""))) }
+    var teamName by remember { mutableStateOf("") }
     val context = LocalContext.current
     val loadingLottie by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.loading))
     val createTeamState by viewModel.createTeamState.collectAsState()
+
     LaunchedEffect(createTeamState) {
         when (createTeamState) {
             is UiState.Success -> {
@@ -139,6 +142,49 @@ fun CreateTeamScreen(
                     .fillMaxSize()
                     .padding(bottom = 144.dp)
             ) {
+
+                item {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp)
+                    ) {
+                        Text(
+                            text = "My Team",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(bottom = 8.dp)
+                        )
+
+
+                        CustomTextField(
+                            value = teamName,
+                            onValueChange = { teamName = it },
+                            label = "Team Name",
+                            keyboardOptions = KeyboardOptions.Default,
+                            trailingIcon = null,
+                            readOnly = false,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(bottom = 16.dp)
+                        )
+
+                        Divider(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 8.dp),
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f)
+                        )
+
+                        Text(
+                            text = "Team Members",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(vertical = 8.dp)
+                        )
+                    }
+                }
+
                 itemsIndexed(teamMembers) { _, member ->
                     TeamMemberItem(
                         email = member.email,
@@ -181,12 +227,19 @@ fun CreateTeamScreen(
                 ) {
                     PrimaryButton(
                         onClick = {
+                            if (teamName.isBlank()) {
+                                Toast.makeText(context, "Please enter a team name", Toast.LENGTH_SHORT).show()
+                                return@PrimaryButton
+                            }
+
                             val validEmails = teamMembers.filter { it.email.isNotBlank() }
                             if (validEmails.isEmpty()) {
                                 Toast.makeText(context, "Please add at least one team member", Toast.LENGTH_SHORT).show()
                                 return@PrimaryButton
                             }
+
                             if (eventId != null) {
+
                                 viewModel.createTeam(validEmails.first().email, eventId)
                             } else {
                                 Toast.makeText(context, "Event ID is missing", Toast.LENGTH_SHORT).show()
@@ -208,6 +261,7 @@ fun CreateTeamScreen(
         }
     }
 }
+
 @Composable
 fun TeamMemberItem(
     email: String,
