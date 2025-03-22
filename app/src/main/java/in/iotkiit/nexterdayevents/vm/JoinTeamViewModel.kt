@@ -41,7 +41,7 @@ class TeamViewModel @Inject constructor(
         getTeam(id)
     }
 
-    fun createTeam(emailId: String, id: String) {
+    fun createTeam(name: String, invitedMember: List<String>, id: String,) {
         _createTeamState.value = UiState.Loading
         viewModelScope.launch {
             try {
@@ -52,15 +52,15 @@ class TeamViewModel @Inject constructor(
                     return@launch
                 }
 
-                if (emailId.isNotBlank()) {
-                    teamRepo.createTeam(idToken, CreateTeamBody(emailId), id).collect { response ->
+                if (name.isNotBlank()) {
+                    teamRepo.createTeam(idToken, CreateTeamBody(name,invitedMember), id).collect { response ->
                         _createTeamState.value = response
                         if (response is UiState.Success) {
                             Log.d("JoinTeamViewModel", "Participant added successfully: ${response.data}")
                         }
                     }
                 } else {
-                    _createTeamState.value = UiState.Failed("Invalid email")
+                    _createTeamState.value = UiState.Failed("Invalid name")
                 }
             } catch (e: Exception) {
                 Log.e("JoinTeamViewModel", "Error getting token: ${e.message}")
