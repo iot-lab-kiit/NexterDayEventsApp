@@ -8,6 +8,6 @@ data class CreateTeamBody(
     val teamName: String,
 
     @SerializedName("invitedMembers")
-    val invitedMembers: List<String?>
+    val invitedMembers: List<String>? = null
 
 )
