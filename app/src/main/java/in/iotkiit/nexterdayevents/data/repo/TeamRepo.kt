@@ -89,7 +89,7 @@ class TeamRepo @Inject constructor(
         return flow {
             try {
                 emit(UiState.Loading)
-                val response = api.createTeam(accessToken, createBody, id)
+                val response = api.updateTeamName(accessToken, id,createBody)
                 if (response.success) {
                     emit(UiState.Success(response))
                 } else {
