@@ -36,6 +36,7 @@ import `in`.iotkiit.nexterdayevents.view.components.core.TopBar
 import `in`.iotkiit.nexterdayevents.view.components.profile.CustomTextField
 import `in`.iotkiit.nexterdayevents.vm.TeamViewModel
 import kotlinx.coroutines.launch
+
 @Composable
 fun JoinTeamScreen(
     navController: NavController,
@@ -48,10 +49,10 @@ fun JoinTeamScreen(
     var isSearching by remember { mutableStateOf(false) }
     var foundTeamName by remember { mutableStateOf<String?>(null) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
-    val joinTeamState by viewModel.createTeamState.collectAsState()
+    val joinTeamState by viewModel.joinTeamState.collectAsState()
     LaunchedEffect(joinTeamState) {
         when (joinTeamState) {
-            is UiState.Success< *> -> {
+            is UiState.Success<*> -> {
                 Toast.makeText(context, "Successfully joined the team!", Toast.LENGTH_SHORT).show()
                 navController.navigate(Screen.EventList.route) {
                     popUpTo(Screen.EventList.route) {
@@ -59,6 +60,7 @@ fun JoinTeamScreen(
                         saveState = true
                     }
                 }
+                viewModel.resetJoinTeamState()
             }
             is UiState.Failed -> {
                 Toast.makeText(
@@ -66,25 +68,52 @@ fun JoinTeamScreen(
                     (joinTeamState as UiState.Failed).message,
                     Toast.LENGTH_SHORT
                 ).show()
+                viewModel.resetJoinTeamState()
+            }
+            is UiState.Loading -> {
+                isSearching = true
+            }
+            else -> Unit
+        }
+    }
+    val getTeamState by viewModel.getTeamState.collectAsState()
+
+    LaunchedEffect(getTeamState) {
+        when (getTeamState) {
+            is UiState.Success<*> -> {
+                val response = (getTeamState as UiState.Success).data
+                val teamData = response.data
+                if (teamData != null) {
+                    foundTeamName = teamData.name
+                    errorMessage = null
+                } else {
+                    foundTeamName = null
+                    errorMessage = "Team information not available"
+                }
+                isSearching = false
+                viewModel.resetGetTeamState()
+            }
+            is UiState.Failed -> {
+                foundTeamName = null
+                errorMessage = (getTeamState as UiState.Failed).message
+                isSearching = false
+                viewModel.resetGetTeamState()
+            }
+            is UiState.Loading -> {
+                isSearching = true
             }
             else -> Unit
         }
     }
 
     fun searchTeam(id: String) {
-        isSearching = true
-        kotlinx.coroutines.MainScope().launch {
-            kotlinx.coroutines.delay(1500)
-            if (id.length >= 5) {
-                foundTeamName = "Team ${id.takeLast(4).uppercase()}"
-                errorMessage = null
-            } else {
-                foundTeamName = null
-                errorMessage = "Team not found. Check the ID and try again."
-            }
-            isSearching = false
+        if (id.isNotBlank()) {
+            viewModel.getTeam(id)
+        } else {
+            errorMessage = "Please enter a Team ID"
         }
     }
+
     val returnDestination = navController.previousBackStackEntry
         ?.savedStateHandle
         ?.get<String>("returnDestination")
@@ -252,8 +281,7 @@ fun JoinTeamScreen(
 
                     PrimaryButton(
                         onClick = {
-
-//                            viewModel.createTeam(teamId, "dummyEventId")
+                            viewModel.joinTeam(teamId)
                         },
                         text = "Join Team",
                         shape = MaterialTheme.shapes.medium,
