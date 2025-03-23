@@ -13,7 +13,7 @@ import retrofit2.http.Query
 
 interface EventApi {
 
-    @GET("api/events")
+    @GET("events")
     suspend fun getAllEvents(
         @Query("page") page: Int,
         @Query("field") field: String,
@@ -31,19 +31,19 @@ interface EventApi {
         @Header("Authorization") accessToken: String
     ) : Response<CustomResponse<PaginatedData<Event>>>
 
-    @GET("api/events/{id}")
+    @GET("events/{id}")
     suspend fun getEventById(
         @Path("id") eventId: String,
         @Header("Authorization") accessToken: String
     ): CustomResponse<Event>
 
-    @POST("api/events/participants/team/join/{id}")
+    @POST("events/participants/team/join/{id}")
     suspend fun joinEvent(
         @Path("id") eventId: String,
         @Header("Authorization") accessToken: String
     ): CustomResponse<Unit>
 
-    @GET("api/events/participants")
+    @GET("events/participants")
     suspend fun getAllJoinedEvents(
         @Query("page") page: Int,
         @Query("field") field: String,
@@ -51,7 +51,7 @@ interface EventApi {
         @Header("Authorization") accessToken: String
     ): CustomResponse<PaginatedData<Event>>
 
-    @GET("api/events/participants/favorite")
+    @GET("events/participants/favorite")
     suspend fun getAllFavoriteEvents(
         @Query("page") page: Int,
         @Query("field") field: String,
@@ -59,13 +59,13 @@ interface EventApi {
         @Header("Authorization") accessToken: String
     ): CustomResponse<PaginatedData<Event>>
 
-    @POST("api/events/participants/favorite/{id}")
+    @POST("events/participants/favorite/{id}")
     suspend fun favoriteEvent(
         @Path("id") eventId: String,
         @Header("Authorization") accessToken: String
     ): CustomResponse<Unit>
 
-    @DELETE("api/events/participants/favorite/{id}")
+    @DELETE("events/participants/favorite/{id}")
     suspend fun unfavoriteEvent(
         @Path("id") eventId: String,
         @Header("Authorization") accessToken: String
