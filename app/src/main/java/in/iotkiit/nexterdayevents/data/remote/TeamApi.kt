@@ -1,5 +1,8 @@
-package `in`.iotkiit.nexterdayevents.data.model
+package `in`.iotkiit.nexterdayevents.data.remote
 
+import `in`.iotkiit.nexterdayevents.data.model.CreateTeamBody
+import `in`.iotkiit.nexterdayevents.data.model.CustomResponse
+import `in`.iotkiit.nexterdayevents.data.model.GetTeamResponse
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.Header

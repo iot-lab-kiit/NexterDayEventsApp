@@ -4,7 +4,7 @@ import coil.network.HttpException
 import `in`.iotkiit.nexterdayevents.data.model.CreateTeamBody
 import `in`.iotkiit.nexterdayevents.data.model.CustomResponse
 import `in`.iotkiit.nexterdayevents.data.model.GetTeamResponse
-import `in`.iotkiit.nexterdayevents.data.model.TeamApi
+import `in`.iotkiit.nexterdayevents.data.remote.TeamApi
 import `in`.iotkiit.nexterdayevents.state.UiState
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
