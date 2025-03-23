@@ -240,7 +240,7 @@ fun CreateTeamScreen(
 
                             if (eventId != null) {
 
-                                viewModel.createTeam(validEmails.first().email, eventId)
+//                                viewModel.createTeam(validEmails.first().email, eventId)
                             } else {
                                 Toast.makeText(context, "Event ID is missing", Toast.LENGTH_SHORT).show()
                             }

@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.ContentPaste
 import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
@@ -254,7 +253,7 @@ fun JoinTeamScreen(
                     PrimaryButton(
                         onClick = {
 
-                            viewModel.createTeam(teamId, "dummyEventId")
+//                            viewModel.createTeam(teamId, "dummyEventId")
                         },
                         text = "Join Team",
                         shape = MaterialTheme.shapes.medium,
