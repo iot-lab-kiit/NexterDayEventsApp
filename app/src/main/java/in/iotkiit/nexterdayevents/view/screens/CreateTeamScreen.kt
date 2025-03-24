@@ -1,4 +1,3 @@
-
 package `in`.iotkiit.nexterdayevents.view.screens
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
@@ -26,7 +25,6 @@ import com.airbnb.lottie.compose.LottieCompositionSpec
 import com.airbnb.lottie.compose.LottieConstants
 import com.airbnb.lottie.compose.rememberLottieComposition
 import `in`.iotkiit.nexterdayevents.R
-
 import `in`.iotkiit.nexterdayevents.navigation.Screen
 import `in`.iotkiit.nexterdayevents.state.UiState
 import `in`.iotkiit.nexterdayevents.ui.theme.Purple
@@ -35,11 +33,6 @@ import `in`.iotkiit.nexterdayevents.view.components.core.TopBar
 import `in`.iotkiit.nexterdayevents.view.components.profile.CustomTextField
 import `in`.iotkiit.nexterdayevents.vm.TeamViewModel
 
-data class TeamMember(
-    val id: Int,
-    val email: String
-)
-
 @Composable
 fun CreateTeamScreen(
     navController: NavController,
@@ -47,12 +40,11 @@ fun CreateTeamScreen(
     viewModel: TeamViewModel = hiltViewModel()
 ) {
     var nextId by remember { mutableStateOf(0) }
-    var teamMembers by remember { mutableStateOf(listOf(TeamMember(0, ""))) }
+    var teamMembers by remember { mutableStateOf(listOf(Triple(0, "", false))) }
     var teamName by remember { mutableStateOf("") }
     val context = LocalContext.current
     val loadingLottie by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.loading))
     val createTeamState by viewModel.createTeamState.collectAsState()
-
     LaunchedEffect(createTeamState) {
         when (createTeamState) {
             is UiState.Success -> {
@@ -123,7 +115,7 @@ fun CreateTeamScreen(
             FloatingActionButton(
                 onClick = {
                     nextId++
-                    teamMembers = teamMembers + TeamMember(nextId, "")
+                    teamMembers = teamMembers + Triple(nextId, "", false)
                 },
                 modifier = Modifier.padding(bottom = 128.dp),
                 containerColor = Purple
@@ -161,9 +153,9 @@ fun CreateTeamScreen(
                             value = teamName,
                             onValueChange = { teamName = it },
                             label = "Team Name",
-                            keyboardOptions = KeyboardOptions.Default,
                             trailingIcon = null,
                             readOnly = false,
+                            keyboardOptions = KeyboardOptions.Default,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(bottom = 16.dp)
@@ -187,16 +179,16 @@ fun CreateTeamScreen(
 
                 itemsIndexed(teamMembers) { _, member ->
                     TeamMemberItem(
-                        email = member.email,
+                        email = member.second,
                         onEmailChange = { newEmail ->
                             teamMembers = teamMembers.map {
-                                if (it.id == member.id) it.copy(email = newEmail)
+                                if (it.first == member.first) Triple(it.first, newEmail, it.third)
                                 else it
                             }
                         },
                         onDelete = {
                             if (teamMembers.size > 1) {
-                                teamMembers = teamMembers.filter { it.id != member.id }
+                                teamMembers = teamMembers.filter { it.first != member.first }
                             } else {
                                 Toast.makeText(context, "At least one team member is required", Toast.LENGTH_SHORT).show()
                             }
@@ -232,15 +224,21 @@ fun CreateTeamScreen(
                                 return@PrimaryButton
                             }
 
-                            val validEmails = teamMembers.filter { it.email.isNotBlank() }
+                            val validEmails = teamMembers
+                                .filter { it.second.isNotBlank() }
+                                .map { it.second }
+
                             if (validEmails.isEmpty()) {
                                 Toast.makeText(context, "Please add at least one team member", Toast.LENGTH_SHORT).show()
                                 return@PrimaryButton
                             }
 
                             if (eventId != null) {
-
-//                                viewModel.createTeam(validEmails.first().email, eventId)
+                                viewModel.createTeam(
+                                    name = teamName,
+                                    invitedMember = validEmails,
+                                    id = eventId
+                                )
                             } else {
                                 Toast.makeText(context, "Event ID is missing", Toast.LENGTH_SHORT).show()
                             }
@@ -261,7 +259,6 @@ fun CreateTeamScreen(
         }
     }
 }
-
 @Composable
 fun TeamMemberItem(
     email: String,
@@ -284,7 +281,6 @@ fun TeamMemberItem(
                 .weight(1f)
                 .padding(horizontal = 12.dp, vertical = 8.dp)
         )
-
         IconButton(
             onClick = onDelete,
             modifier = Modifier.padding(end = 8.dp)
