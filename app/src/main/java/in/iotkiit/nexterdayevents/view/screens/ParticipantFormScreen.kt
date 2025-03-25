@@ -160,13 +160,32 @@ fun ParticipantFormScreen(
                         .clip(CircleShape)
                 )
 
-
                 Spacer(modifier = Modifier.height(12.dp))
 
                 CustomTextField(
-                    value = participant.name,
-                    onValueChange = { viewModel.updateField("name", it) },
-                    label = "Name",
+                    value = participant.firstname,
+                    onValueChange = { viewModel.updateField("firstname", it) },
+                    label = "First Name",
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                    keyboardOptions = KeyboardOptions.Default
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                CustomTextField(
+                    value = participant.lastname,
+                    onValueChange = { viewModel.updateField("lastname", it) },
+                    label = "Last Name",
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                    keyboardOptions = KeyboardOptions.Default
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                CustomTextField(
+                    value = participant.countryCode,
+                    onValueChange = { viewModel.updateField("countryCode", it) },
+                    label = "Country Code",
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                     keyboardOptions = KeyboardOptions.Default
                 )
@@ -188,17 +207,16 @@ fun ParticipantFormScreen(
                     label = "Year of Study",
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
                 )
-                Spacer(modifier = Modifier.height(8.dp))
 
+                Spacer(modifier = Modifier.height(8.dp))
 
                 CustomTextField(
                     value = participant.phoneNumber,
                     onValueChange = { viewModel.updateField("phoneNumber", it) },
                     label = "Phone Number",
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                    keyboardOptions = KeyboardOptions.Default
                 )
-
 
                 if (viewModel.phoneError != null) {
                     Text(
@@ -214,7 +232,7 @@ fun ParticipantFormScreen(
                 CustomTextField(
                     value = participant.whatsappNumber,
                     onValueChange = { viewModel.updateField("whatsappNumber", it) },
-                    label = "WhatsApp Number",
+                    label = "Whatsapp Number",
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                 )
@@ -228,6 +246,15 @@ fun ParticipantFormScreen(
                     )
                 }
 
+
+
+                CustomTextField(
+                    value = participant.personalEmail,
+                    onValueChange = { viewModel.updateField("personalEmail", it) },
+                    label = "Personal Email ID",
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                    keyboardOptions = KeyboardOptions.Default
+                )
 
                 if (updateProfileState is UiState.Loading) {
                     Column(

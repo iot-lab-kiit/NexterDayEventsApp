@@ -31,34 +31,31 @@ import `in`.iotkiit.nexterdayevents.ui.theme.Purple
 import `in`.iotkiit.nexterdayevents.view.components.core.PrimaryButton
 import `in`.iotkiit.nexterdayevents.view.components.core.TopBar
 import `in`.iotkiit.nexterdayevents.view.components.profile.CustomTextField
+import `in`.iotkiit.nexterdayevents.view.components.team.TeamMemberItem
 import `in`.iotkiit.nexterdayevents.vm.TeamViewModel
 
 @Composable
 fun CreateTeamScreen(
     navController: NavController,
-    eventId: String? = null,
+    eventId: String,
     viewModel: TeamViewModel = hiltViewModel()
 ) {
     var nextId by remember { mutableStateOf(0) }
     var teamMembers by remember { mutableStateOf(listOf(Triple(0, "", false))) }
     var teamName by remember { mutableStateOf("") }
+
     val context = LocalContext.current
+
     val loadingLottie by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.loading))
+
     val createTeamState by viewModel.createTeamState.collectAsState()
+
     LaunchedEffect(createTeamState) {
+
         when (createTeamState) {
             is UiState.Success -> {
                 Toast.makeText(context, "Team created successfully!", Toast.LENGTH_SHORT).show()
-                if (eventId != null) {
-                    navController.navigateUp()
-                } else {
-                    navController.navigate(Screen.EventList.route) {
-                        popUpTo(Screen.EventList.route) {
-                            inclusive = false
-                            saveState = true
-                        }
-                    }
-                }
+                navController.navigateUp()
             }
             is UiState.Failed -> {
                 Toast.makeText(
@@ -70,6 +67,7 @@ fun CreateTeamScreen(
             else -> Unit
         }
     }
+
     val returnDestination = navController.previousBackStackEntry
         ?.savedStateHandle
         ?.get<String>("returnDestination")
@@ -256,40 +254,6 @@ fun CreateTeamScreen(
                     )
                 }
             }
-        }
-    }
-}
-@Composable
-fun TeamMemberItem(
-    email: String,
-    onEmailChange: (String) -> Unit,
-    onDelete: () -> Unit
-) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween
-    ) {
-        CustomTextField(
-            value = email,
-            onValueChange = onEmailChange,
-            label = "Email",
-            keyboardOptions = KeyboardOptions.Default,
-            trailingIcon = null,
-            readOnly = false,
-            modifier = Modifier
-                .weight(1f)
-                .padding(horizontal = 12.dp, vertical = 8.dp)
-        )
-        IconButton(
-            onClick = onDelete,
-            modifier = Modifier.padding(end = 8.dp)
-        ) {
-            Icon(
-                imageVector = Icons.Filled.Delete,
-                contentDescription = "Delete",
-                tint = MaterialTheme.colorScheme.onSurface
-            )
         }
     }
 }

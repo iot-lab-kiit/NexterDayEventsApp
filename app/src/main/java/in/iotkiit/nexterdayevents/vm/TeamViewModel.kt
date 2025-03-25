@@ -37,6 +37,10 @@ class TeamViewModel @Inject constructor(
         MutableStateFlow(UiState.Idle)
     val updateTeamNameState = _updateTeamNameState.asStateFlow()
 
+    private fun validatePersonalEmail(personalEmail: String) {
+        // TODO: Add Validate Email ID logic
+    }
+
     private val _isRefreshing = MutableStateFlow(false)
     val isRefreshing = _isRefreshing.asStateFlow()
 

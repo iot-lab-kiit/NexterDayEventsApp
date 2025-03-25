@@ -1,20 +1,43 @@
-//jointeamcode
 package `in`.iotkiit.nexterdayevents.view.screens
+
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -35,7 +58,6 @@ import `in`.iotkiit.nexterdayevents.view.components.core.PrimaryButton
 import `in`.iotkiit.nexterdayevents.view.components.core.TopBar
 import `in`.iotkiit.nexterdayevents.view.components.profile.CustomTextField
 import `in`.iotkiit.nexterdayevents.vm.TeamViewModel
-import kotlinx.coroutines.launch
 
 @Composable
 fun JoinTeamScreen(
@@ -43,16 +65,20 @@ fun JoinTeamScreen(
     viewModel: TeamViewModel = hiltViewModel()
 ) {
     val context = LocalContext.current
-    val clipboardManager = LocalClipboardManager.current
+
     val loadingLottie by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.loading))
+
     var teamId by remember { mutableStateOf("") }
     var isSearching by remember { mutableStateOf(false) }
     var foundTeamName by remember { mutableStateOf<String?>(null) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
+
+    val getTeamState by viewModel.getTeamState.collectAsState()
     val joinTeamState by viewModel.joinTeamState.collectAsState()
+
     LaunchedEffect(joinTeamState) {
         when (joinTeamState) {
-            is UiState.Success<*> -> {
+            is UiState.Success -> {
                 Toast.makeText(context, "Successfully joined the team!", Toast.LENGTH_SHORT).show()
                 navController.navigate(Screen.EventList.route) {
                     popUpTo(Screen.EventList.route) {
@@ -62,6 +88,7 @@ fun JoinTeamScreen(
                 }
                 viewModel.resetJoinTeamState()
             }
+
             is UiState.Failed -> {
                 Toast.makeText(
                     context,
@@ -70,17 +97,18 @@ fun JoinTeamScreen(
                 ).show()
                 viewModel.resetJoinTeamState()
             }
+
             is UiState.Loading -> {
                 isSearching = true
             }
+
             else -> Unit
         }
     }
-    val getTeamState by viewModel.getTeamState.collectAsState()
 
     LaunchedEffect(getTeamState) {
         when (getTeamState) {
-            is UiState.Success<*> -> {
+            is UiState.Success -> {
                 val response = (getTeamState as UiState.Success).data
                 val teamData = response.data
                 if (teamData != null) {
@@ -93,15 +121,18 @@ fun JoinTeamScreen(
                 isSearching = false
                 viewModel.resetGetTeamState()
             }
+
             is UiState.Failed -> {
                 foundTeamName = null
                 errorMessage = (getTeamState as UiState.Failed).message
                 isSearching = false
                 viewModel.resetGetTeamState()
             }
+
             is UiState.Loading -> {
                 isSearching = true
             }
+
             else -> Unit
         }
     }
@@ -117,6 +148,7 @@ fun JoinTeamScreen(
     val returnDestination = navController.previousBackStackEntry
         ?.savedStateHandle
         ?.get<String>("returnDestination")
+
     BackHandler {
         if (returnDestination == Screen.EventDetail.route) {
             navController.navigate(Screen.EventList.route) {
@@ -202,24 +234,24 @@ fun JoinTeamScreen(
                         .padding(bottom = 16.dp)
                 )
 
-                Button(
-                    onClick = {
-                        if (teamId.isNotBlank()) {
-                            searchTeam(teamId)
-                        } else {
-                            errorMessage = "Please enter a Team ID"
-                        }
-                    },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Purple,
-                        contentColor = Color.White
-                    ),
-                    modifier = Modifier
-                        .fillMaxWidth(0.5f)
-                        .padding(bottom = 24.dp)
-                ) {
-                    Text("Find Team")
-                }
+//                Button(
+//                    onClick = {
+//                        if (teamId.isNotBlank()) {
+//                            searchTeam(teamId)
+//                        } else {
+//                            errorMessage = "Please enter a Team ID"
+//                        }
+//                    },
+//                    colors = ButtonDefaults.buttonColors(
+//                        containerColor = Purple,
+//                        contentColor = Color.White
+//                    ),
+//                    modifier = Modifier
+//                        .fillMaxWidth(0.5f)
+//                        .padding(bottom = 24.dp)
+//                ) {
+//                    Text("Find Team")
+//                }
 
                 if (isSearching) {
                     LottieAnimation(
@@ -308,7 +340,8 @@ fun JoinTeamScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = errorMessage ?: "Team not found. Check the ID and try again.",
+                                text = errorMessage
+                                    ?: "Team not found. Check the ID and try again.",
                                 color = MaterialTheme.colorScheme.error
                             )
                         }
@@ -338,6 +371,7 @@ fun JoinTeamScreen(
         }
     }
 }
+
 
 @Preview(showBackground = true)
 @Composable
@@ -460,6 +494,7 @@ private fun JoinTeamScreenPreview(state: String) {
                             CircularProgressIndicator(color = Purple)
                         }
                     }
+
                     "found" -> {
                         Card(
                             modifier = Modifier
@@ -523,6 +558,7 @@ private fun JoinTeamScreenPreview(state: String) {
                                 .fillMaxWidth(0.75f)
                         )
                     }
+
                     "error" -> {
                         Card(
                             modifier = Modifier
@@ -545,6 +581,7 @@ private fun JoinTeamScreenPreview(state: String) {
                             }
                         }
                     }
+
                     else -> {
                         Box(
                             modifier = Modifier
