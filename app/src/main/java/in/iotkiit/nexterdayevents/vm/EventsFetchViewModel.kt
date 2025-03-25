@@ -60,24 +60,6 @@ class EventsFetchViewModel @Inject constructor(
         MutableStateFlow(UiState.Idle)
     val joinEventState = _joinEventState.asStateFlow()
 
-    fun joinEvent(eventId: String) {
-        _joinEventState.value = UiState.Loading
-        viewModelScope.launch {
-            try {
-                eventsRepo.joinEvent(
-                    eventId = eventId,
-                    accessToken = authRepo.getIdToken()
-                ).collect { response ->
-                    _joinEventState.value = response
-                    Log.d("Join Event", "$response")
-                    getEventById(eventId)
-                }
-            } catch (e: Exception) {
-                _joinEventState.value = UiState.Failed(e.message ?: "Unable to join event!")
-            }
-        }
-    }
-
     private val _popularEvents: MutableStateFlow<UiState<CustomResponse<PaginatedData<Event>>>> =
         MutableStateFlow(UiState.Idle)
     val popularEvents = _popularEvents.asStateFlow()
@@ -138,12 +120,15 @@ class EventsFetchViewModel @Inject constructor(
                     _eventById.value = response
                     Log.d("Event By Id", "$response")
                 }
-            }catch (e: IOException) {
-                _eventById.value = UiState.Failed("Network error: ${e.message ?: "No internet connection or network error"}")
+            } catch (e: IOException) {
+                _eventById.value =
+                    UiState.Failed("Network error: ${e.message ?: "No internet connection or network error"}")
             } catch (e: HttpException) {
-                _eventById.value = UiState.Failed("HTTP error: ${e.message ?: "Internal Server Error"}")
+                _eventById.value =
+                    UiState.Failed("HTTP error: ${e.message ?: "Internal Server Error"}")
             } catch (e: Exception) {
-                _eventById.value = UiState.Failed("Unexpected error: ${e.message ?: "Unable to Fetch Event By Id"}")
+                _eventById.value =
+                    UiState.Failed("Unexpected error: ${e.message ?: "Unable to Fetch Event By Id"}")
             }
         }
     }

@@ -1,7 +1,5 @@
 package `in`.iotkiit.nexterdayevents.data.repo
 
-import android.util.Log.e
-import com.google.gson.Gson
 import `in`.iotkiit.nexterdayevents.data.model.CustomResponse
 import `in`.iotkiit.nexterdayevents.data.model.Event
 import `in`.iotkiit.nexterdayevents.data.model.PaginatedData
@@ -83,38 +81,6 @@ class EventsRepo @Inject constructor(
                 emit(UiState.Failed("HTTP error: ${e.message ?: "Internal Server Error"}"))
             } catch (e: Exception) {
                 emit(UiState.Failed("Unexpected error: ${e.message ?: "An unexpected error occurred"}"))
-            }
-        }
-    }
-
-    suspend fun joinEvent(
-        eventId: String,
-        accessToken: String
-    ): Flow<UiState<CustomResponse<Unit>>> {
-        return flow {
-            try {
-                emit(UiState.Loading)
-
-                val response = api.joinEvent(eventId, accessToken)
-
-                if (response.success) {
-                    emit(UiState.Success(response))
-                } else {
-                    emit(UiState.Failed(response.message ?: "An unexpected error occurred"))
-                }
-            } catch (e: HttpException) {
-                // Parse error body if available
-                val errorBody = e.response()?.errorBody()?.string()
-                val errorMessage = try {
-                    // Deserialize the error body to get the message
-                    val errorResponse = Gson().fromJson(errorBody, CustomResponse::class.java)
-                    errorResponse.message ?: "An unexpected error occurred"
-                } catch (parseException: Exception) {
-                    "An unexpected error occurred"
-                }
-                emit(UiState.Failed(errorMessage))
-            } catch (e: Exception) {
-                emit(UiState.Failed(e.message ?: "An unexpected error occurred"))
             }
         }
     }
