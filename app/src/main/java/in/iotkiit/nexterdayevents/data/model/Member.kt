@@ -2,7 +2,7 @@ package `in`.iotkiit.nexterdayevents.data.model
 
 import com.google.gson.annotations.SerializedName
 
-data class Members(
+data class Member(
     @SerializedName("teamId")
     val teamId : String,
 
