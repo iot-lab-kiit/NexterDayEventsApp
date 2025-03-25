@@ -1,8 +1,10 @@
 package `in`.iotkiit.nexterdayevents.view.screens
+
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -40,8 +42,7 @@ fun CreateTeamScreen(
     eventId: String = "",
     viewModel: TeamViewModel = hiltViewModel()
 ) {
-    var nextId by remember { mutableStateOf(0) }
-    var teamMembers by remember { mutableStateOf(listOf(Triple(0, "", false))) }
+    val teamMembers = remember { mutableStateOf(mutableListOf("")) }
     var teamName by remember { mutableStateOf("") }
 
     val context = LocalContext.current
@@ -51,7 +52,6 @@ fun CreateTeamScreen(
     val createTeamState by viewModel.createTeamState.collectAsState()
 
     LaunchedEffect(createTeamState) {
-
         when (createTeamState) {
             is UiState.Success -> {
                 Toast.makeText(context, "Team created successfully!", Toast.LENGTH_SHORT).show()
@@ -68,21 +68,6 @@ fun CreateTeamScreen(
         }
     }
 
-    val returnDestination = navController.previousBackStackEntry
-        ?.savedStateHandle
-        ?.get<String>("returnDestination")
-    BackHandler {
-        if (returnDestination == Screen.EventDetail.route) {
-            navController.navigate(Screen.EventList.route) {
-                popUpTo(Screen.EventList.route) {
-                    inclusive = false
-                    saveState = true
-                }
-            }
-        } else
-            navController.navigateUp()
-    }
-
     Scaffold(
         topBar = {
             TopBar(
@@ -90,15 +75,7 @@ fun CreateTeamScreen(
                 modifier = Modifier,
                 navigationIcon = {
                     IconButton(onClick = {
-                        if (returnDestination == Screen.EventDetail.route) {
-                            navController.navigate(Screen.EventList.route) {
-                                popUpTo(Screen.EventList.route) {
-                                    inclusive = false
-                                    saveState = true
-                                }
-                            }
-                        } else
-                            navController.navigateUp()
+                        navController.navigateUp()
                     }) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
@@ -112,8 +89,9 @@ fun CreateTeamScreen(
         floatingActionButton = {
             FloatingActionButton(
                 onClick = {
-                    nextId++
-                    teamMembers = teamMembers + Triple(nextId, "", false)
+                    val currentMembers = teamMembers.value.toMutableList()
+                    currentMembers.add("")
+                    teamMembers.value = currentMembers
                 },
                 modifier = Modifier.padding(bottom = 128.dp),
                 containerColor = Purple
@@ -132,7 +110,6 @@ fun CreateTeamScreen(
                     .fillMaxSize()
                     .padding(bottom = 144.dp)
             ) {
-
                 item {
                     Column(
                         modifier = Modifier
@@ -145,7 +122,6 @@ fun CreateTeamScreen(
                             fontWeight = FontWeight.Bold,
                             modifier = Modifier.padding(bottom = 8.dp)
                         )
-
 
                         CustomTextField(
                             value = teamName,
@@ -175,18 +151,22 @@ fun CreateTeamScreen(
                     }
                 }
 
-                itemsIndexed(teamMembers) { _, member ->
+                items(teamMembers.value) { email ->
                     TeamMemberItem(
-                        email = member.second,
+                        email = email,
                         onEmailChange = { newEmail ->
-                            teamMembers = teamMembers.map {
-                                if (it.first == member.first) Triple(it.first, newEmail, it.third)
-                                else it
+                            val currentMembers = teamMembers.value.toMutableList()
+                            val index = currentMembers.indexOf(email)
+                            if (index != -1) {
+                                currentMembers[index] = newEmail
+                                teamMembers.value = currentMembers
                             }
                         },
                         onDelete = {
-                            if (teamMembers.size > 1) {
-                                teamMembers = teamMembers.filter { it.first != member.first }
+                            val currentMembers = teamMembers.value.toMutableList()
+                            if (currentMembers.size > 1) {
+                                currentMembers.remove(email)
+                                teamMembers.value = currentMembers
                             } else {
                                 Toast.makeText(context, "At least one team member is required", Toast.LENGTH_SHORT).show()
                             }
@@ -222,16 +202,14 @@ fun CreateTeamScreen(
                                 return@PrimaryButton
                             }
 
-                            val validEmails = teamMembers
-                                .filter { it.second.isNotBlank() }
-                                .map { it.second }
+                            val validEmails = teamMembers.value.filter { it.isNotBlank() }
 
                             if (validEmails.isEmpty()) {
                                 Toast.makeText(context, "Please add at least one team member", Toast.LENGTH_SHORT).show()
                                 return@PrimaryButton
                             }
 
-                            if (eventId != null) {
+                            if (eventId.isNotBlank()) {
                                 viewModel.createTeam(
                                     name = teamName,
                                     invitedMember = validEmails,
