@@ -14,6 +14,7 @@ import javax.inject.Inject
 class TeamRepo @Inject constructor(
     private val api: TeamApi
 ) {
+
     suspend fun getTeam(
         accessToken: String,
         id: String

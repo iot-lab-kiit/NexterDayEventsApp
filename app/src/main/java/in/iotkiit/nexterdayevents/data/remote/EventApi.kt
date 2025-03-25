@@ -36,12 +36,6 @@ interface EventApi {
         @Path("id") eventId: String,
         @Header("Authorization") accessToken: String
     ): CustomResponse<Event>
-/*
-    @POST("events/participants/team/join/{id}")
-    suspend fun joinEvent(
-        @Path("id") eventId: String,
-        @Header("Authorization") accessToken: String
-    ): CustomResponse<Unit>*/
 
     @GET("events/participants")
     suspend fun getAllJoinedEvents(
