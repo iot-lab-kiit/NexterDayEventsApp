@@ -50,6 +50,7 @@ fun NavGraphBuilder.mainNavGraph(navController: NavController) {
                     )
             }
         }
+       
         composable(Screen.CreateTeam.route){
             CreateTeamScreen(
                 navController = navController
