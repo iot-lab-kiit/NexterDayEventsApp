@@ -25,7 +25,16 @@ class ParticipantViewModel @Inject constructor(
 ) : ViewModel() {
 
     var participant by mutableStateOf(
-        ParticipantDetailRequest("", "", "", "", 1)
+        ParticipantDetailRequest(
+            firstname = "",
+            lastname = "",
+            countryCode = "",
+            branch = "",
+            whatsappNumber = "",
+            studyYear = 1,
+            phoneNumber = "",
+            personalEmail = "",
+        )
     )
         private set
 
@@ -54,17 +63,26 @@ class ParticipantViewModel @Inject constructor(
 
     fun updateField(field: String, value: String) {
         participant = when (field) {
-            "name" -> participant.copy(name = value)
+            "firstname" -> participant.copy(firstname = value)
+            "lastname" -> participant.copy(lastname = value)
+            "countryCode" -> participant.copy(countryCode = value)
             "branch" -> participant.copy(branch = value)
             "phoneNumber" -> {
                 validatePhoneNumber(value)
                 participant.copy(phoneNumber = value)
             }
+
             "whatsappNumber" -> {
                 validateWhatsAppNumber(value)
                 participant.copy(whatsappNumber = value)
             }
+
             "studyYear" -> participant.copy(studyYear = value.toIntOrNull() ?: 1)
+            "personalEmail" -> {
+//                validatePersonalEmail(value) //TODO: Validate EmailID
+                participant.copy(personalEmail = value)
+            }
+
             else -> participant
         }
     }

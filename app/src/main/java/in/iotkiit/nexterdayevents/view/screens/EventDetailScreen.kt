@@ -4,7 +4,6 @@ import android.util.Log
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -45,7 +44,6 @@ import `in`.iotkiit.nexterdayevents.R
 import `in`.iotkiit.nexterdayevents.navigation.Screen
 import `in`.iotkiit.nexterdayevents.state.UiState
 import `in`.iotkiit.nexterdayevents.ui.theme.DarkBlack
-import `in`.iotkiit.nexterdayevents.ui.theme.LightBlack
 import `in`.iotkiit.nexterdayevents.view.components.core.BottomRegistrationBar
 import `in`.iotkiit.nexterdayevents.view.components.core.TopBar
 import `in`.iotkiit.nexterdayevents.view.components.detail.EventDetailLoading
@@ -192,7 +190,7 @@ fun EventDetailScreen(
                         status = event.joined,
                         onRegisterClick = {
                             if (event.paid) event.registrationUrl?.let {
-                                LinkHandler().handleContactAction(
+                                LinkHandler().handleAction(
                                     LinkMethod.WEBSITE, it, context, view
                                 )
                             }
@@ -250,4 +248,3 @@ fun EventDetailScreen(
         else -> {}
     }
 }
-
