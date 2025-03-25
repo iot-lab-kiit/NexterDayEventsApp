@@ -37,7 +37,7 @@ import `in`.iotkiit.nexterdayevents.vm.TeamViewModel
 @Composable
 fun CreateTeamScreen(
     navController: NavController,
-    eventId: String,
+    eventId: String = "",
     viewModel: TeamViewModel = hiltViewModel()
 ) {
     var nextId by remember { mutableStateOf(0) }
