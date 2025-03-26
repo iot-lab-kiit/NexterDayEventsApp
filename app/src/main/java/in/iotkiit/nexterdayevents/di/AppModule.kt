@@ -72,7 +72,7 @@ object AppModule {
 
     @Singleton
     @Provides
-    fun provideEventsRepository(api: EventApi) = EventsRepo(api)
+    fun provideEventsAndTeamRepository(eventApi: EventApi,teamApi: TeamApi) = EventsRepo(eventApi,teamApi)
 
     @Singleton
     @Provides
