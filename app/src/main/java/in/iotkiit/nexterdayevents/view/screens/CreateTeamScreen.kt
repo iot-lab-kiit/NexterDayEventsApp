@@ -1,18 +1,37 @@
 package `in`.iotkiit.nexterdayevents.view.screens
 
 import android.widget.Toast
-import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Divider
+import androidx.compose.material3.FabPosition
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -27,7 +46,6 @@ import com.airbnb.lottie.compose.LottieCompositionSpec
 import com.airbnb.lottie.compose.LottieConstants
 import com.airbnb.lottie.compose.rememberLottieComposition
 import `in`.iotkiit.nexterdayevents.R
-import `in`.iotkiit.nexterdayevents.navigation.Screen
 import `in`.iotkiit.nexterdayevents.state.UiState
 import `in`.iotkiit.nexterdayevents.ui.theme.Purple
 import `in`.iotkiit.nexterdayevents.view.components.core.PrimaryButton
@@ -55,8 +73,9 @@ fun CreateTeamScreen(
         when (createTeamState) {
             is UiState.Success -> {
                 Toast.makeText(context, "Team created successfully!", Toast.LENGTH_SHORT).show()
-                navController.navigateUp()
+                // TODO: Navigate logic
             }
+
             is UiState.Failed -> {
                 Toast.makeText(
                     context,
@@ -64,6 +83,7 @@ fun CreateTeamScreen(
                     Toast.LENGTH_SHORT
                 ).show()
             }
+
             else -> Unit
         }
     }
@@ -96,7 +116,11 @@ fun CreateTeamScreen(
                 modifier = Modifier.padding(bottom = 128.dp),
                 containerColor = Purple
             ) {
-                Icon(imageVector = Icons.Filled.Add, contentDescription = "Add Member", tint = Color.White)
+                Icon(
+                    imageVector = Icons.Filled.Add,
+                    contentDescription = "Add Member",
+                    tint = Color.White
+                )
             }
         }
     ) { innerPadding ->
@@ -168,7 +192,11 @@ fun CreateTeamScreen(
                                 currentMembers.remove(email)
                                 teamMembers.value = currentMembers
                             } else {
-                                Toast.makeText(context, "At least one team member is required", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(
+                                    context,
+                                    "At least one team member is required",
+                                    Toast.LENGTH_SHORT
+                                ).show()
                             }
                         }
                     )
@@ -198,15 +226,21 @@ fun CreateTeamScreen(
                     PrimaryButton(
                         onClick = {
                             if (teamName.isBlank()) {
-                                Toast.makeText(context, "Please enter a team name", Toast.LENGTH_SHORT).show()
-                                return@PrimaryButton
+                                Toast.makeText(
+                                    context,
+                                    "Please enter a team name",
+                                    Toast.LENGTH_SHORT
+                                ).show()
                             }
 
                             val validEmails = teamMembers.value.filter { it.isNotBlank() }
 
                             if (validEmails.isEmpty()) {
-                                Toast.makeText(context, "Please add at least one team member", Toast.LENGTH_SHORT).show()
-                                return@PrimaryButton
+                                Toast.makeText(
+                                    context,
+                                    "Please add at least one team member",
+                                    Toast.LENGTH_SHORT
+                                ).show()
                             }
 
                             if (eventId.isNotBlank()) {
@@ -216,7 +250,8 @@ fun CreateTeamScreen(
                                     id = eventId
                                 )
                             } else {
-                                Toast.makeText(context, "Event ID is missing", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, "Event ID is missing", Toast.LENGTH_SHORT)
+                                    .show()
                             }
                         },
                         text = "Submit",

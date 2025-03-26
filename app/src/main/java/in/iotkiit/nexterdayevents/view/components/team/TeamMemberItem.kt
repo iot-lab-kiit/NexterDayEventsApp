@@ -13,8 +13,19 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import `in`.iotkiit.nexterdayevents.view.components.profile.CustomTextField
+
+@Preview
+@Composable
+private fun TeamMemberItemPreview() {
+    TeamMemberItem(
+        email = "23053619@kiit.ac.in",
+        onEmailChange = {},
+        onDelete = {}
+    )
+}
 
 @Composable
 fun TeamMemberItem(

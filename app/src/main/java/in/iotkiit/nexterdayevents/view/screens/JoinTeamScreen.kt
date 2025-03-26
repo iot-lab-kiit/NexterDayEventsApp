@@ -54,6 +54,7 @@ import `in`.iotkiit.nexterdayevents.R
 import `in`.iotkiit.nexterdayevents.navigation.Screen
 import `in`.iotkiit.nexterdayevents.state.UiState
 import `in`.iotkiit.nexterdayevents.ui.theme.Purple
+import `in`.iotkiit.nexterdayevents.ui.theme.metropolisFamily
 import `in`.iotkiit.nexterdayevents.view.components.core.PrimaryButton
 import `in`.iotkiit.nexterdayevents.view.components.core.TopBar
 import `in`.iotkiit.nexterdayevents.view.components.profile.CustomTextField
@@ -69,79 +70,34 @@ fun JoinTeamScreen(
     val loadingLottie by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.loading))
 
     var teamId by remember { mutableStateOf("") }
-    var isSearching by remember { mutableStateOf(false) }
-    var foundTeamName by remember { mutableStateOf<String?>(null) }
-    var errorMessage by remember { mutableStateOf<String?>(null) }
+    var foundTeamName: String? by remember { mutableStateOf(null) }
+    var errorMessage: String? by remember { mutableStateOf(null) }
 
-    val getTeamState by viewModel.getTeamState.collectAsState()
-    val joinTeamState by viewModel.joinTeamState.collectAsState()
+    val getTeamState = viewModel.getTeamState.collectAsState().value
+    val joinTeamState = viewModel.joinTeamState.collectAsState().value
 
     LaunchedEffect(joinTeamState) {
+
         when (joinTeamState) {
             is UiState.Success -> {
                 Toast.makeText(context, "Successfully joined the team!", Toast.LENGTH_SHORT).show()
                 navController.navigate(Screen.EventList.route) {
-                    popUpTo(Screen.EventList.route) {
+                    popUpTo(Screen.TeamDetails.route) {
                         inclusive = false
                         saveState = true
                     }
                 }
-                viewModel.resetJoinTeamState()
             }
 
             is UiState.Failed -> {
                 Toast.makeText(
                     context,
-                    (joinTeamState as UiState.Failed).message,
+                    joinTeamState.message,
                     Toast.LENGTH_SHORT
                 ).show()
-                viewModel.resetJoinTeamState()
             }
 
-            is UiState.Loading -> {
-                isSearching = true
-            }
-
-            else -> Unit
-        }
-    }
-
-    LaunchedEffect(getTeamState) {
-        when (getTeamState) {
-            is UiState.Success -> {
-                val response = (getTeamState as UiState.Success).data
-                val teamData = response.data
-                if (teamData != null) {
-                    foundTeamName = teamData.name
-                    errorMessage = null
-                } else {
-                    foundTeamName = null
-                    errorMessage = "Team information not available"
-                }
-                isSearching = false
-                viewModel.resetGetTeamState()
-            }
-
-            is UiState.Failed -> {
-                foundTeamName = null
-                errorMessage = (getTeamState as UiState.Failed).message
-                isSearching = false
-                viewModel.resetGetTeamState()
-            }
-
-            is UiState.Loading -> {
-                isSearching = true
-            }
-
-            else -> Unit
-        }
-    }
-
-    fun searchTeam(id: String) {
-        if (id.isNotBlank()) {
-            viewModel.getTeam(id)
-        } else {
-            errorMessage = "Please enter a Team ID"
+            else -> {}
         }
     }
 
@@ -197,6 +153,7 @@ fun JoinTeamScreen(
 
                 Text(
                     text = "Paste the Team ID below to find and join your team.",
+                    fontFamily = metropolisFamily,
                     fontSize = 16.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(bottom = 24.dp)
@@ -216,7 +173,7 @@ fun JoinTeamScreen(
                     trailingIcon = {
                         IconButton(onClick = {
                             if (teamId.isNotBlank()) {
-                                searchTeam(teamId)
+                                viewModel.getTeam(teamId)
                             } else {
                                 errorMessage = "Please enter a Team ID"
                             }
@@ -234,138 +191,109 @@ fun JoinTeamScreen(
                         .padding(bottom = 16.dp)
                 )
 
-//                Button(
-//                    onClick = {
-//                        if (teamId.isNotBlank()) {
-//                            searchTeam(teamId)
-//                        } else {
-//                            errorMessage = "Please enter a Team ID"
-//                        }
-//                    },
-//                    colors = ButtonDefaults.buttonColors(
-//                        containerColor = Purple,
-//                        contentColor = Color.White
-//                    ),
-//                    modifier = Modifier
-//                        .fillMaxWidth(0.5f)
-//                        .padding(bottom = 24.dp)
-//                ) {
-//                    Text("Find Team")
-//                }
+                when (getTeamState) {
 
-                if (isSearching) {
-                    LottieAnimation(
-                        composition = loadingLottie,
-                        modifier = Modifier.size(120.dp),
-                        contentScale = ContentScale.Fit,
-                        iterations = LottieConstants.IterateForever
-                    )
-                } else if (foundTeamName != null) {
-                    Card(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 16.dp),
-                        elevation = CardDefaults.cardElevation(
-                            defaultElevation = 4.dp
+                    is UiState.Loading -> {
+                        LottieAnimation(
+                            composition = loadingLottie,
+                            modifier = Modifier.size(120.dp),
+                            contentScale = ContentScale.Fit,
+                            iterations = LottieConstants.IterateForever
                         )
-                    ) {
-                        Row(
+                    }
+
+                    is UiState.Success -> {
+                        Card(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(16.dp),
-                            verticalAlignment = Alignment.CenterVertically
+                                .padding(vertical = 16.dp),
+                            elevation = CardDefaults.cardElevation(
+                                defaultElevation = 4.dp
+                            )
                         ) {
-                            Surface(
-                                modifier = Modifier.size(48.dp),
-                                shape = MaterialTheme.shapes.medium,
-                                color = Purple.copy(alpha = 0.2f)
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(16.dp),
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    Icon(
-                                        imageVector = Icons.Filled.Group,
-                                        contentDescription = "Team",
-                                        tint = Purple,
-                                        modifier = Modifier.size(24.dp)
+                                Surface(
+                                    modifier = Modifier.size(48.dp),
+                                    shape = MaterialTheme.shapes.medium,
+                                    color = Purple.copy(alpha = 0.2f)
+                                ) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Icon(
+                                            imageVector = Icons.Filled.Group,
+                                            contentDescription = "Team",
+                                            tint = Purple,
+                                            modifier = Modifier.size(24.dp)
+                                        )
+                                    }
+                                }
+
+                                Column(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .padding(start = 16.dp)
+                                ) {
+                                    Text(
+                                        text = foundTeamName ?: "",
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 18.sp
+                                    )
+                                    Text(
+                                        text = "Team ID: $teamId",
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        fontSize = 14.sp
                                     )
                                 }
                             }
+                        }
 
-                            Column(
+                        Spacer(modifier = Modifier.height(24.dp))
+
+                        PrimaryButton(
+                            onClick = {
+                                viewModel.joinTeam(teamId)
+                            },
+                            text = "Join Team",
+                            shape = MaterialTheme.shapes.medium,
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Purple,
+                                contentColor = Color.White
+                            ),
+                            modifier = Modifier
+                                .fillMaxWidth(0.75f)
+                        )
+                    }
+
+                    is UiState.Failed -> {
+                        Card(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 16.dp),
+                            colors = CardDefaults.cardColors(
+                                containerColor = MaterialTheme.colorScheme.errorContainer
+                            )
+                        ) {
+                            Row(
                                 modifier = Modifier
-                                    .weight(1f)
-                                    .padding(start = 16.dp)
+                                    .fillMaxWidth()
+                                    .padding(16.dp),
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = foundTeamName ?: "",
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 18.sp
-                                )
-                                Text(
-                                    text = "Team ID: $teamId",
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    fontSize = 14.sp
+                                    text = errorMessage
+                                        ?: "Team not found. Check the ID and try again.",
+                                    color = MaterialTheme.colorScheme.error
                                 )
                             }
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(24.dp))
+                    else -> {}
 
-                    PrimaryButton(
-                        onClick = {
-                            viewModel.joinTeam(teamId)
-                        },
-                        text = "Join Team",
-                        shape = MaterialTheme.shapes.medium,
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Purple,
-                            contentColor = Color.White
-                        ),
-                        modifier = Modifier
-                            .fillMaxWidth(0.75f)
-                    )
-                } else if (errorMessage != null) {
-                    Card(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 16.dp),
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.errorContainer
-                        )
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(16.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = errorMessage
-                                    ?: "Team not found. Check the ID and try again.",
-                                color = MaterialTheme.colorScheme.error
-                            )
-                        }
-                    }
-                } else {
-                    Box(
-                        modifier = Modifier
-                            .size(200.dp)
-                            .padding(top = 24.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.Filled.Group,
-                            contentDescription = "Team",
-                            tint = Purple,
-                            modifier = Modifier.size(80.dp)
-                        )
-                    }
-
-                    Text(
-                        text = "Enter a Team ID to get started",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(top = 16.dp)
-                    )
                 }
             }
         }

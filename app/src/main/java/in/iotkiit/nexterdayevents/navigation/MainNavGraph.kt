@@ -14,6 +14,7 @@ import `in`.iotkiit.nexterdayevents.view.screens.EventListScreen
 import `in`.iotkiit.nexterdayevents.view.screens.JoinTeamScreen
 import `in`.iotkiit.nexterdayevents.view.screens.ParticipantFormScreen
 import `in`.iotkiit.nexterdayevents.view.screens.ProfileScreen
+import `in`.iotkiit.nexterdayevents.view.screens.TeamDetailScreen
 
 fun NavGraphBuilder.mainNavGraph(navController: NavController) {
 
@@ -50,16 +51,27 @@ fun NavGraphBuilder.mainNavGraph(navController: NavController) {
                     )
             }
         }
-        composable(Screen.CreateTeam.route){
+        composable(Screen.CreateTeam.route) {
             CreateTeamScreen(
                 navController = navController
             )
         }
-        composable(Screen.JoinTeam.route){
+        composable(Screen.JoinTeam.route) {
             JoinTeamScreen(
                 navController = navController
             )
         }
+        composable(Screen.TeamDetails.route) { backStackEntry ->
+            backStackEntry.arguments?.getString("eventID").let {
+                if (it != null)
+                    TeamDetailScreen(
+                        navController = navController,
+                        eventId = it,
+                        teamId = it
+                    )
+            }
+        }
+
 
         composable(Screen.Profile.route) {
             ProfileScreen(
