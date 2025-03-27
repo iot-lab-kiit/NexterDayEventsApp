@@ -1,9 +1,11 @@
 package `in`.iotkiit.nexterdayevents.view.screens
 
 import android.widget.Toast
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -46,34 +48,45 @@ import com.airbnb.lottie.compose.LottieCompositionSpec
 import com.airbnb.lottie.compose.LottieConstants
 import com.airbnb.lottie.compose.rememberLottieComposition
 import `in`.iotkiit.nexterdayevents.R
+import `in`.iotkiit.nexterdayevents.navigation.Screen
 import `in`.iotkiit.nexterdayevents.state.UiState
 import `in`.iotkiit.nexterdayevents.ui.theme.Purple
 import `in`.iotkiit.nexterdayevents.view.components.core.PrimaryButton
 import `in`.iotkiit.nexterdayevents.view.components.core.TopBar
 import `in`.iotkiit.nexterdayevents.view.components.profile.CustomTextField
 import `in`.iotkiit.nexterdayevents.view.components.team.TeamMemberItem
+import `in`.iotkiit.nexterdayevents.vm.EventsFetchViewModel
 import `in`.iotkiit.nexterdayevents.vm.TeamViewModel
 
 @Composable
 fun CreateTeamScreen(
     navController: NavController,
-    eventId: String = "",
-    viewModel: TeamViewModel = hiltViewModel()
+    eventId: String,
+    TeamViewModel: TeamViewModel = hiltViewModel(),
+    EventFetchViewModel: EventsFetchViewModel = hiltViewModel()
 ) {
     val teamMembers = remember { mutableStateOf(mutableListOf("")) }
     var teamName by remember { mutableStateOf("") }
 
     val context = LocalContext.current
-
+    val eventState = EventFetchViewModel.eventById.collectAsState().value
+    val maxTeamSize = remember(eventState){
+        when (eventState){
+            is UiState.Success ->{
+                (eventState as UiState.Success).data.data!!.maxTeamSize
+            }
+            else -> Int.MAX_VALUE
+        }
+    }
     val loadingLottie by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.loading))
-
-    val createTeamState by viewModel.createTeamState.collectAsState()
+    val createTeamState by TeamViewModel.createTeamState.collectAsState()
 
     LaunchedEffect(createTeamState) {
         when (createTeamState) {
             is UiState.Success -> {
                 Toast.makeText(context, "Team created successfully!", Toast.LENGTH_SHORT).show()
                 // TODO: Navigate logic
+                navController.navigate(Screen.EventDetail.route)
             }
 
             is UiState.Failed -> {
@@ -109,17 +122,25 @@ fun CreateTeamScreen(
         floatingActionButton = {
             FloatingActionButton(
                 onClick = {
-                    val currentMembers = teamMembers.value.toMutableList()
-                    currentMembers.add("")
-                    teamMembers.value = currentMembers
+                    if(teamMembers.value.size < (maxTeamSize - 1)){
+                        val currentMembers = teamMembers.value.toMutableList()
+                        currentMembers.add("")
+                        teamMembers.value = currentMembers
+                    }else {
+                        Toast.makeText(
+                            context,
+                            "Maximum team size reached ($maxTeamSize members)",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
                 },
                 modifier = Modifier.padding(bottom = 128.dp),
-                containerColor = Purple
+                containerColor = Purple,
             ) {
                 Icon(
                     imageVector = Icons.Filled.Add,
                     contentDescription = "Add Member",
-                    tint = Color.White
+                    tint = if (teamMembers.value.size < maxTeamSize) Color.White else Color.DarkGray
                 )
             }
         }
@@ -158,7 +179,17 @@ fun CreateTeamScreen(
                                 .fillMaxWidth()
                                 .padding(bottom = 16.dp)
                         )
-
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.Center
+                        ) {
+                            ClickableTextWithNavigation(
+                                text = "Already have a team? Join instead",
+                                navController = navController,
+                                destination = Screen.JoinTeam.route,
+                                modifier = Modifier.padding(bottom = 16.dp)
+                            )
+                        }
                         Divider(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -234,17 +265,8 @@ fun CreateTeamScreen(
                             }
 
                             val validEmails = teamMembers.value.filter { it.isNotBlank() }
-
-                            if (validEmails.isEmpty()) {
-                                Toast.makeText(
-                                    context,
-                                    "Please add at least one team member",
-                                    Toast.LENGTH_SHORT
-                                ).show()
-                            }
-
                             if (eventId.isNotBlank()) {
-                                viewModel.createTeam(
+                                TeamViewModel.createTeam(
                                     name = teamName,
                                     invitedMember = validEmails,
                                     id = eventId
@@ -269,4 +291,22 @@ fun CreateTeamScreen(
             }
         }
     }
+}
+@Composable
+fun ClickableTextWithNavigation(
+    text: String,
+    navController: NavController,
+    destination: String,
+    modifier: Modifier = Modifier
+) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodyMedium.copy(
+            color = Purple,
+            fontWeight = FontWeight.Medium
+        ),
+        modifier = modifier.clickable {
+            navController.navigate(destination)
+        },
+    )
 }

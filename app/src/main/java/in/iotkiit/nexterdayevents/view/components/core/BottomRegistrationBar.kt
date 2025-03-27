@@ -8,9 +8,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -79,5 +82,41 @@ fun BottomRegistrationBar(
                 showIcon = isTeam
             )
         }
+    }
+}
+@Composable
+fun BottomTeamButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Button(
+        onClick = onClick,
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(16.dp),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = Purple // Your theme color
+        )
+    ) {
+        Text("View Team Details")
+    }
+}
+
+@Composable
+fun BottomRegisteredButton(
+    modifier: Modifier = Modifier
+) {
+    Button(
+        onClick = {},
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(16.dp),
+        enabled = false,
+        colors = ButtonDefaults.buttonColors(
+            disabledContainerColor = Color.Gray,
+            disabledContentColor = Color.White
+        )
+    ) {
+        Text("Already Registered")
     }
 }

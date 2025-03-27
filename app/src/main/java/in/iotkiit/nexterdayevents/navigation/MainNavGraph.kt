@@ -51,10 +51,20 @@ fun NavGraphBuilder.mainNavGraph(navController: NavController) {
                     )
             }
         }
-        composable(Screen.CreateTeam.route) {
-            CreateTeamScreen(
-                navController = navController
+        composable(
+            route = Screen.CreateTeam.route,
+            arguments = listOf(
+                navArgument("eventID") {
+                    type = NavType.StringType
+                }
             )
+        ) { backStackEntry ->
+            backStackEntry.arguments?.getString("eventID")?.let { eventId ->
+                CreateTeamScreen(
+                    navController = navController,
+                    eventId = eventId
+                )
+            }
         }
         composable(Screen.JoinTeam.route) {
             JoinTeamScreen(
@@ -71,8 +81,6 @@ fun NavGraphBuilder.mainNavGraph(navController: NavController) {
                     )
             }
         }
-
-
         composable(Screen.Profile.route) {
             ProfileScreen(
                 navController = navController,

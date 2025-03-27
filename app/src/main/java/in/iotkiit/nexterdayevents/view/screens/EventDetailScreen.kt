@@ -44,7 +44,9 @@ import `in`.iotkiit.nexterdayevents.R
 import `in`.iotkiit.nexterdayevents.navigation.Screen
 import `in`.iotkiit.nexterdayevents.state.UiState
 import `in`.iotkiit.nexterdayevents.ui.theme.DarkBlack
+import `in`.iotkiit.nexterdayevents.view.components.core.BottomRegisteredButton
 import `in`.iotkiit.nexterdayevents.view.components.core.BottomRegistrationBar
+import `in`.iotkiit.nexterdayevents.view.components.core.BottomTeamButton
 import `in`.iotkiit.nexterdayevents.view.components.core.TopBar
 import `in`.iotkiit.nexterdayevents.view.components.detail.EventDetailLoading
 import `in`.iotkiit.nexterdayevents.view.util.DateTimeUtil
@@ -195,23 +197,69 @@ fun EventDetailScreen(
                         }, title = event!!.name
                     )
                 },
-
                 bottomBar = {
-                    BottomRegistrationBar(
-                        price = event!!.price,
-                        status = event.joined,
-                        onRegisterClick = {
-                            if (event.paid) event.registrationUrl?.let {
-                                LinkHandler().handleAction(
-                                    LinkMethod.WEBSITE, it, context, view
+                    when {
+                        // User is already registered
+                        event!!.joined -> {
+                            if (event.maxTeamSize > 1) {
+                                BottomTeamButton(
+                                    onClick = {
+                                        navController.navigate(
+                                            Screen.TeamDetails.route.replace(
+                                                "{eventID}",
+                                                eventId
+                                            )
+                                        )
+                                    }
                                 )
+                            } else {
+                                // Show disabled "Registered" button for solo events
+                                BottomRegisteredButton()
                             }
-                            else {
-                                LinkHandler().performHapticFeedback(view)
-                                eventsFetchViewModel.joinEvent(eventId, name)
+                        }
+                        // User not registered yet
+                        else -> {
+                            if (event.paid) {
+                                // Paid event - redirect to payment
+                                BottomRegistrationBar(
+                                    price = event.price,
+                                    status = event.joined,
+                                    onRegisterClick = {
+                                        event.registrationUrl?.let { url ->
+                                            LinkHandler().handleAction(
+                                                LinkMethod.WEBSITE, url, context, view
+                                            )
+                                        }
+                                    }
+                                )
+                            } else {
+                                // Free event
+                                if (event.maxTeamSize > 1) {
+                                    // Team event
+                                    BottomRegistrationBar(
+                                        price = 0.0,
+                                        status = event.joined,
+                                        onRegisterClick = {
+                                            LinkHandler().performHapticFeedback(view)
+                                            navController.navigate("create-team/${eventId}")
+                                        }
+                                    )
+                                } else {
+                                    // Solo event
+                                    BottomRegistrationBar(
+                                        price = 0.0,
+                                        status = event.joined,
+                                        onRegisterClick = {
+                                            LinkHandler().performHapticFeedback(view)
+                                            eventsFetchViewModel.joinEvent(eventId, name)
+                                        }
+                                    )
+                                }
                             }
-                        })
-                }) { innerPadding ->
+                        }
+                    }
+
+                        }) { innerPadding ->
                 Surface(
                     modifier = Modifier.padding(innerPadding)
                 ) {
