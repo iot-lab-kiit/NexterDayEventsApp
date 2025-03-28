@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -30,6 +31,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -40,6 +42,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
@@ -65,19 +70,30 @@ fun CreateTeamScreen(
     TeamViewModel: TeamViewModel = hiltViewModel(),
     EventFetchViewModel: EventsFetchViewModel = hiltViewModel()
 ) {
-    val teamMembers = remember { mutableStateOf(mutableListOf("")) }
+    val teamMembers = remember { mutableStateOf(mutableListOf<String>()) }
     var teamName by remember { mutableStateOf("") }
-
     val context = LocalContext.current
+    LaunchedEffect(eventId) {
+        EventFetchViewModel.getEventById(eventId)
+    }
     val eventState = EventFetchViewModel.eventById.collectAsState().value
-    val maxTeamSize = remember(eventState){
-        when (eventState){
-            is UiState.Success ->{
-                (eventState as UiState.Success).data.data!!.maxTeamSize
+    val currentTeamSize = 1 + teamMembers.value.size
+    val maxTeamSize = remember(eventState) {
+        when (eventState) {
+            is UiState.Success -> {
+                // Add debug logging to verify the data structure
+                println("Event data: ${eventState.data.data}")
+                eventState.data.data?.maxTeamSize ?: 4
             }
-            else -> Int.MAX_VALUE
+            is UiState.Loading -> 4 // Default while loading
+            is UiState.Failed -> {
+                println("Error fetching event: ${eventState.message}")
+                4 // Default on error
+            }
+            else -> 4
         }
     }
+
     val loadingLottie by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.loading))
     val createTeamState by TeamViewModel.createTeamState.collectAsState()
 
@@ -86,7 +102,7 @@ fun CreateTeamScreen(
             is UiState.Success -> {
                 Toast.makeText(context, "Team created successfully!", Toast.LENGTH_SHORT).show()
                 // TODO: Navigate logic
-                navController.navigate(Screen.EventDetail.route)
+                navController.navigate(Screen.TeamDetails.route)
             }
 
             is UiState.Failed -> {
@@ -96,7 +112,6 @@ fun CreateTeamScreen(
                     Toast.LENGTH_SHORT
                 ).show()
             }
-
             else -> Unit
         }
     }
@@ -122,25 +137,23 @@ fun CreateTeamScreen(
         floatingActionButton = {
             FloatingActionButton(
                 onClick = {
-                    if(teamMembers.value.size < (maxTeamSize - 1)){
-                        val currentMembers = teamMembers.value.toMutableList()
-                        currentMembers.add("")
-                        teamMembers.value = currentMembers
-                    }else {
+                    if (currentTeamSize < maxTeamSize) {
+                        teamMembers.value = teamMembers.value.toMutableList().apply { add("") }
+                    } else {
                         Toast.makeText(
                             context,
-                            "Maximum team size reached ($maxTeamSize members)",
+                            "Team is full ($maxTeamSize members including you)",
                             Toast.LENGTH_SHORT
                         ).show()
                     }
                 },
                 modifier = Modifier.padding(bottom = 128.dp),
-                containerColor = Purple,
+                containerColor = if (currentTeamSize < maxTeamSize) Purple else Color.LightGray
             ) {
                 Icon(
                     imageVector = Icons.Filled.Add,
                     contentDescription = "Add Member",
-                    tint = if (teamMembers.value.size < maxTeamSize) Color.White else Color.DarkGray
+                    tint = if (teamMembers.value.size < maxTeamSize) Color.White else Color.Gray
                 )
             }
         }
@@ -167,18 +180,21 @@ fun CreateTeamScreen(
                             fontWeight = FontWeight.Bold,
                             modifier = Modifier.padding(bottom = 8.dp)
                         )
-
+                        Spacer(modifier = Modifier.height(5.dp))
                         CustomTextField(
                             value = teamName,
                             onValueChange = { teamName = it },
                             label = "Team Name",
-                            trailingIcon = null,
-                            readOnly = false,
-                            keyboardOptions = KeyboardOptions.Default,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(bottom = 16.dp)
+                                .padding(bottom = 16.dp),
+                            keyboardOptions = KeyboardOptions(
+                                capitalization = KeyboardCapitalization.Words,  // Capitalize each word
+                                keyboardType = KeyboardType.Text,               // Text input
+                                imeAction = ImeAction.Done                      // Done action
+                            )
                         )
+
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.Center
@@ -190,18 +206,20 @@ fun CreateTeamScreen(
                                 modifier = Modifier.padding(bottom = 16.dp)
                             )
                         }
+
                         Divider(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(vertical = 8.dp),
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f)
+                                .padding(vertical = 8.dp)
                         )
 
                         Text(
-                            text = "Team Members",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(vertical = 8.dp)
+                            text = "Members: $currentTeamSize/$maxTeamSize",
+                            color = when {
+                                currentTeamSize >= maxTeamSize -> MaterialTheme.colorScheme.error
+                                else -> MaterialTheme.colorScheme.onSurface
+                            },
+                            modifier = Modifier.padding(8.dp)
                         )
                     }
                 }
@@ -210,31 +228,21 @@ fun CreateTeamScreen(
                     TeamMemberItem(
                         email = email,
                         onEmailChange = { newEmail ->
-                            val currentMembers = teamMembers.value.toMutableList()
-                            val index = currentMembers.indexOf(email)
-                            if (index != -1) {
-                                currentMembers[index] = newEmail
-                                teamMembers.value = currentMembers
+                            val updated = teamMembers.value.toMutableList().apply {
+                                set(indexOf(email), newEmail)
                             }
+                            teamMembers.value = updated
                         },
                         onDelete = {
-                            val currentMembers = teamMembers.value.toMutableList()
-                            if (currentMembers.size > 1) {
-                                currentMembers.remove(email)
-                                teamMembers.value = currentMembers
-                            } else {
-                                Toast.makeText(
-                                    context,
-                                    "At least one team member is required",
-                                    Toast.LENGTH_SHORT
-                                ).show()
-                            }
+                            val updated = teamMembers.value.toMutableList().apply { remove(email) }
+                            teamMembers.value = updated
                         }
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                 }
             }
 
+            // Loading overlay (outside LazyColumn)
             if (createTeamState is UiState.Loading) {
                 Column(
                     modifier = Modifier.fillMaxSize(),
@@ -244,69 +252,63 @@ fun CreateTeamScreen(
                     LottieAnimation(
                         composition = loadingLottie,
                         modifier = Modifier.size(180.dp),
-                        contentScale = ContentScale.Fit,
                         iterations = LottieConstants.IterateForever
                     )
                 }
-            } else {
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .padding(bottom = 64.dp)
-                ) {
-                    PrimaryButton(
-                        onClick = {
-                            if (teamName.isBlank()) {
-                                Toast.makeText(
-                                    context,
-                                    "Please enter a team name",
-                                    Toast.LENGTH_SHORT
-                                ).show()
-                            }
+            }
 
-                            val validEmails = teamMembers.value.filter { it.isNotBlank() }
-                            if (eventId.isNotBlank()) {
+            // Submit button (outside LazyColumn)
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = 64.dp)
+            ) {
+                PrimaryButton(
+                    onClick = {
+                        when {
+                            teamName.isBlank() -> {
+                                Toast.makeText(context, "Please enter team name", Toast.LENGTH_SHORT).show()
+                            }
+                            teamMembers.value.any { it.isBlank() } -> {
+                                Toast.makeText(context, "All emails must be valid", Toast.LENGTH_SHORT).show()
+                            }
+                            else -> {
                                 TeamViewModel.createTeam(
                                     name = teamName,
-                                    invitedMember = validEmails,
+                                    invitedMember = teamMembers.value.filter { it.isNotBlank() },
                                     id = eventId
                                 )
-                            } else {
-                                Toast.makeText(context, "Event ID is missing", Toast.LENGTH_SHORT)
-                                    .show()
                             }
-                        },
-                        text = "Submit",
-                        shape = MaterialTheme.shapes.medium,
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Purple,
-                            contentColor = Color.White,
-                            disabledContainerColor = Color.Gray,
-                            disabledContentColor = Color.Black
-                        ),
-                        modifier = Modifier
-                            .fillMaxWidth(0.75f)
-                    )
-                }
+                        }
+                    },
+                    text = "Submit",
+                    modifier = Modifier.fillMaxWidth(0.75f),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = `in`.iotkiit.nexterdayevents.ui.theme.Purple,
+                        contentColor = Color.White
+                    ),
+                    shape = RoundedCornerShape(12.dp)
+                )
             }
         }
     }
 }
-@Composable
-fun ClickableTextWithNavigation(
-    text: String,
-    navController: NavController,
-    destination: String,
-    modifier: Modifier = Modifier
-) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.bodyMedium.copy(
-            color = Purple,
-            fontWeight = FontWeight.Medium
-        ),
-        modifier = modifier.clickable {
-            navController.navigate(destination)
-        },
-    )
-}
+
+    @Composable
+    fun ClickableTextWithNavigation(
+        text: String,
+        navController: NavController,
+        destination: String,
+        modifier: Modifier = Modifier
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.bodyMedium.copy(
+                color = Purple,
+                fontWeight = FontWeight.Medium
+            ),
+            modifier = modifier.clickable {
+                navController.navigate(destination)
+            },
+        )
+    }

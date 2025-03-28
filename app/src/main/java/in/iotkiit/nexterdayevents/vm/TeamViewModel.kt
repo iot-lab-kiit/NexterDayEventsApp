@@ -37,8 +37,31 @@ class TeamViewModel @Inject constructor(
         MutableStateFlow(UiState.Idle)
     val updateTeamNameState = _updateTeamNameState.asStateFlow()
 
-    private fun validatePersonalEmail(personalEmail: String) {
-        // TODO: Add Validate Email ID logic
+    private fun validatePersonalEmail(personalEmail: String): Boolean {
+        if (personalEmail.isBlank()) {
+            return false
+        }
+        // Basic email pattern validation
+        val emailRegex = Regex(
+            "^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\$"
+        )
+        if (!personalEmail.matches(emailRegex)) {
+            return false
+        }
+        val disposableDomains = listOf(
+            "mailinator.com", "tempmail.com", "guerrillamail.com",
+            "10minutemail.com", "throwawaymail.com", "fakeinbox.com"
+        )
+        val domain = personalEmail.substringAfterLast('@').lowercase()
+        if (disposableDomains.any { domain == it }) {
+            return false
+        }
+        val validTlds = listOf("com", "org", "net", "edu", "gov", "in", "co", "io")
+        val tld = domain.substringAfterLast('.', "")
+        if (tld.isEmpty() || !validTlds.contains(tld)) {
+            return false
+        }
+        return true
     }
 
     private val _isRefreshing = MutableStateFlow(false)
