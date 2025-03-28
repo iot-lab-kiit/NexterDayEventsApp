@@ -35,6 +35,7 @@ import `in`.iotkiit.nexterdayevents.state.UiState
 import `in`.iotkiit.nexterdayevents.ui.theme.metropolisFamily
 import `in`.iotkiit.nexterdayevents.view.components.core.TopBar
 import `in`.iotkiit.nexterdayevents.view.components.team.TeamMemberCard
+import `in`.iotkiit.nexterdayevents.vm.EventsFetchViewModel
 import `in`.iotkiit.nexterdayevents.vm.TeamViewModel
 
 @Composable
@@ -42,15 +43,17 @@ fun TeamDetailScreen(
     navController: NavController,
     eventId: String,
     teamId: String,
-    viewModel: TeamViewModel = hiltViewModel()
+    TeamViewModel: TeamViewModel = hiltViewModel(),
+    EventFetchViewModel: EventsFetchViewModel = hiltViewModel()
 ) {
-    val teamState = viewModel.getTeamState.collectAsState().value
+    val teamState = TeamViewModel.getTeamState.collectAsState().value
+    val eventState = EventFetchViewModel.eventById.collectAsState().value
 
     val loadingLottie by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.loading))
 
     when (teamState) {
         is UiState.Idle -> {
-            viewModel.getTeam(teamId)
+            TeamViewModel.getTeam(teamId)
         }
 
         is UiState.Loading -> {
@@ -79,7 +82,7 @@ fun TeamDetailScreen(
                         modifier = Modifier,
                         navigationIcon = {
                             IconButton(onClick = {
-                                // TODO: Navigate back to the previous screen
+                                navController.navigateUp()
                             }) {
                                 Icon(
                                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
@@ -90,6 +93,7 @@ fun TeamDetailScreen(
                     )
                 },
             ) { innerPadding ->
+
                 LazyColumn(
                     modifier = Modifier
                         .padding(innerPadding)
