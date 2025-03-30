@@ -41,13 +41,13 @@ import `in`.iotkiit.nexterdayevents.vm.TeamViewModel
 @Composable
 fun TeamDetailScreen(
     navController: NavController,
-    eventId: String,
     teamId: String,
     TeamViewModel: TeamViewModel = hiltViewModel(),
-    EventFetchViewModel: EventsFetchViewModel = hiltViewModel()
+    eventFetchViewModel: EventsFetchViewModel = hiltViewModel(),
+    isLeader : Boolean
 ) {
     val teamState = TeamViewModel.getTeamState.collectAsState().value
-    val eventState = EventFetchViewModel.eventById.collectAsState().value
+    val eventState = eventFetchViewModel.eventById.collectAsState().value
 
     val loadingLottie by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.loading))
 
@@ -102,13 +102,14 @@ fun TeamDetailScreen(
                     verticalArrangement = Arrangement.Center
                 ) {
                     item {
-                        teamState.data.data!!.members
-                            .sortedBy { it.createdAt }
-                            .forEach { member ->
-                                TeamMemberCard(
-                                    member = member
-                                )
+                        teamState.data.data?.members?.let { members ->
+                            members.sortedBy { it.createdAt }.forEach { member ->
+                                TeamMemberCard(member = member)
                             }
+                        } ?: run {
+                            // Show empty state or error
+                            Text("No members found")
+                        }
                     }
 
                 }

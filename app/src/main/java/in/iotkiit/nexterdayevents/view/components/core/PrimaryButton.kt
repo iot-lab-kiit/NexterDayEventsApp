@@ -27,9 +27,7 @@ fun PrimaryButton(
     shape: Shape,
     colors: ButtonColors,
     onClick: () -> Unit = {},
-    enabled: Boolean = true,
-    showIcon: Boolean = false,
-    icon: ImageVector = Icons.AutoMirrored.Filled.ArrowForward
+    enabled: Boolean = true
 ) {
     Button(
         shape = shape,
@@ -38,10 +36,6 @@ fun PrimaryButton(
         onClick = onClick,
         enabled = enabled
     ) {
-        Row(
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
             Text(
                 text = text,
                 modifier = Modifier.padding(
@@ -53,13 +47,5 @@ fun PrimaryButton(
                 fontWeight = FontWeight.SemiBold,
                 fontFamily = metropolisFamily
             )
-            if (showIcon) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null
-                )
-            }
         }
-
     }
-}

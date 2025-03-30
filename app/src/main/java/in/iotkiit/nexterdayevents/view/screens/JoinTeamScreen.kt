@@ -63,7 +63,8 @@ import `in`.iotkiit.nexterdayevents.vm.TeamViewModel
 @Composable
 fun JoinTeamScreen(
     navController: NavController,
-    viewModel: TeamViewModel = hiltViewModel()
+    viewModel: TeamViewModel = hiltViewModel(),
+    paid: Boolean
 ) {
     val context = LocalContext.current
 

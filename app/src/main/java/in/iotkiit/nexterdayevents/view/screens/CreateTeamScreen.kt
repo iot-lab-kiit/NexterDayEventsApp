@@ -31,7 +31,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -39,7 +38,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -53,6 +51,9 @@ import com.airbnb.lottie.compose.LottieCompositionSpec
 import com.airbnb.lottie.compose.LottieConstants
 import com.airbnb.lottie.compose.rememberLottieComposition
 import `in`.iotkiit.nexterdayevents.R
+import `in`.iotkiit.nexterdayevents.data.model.CustomResponse
+import `in`.iotkiit.nexterdayevents.data.model.Event
+import `in`.iotkiit.nexterdayevents.data.model.GetTeamResponse
 import `in`.iotkiit.nexterdayevents.navigation.Screen
 import `in`.iotkiit.nexterdayevents.state.UiState
 import `in`.iotkiit.nexterdayevents.ui.theme.Purple
@@ -67,28 +68,39 @@ import `in`.iotkiit.nexterdayevents.vm.TeamViewModel
 fun CreateTeamScreen(
     navController: NavController,
     eventId: String,
-    TeamViewModel: TeamViewModel = hiltViewModel(),
-    EventFetchViewModel: EventsFetchViewModel = hiltViewModel(),
-    maxTeamSize: Int
+    teamViewModel: TeamViewModel = hiltViewModel(),
+    eventFetchViewModel: EventsFetchViewModel = hiltViewModel(),
+    maxTeamSize: Int,
+    paid : Boolean
 ) {
     val teamMembers = remember { mutableStateOf(mutableListOf<String>()) }
     var teamName by remember { mutableStateOf("") }
     val context = LocalContext.current
     LaunchedEffect(eventId) {
-        EventFetchViewModel.getEventById(eventId)
+        eventFetchViewModel.getEventById(eventId)
     }
-    val eventState = EventFetchViewModel.eventById.collectAsState().value
+    val eventState = eventFetchViewModel.eventById.collectAsState().value
+    val isLeader = when (eventState) {
+        is UiState.Success -> eventState.data.data?.isLeader ?: false
+        else -> false
+    }
     val currentTeamSize = 1 + teamMembers.value.size
 
     val loadingLottie by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.loading))
-    val createTeamState by TeamViewModel.createTeamState.collectAsState()
+    val createTeamState by teamViewModel.createTeamState.collectAsState()
+
 
     LaunchedEffect(createTeamState) {
         when (createTeamState) {
             is UiState.Success -> {
                 Toast.makeText(context, "Team created successfully!", Toast.LENGTH_SHORT).show()
                 // TODO: Navigate logic
-                navController.navigate(Screen.TeamDetails.route)
+                val teamId = (createTeamState as UiState.Success<CustomResponse<GetTeamResponse>>).data.data?.id
+                if (teamId != null) {
+                    navController.navigate("${Screen.TeamDetails.route}/$teamId/$isLeader")
+                } else {
+                    Toast.makeText(context, "Failed to get team ID", Toast.LENGTH_SHORT).show()
+                }
             }
 
             is UiState.Failed -> {
@@ -259,7 +271,7 @@ fun CreateTeamScreen(
                                 Toast.makeText(context, "All emails must be valid", Toast.LENGTH_SHORT).show()
                             }
                             else -> {
-                                TeamViewModel.createTeam(
+                                teamViewModel.createTeam(
                                     name = teamName,
                                     invitedMember = teamMembers.value.filter { it.isNotBlank() },
                                     id = eventId

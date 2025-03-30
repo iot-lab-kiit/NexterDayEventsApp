@@ -29,7 +29,6 @@ import `in`.iotkiit.nexterdayevents.view.util.toCurrencyStringWithRupee
 @Composable
 fun BottomRegistrationBar(
     price: Double,
-    isTeam: Boolean = false,
     onRegisterClick: () -> Unit,
     modifier: Modifier = Modifier,
     status: Boolean
@@ -78,45 +77,8 @@ fun BottomRegistrationBar(
                     disabledContentColor = White
                 ),
                 enabled = !status,
-                onClick = onRegisterClick,
-                showIcon = isTeam
+                onClick = onRegisterClick
             )
         }
-    }
-}
-@Composable
-fun BottomTeamButton(
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Button(
-        onClick = onClick,
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(16.dp),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = Purple // Your theme color
-        )
-    ) {
-        Text("View Team Details")
-    }
-}
-
-@Composable
-fun BottomRegisteredButton(
-    modifier: Modifier = Modifier
-) {
-    Button(
-        onClick = {},
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(16.dp),
-        enabled = false,
-        colors = ButtonDefaults.buttonColors(
-            disabledContainerColor = Color.Gray,
-            disabledContentColor = Color.White
-        )
-    ) {
-        Text("Already Registered")
     }
 }
