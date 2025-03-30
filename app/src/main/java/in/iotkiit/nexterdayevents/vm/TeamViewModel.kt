@@ -48,7 +48,7 @@ class TeamViewModel @Inject constructor(
                 val idToken = authRepo.getIdToken()
                 if (idToken == "No Token Found") {
                     Log.e("TeamViewModel", "User not authenticated")
-                    _getTeamState.value = UiState.Failed("User not authenticated")
+                    _getTeamIdState.value = UiState.Failed("User not authenticated")
                     return@launch
                 }
 
