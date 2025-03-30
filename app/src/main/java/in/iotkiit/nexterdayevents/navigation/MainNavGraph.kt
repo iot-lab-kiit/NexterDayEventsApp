@@ -54,15 +54,18 @@ fun NavGraphBuilder.mainNavGraph(navController: NavController) {
         composable(
             route = Screen.CreateTeam.route,
             arguments = listOf(
-                navArgument("eventID") {
-                    type = NavType.StringType
-                }
+                navArgument("eventID") { type = NavType.StringType },
+                navArgument("maxTeamSize") { type = NavType.IntType }
             )
         ) { backStackEntry ->
-            backStackEntry.arguments?.getString("eventID")?.let { eventId ->
+            val eventId = backStackEntry.arguments?.getString("eventID")
+            val maxTeamSize = backStackEntry.arguments?.getInt("maxTeamSize")
+
+            if (eventId != null && maxTeamSize != null) {
                 CreateTeamScreen(
                     navController = navController,
-                    eventId = eventId
+                    eventId = eventId,
+                    maxTeamSize = maxTeamSize
                 )
             }
         }

@@ -1,8 +1,8 @@
 package `in`.iotkiit.nexterdayevents.data.remote
 
 import `in`.iotkiit.nexterdayevents.data.model.CreateTeamBody
-import `in`.iotkiit.nexterdayevents.data.model.CreateTeamResponse
 import `in`.iotkiit.nexterdayevents.data.model.CustomResponse
+import `in`.iotkiit.nexterdayevents.data.model.GetTeamIdResponse
 import `in`.iotkiit.nexterdayevents.data.model.GetTeamResponse
 import retrofit2.http.Body
 import retrofit2.http.GET
@@ -16,13 +16,19 @@ interface TeamApi {
         @Header("Authorization") accessToken: String,
         @Body createTeamBody: CreateTeamBody,
         @Path("id") id: String,
-    ): CustomResponse<CreateTeamResponse>
+    ): CustomResponse<GetTeamResponse>
 
     @GET("events/participants/team/{id}") // id = TeamId
     suspend fun getTeam(
         @Header("Authorization") accessToken: String,
         @Path("id") id: String,
     ): CustomResponse<GetTeamResponse>
+
+    @GET("events/participants/teamId/{eventId}")
+    suspend fun getTeamId(
+        @Header("Authorization") accessToken: String,
+        @Path("eventId") eventId: String
+    ): CustomResponse<GetTeamIdResponse>
 
     @POST("events/participants/team/updateName/{id}") // id = TeamId
     suspend fun updateTeamName(

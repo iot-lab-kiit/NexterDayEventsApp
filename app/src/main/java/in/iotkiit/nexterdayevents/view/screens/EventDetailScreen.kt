@@ -80,6 +80,7 @@ fun EventDetailScreen(
     val joinEventState = eventsFetchViewModel.joinEventState.collectAsState().value
 
     val eventState = eventsFetchViewModel.eventById.collectAsState().value
+    val 
 
     val loadingLottie by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.loading))
     val noInternetLottie by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.internet_error_anim))
@@ -213,7 +214,6 @@ fun EventDetailScreen(
                                     }
                                 )
                             } else {
-                                // Show disabled "Registered" button for solo events
                                 BottomRegisteredButton()
                             }
                         }
@@ -241,7 +241,7 @@ fun EventDetailScreen(
                                         status = event.joined,
                                         onRegisterClick = {
                                             LinkHandler().performHapticFeedback(view)
-                                            navController.navigate("create-team/${eventId}")
+                                            navController.navigate("create-team/${eventId}/${event.maxTeamSize}")
                                         }
                                     )
                                 } else {

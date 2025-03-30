@@ -68,7 +68,8 @@ fun CreateTeamScreen(
     navController: NavController,
     eventId: String,
     TeamViewModel: TeamViewModel = hiltViewModel(),
-    EventFetchViewModel: EventsFetchViewModel = hiltViewModel()
+    EventFetchViewModel: EventsFetchViewModel = hiltViewModel(),
+    maxTeamSize: Int
 ) {
     val teamMembers = remember { mutableStateOf(mutableListOf<String>()) }
     var teamName by remember { mutableStateOf("") }
@@ -78,21 +79,6 @@ fun CreateTeamScreen(
     }
     val eventState = EventFetchViewModel.eventById.collectAsState().value
     val currentTeamSize = 1 + teamMembers.value.size
-    val maxTeamSize = remember(eventState) {
-        when (eventState) {
-            is UiState.Success -> {
-                // Add debug logging to verify the data structure
-                println("Event data: ${eventState.data.data}")
-                eventState.data.data?.maxTeamSize ?: 4
-            }
-            is UiState.Loading -> 4 // Default while loading
-            is UiState.Failed -> {
-                println("Error fetching event: ${eventState.message}")
-                4 // Default on error
-            }
-            else -> 4
-        }
-    }
 
     val loadingLottie by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.loading))
     val createTeamState by TeamViewModel.createTeamState.collectAsState()
