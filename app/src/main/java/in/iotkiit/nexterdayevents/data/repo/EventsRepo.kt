@@ -5,6 +5,7 @@ import com.google.gson.Gson
 import `in`.iotkiit.nexterdayevents.data.model.CreateTeamBody
 import `in`.iotkiit.nexterdayevents.data.model.CustomResponse
 import `in`.iotkiit.nexterdayevents.data.model.Event
+import `in`.iotkiit.nexterdayevents.data.model.GetTeamResponse
 import `in`.iotkiit.nexterdayevents.data.model.PaginatedData
 import `in`.iotkiit.nexterdayevents.data.remote.EventApi
 import `in`.iotkiit.nexterdayevents.data.remote.TeamApi
@@ -93,7 +94,7 @@ class EventsRepo @Inject constructor(
         eventId: String,
         accessToken: String,
         createTeamBody: CreateTeamBody
-    ): Flow<UiState<CustomResponse<Unit>>> {
+    ): Flow<UiState<CustomResponse<GetTeamResponse>>> {
         return flow {
             try {
                 emit(UiState.Loading)

@@ -11,6 +11,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import `in`.iotkiit.nexterdayevents.data.model.CreateTeamBody
 import `in`.iotkiit.nexterdayevents.data.model.CustomResponse
 import `in`.iotkiit.nexterdayevents.data.model.Event
+import `in`.iotkiit.nexterdayevents.data.model.GetTeamResponse
 import `in`.iotkiit.nexterdayevents.data.model.PaginatedData
 import `in`.iotkiit.nexterdayevents.data.repo.AuthRepo
 import `in`.iotkiit.nexterdayevents.data.repo.EventsPagingSource
@@ -57,7 +58,7 @@ class EventsFetchViewModel @Inject constructor(
         }
     }
 
-    private val _joinEventState: MutableStateFlow<UiState<CustomResponse<Unit>>> =
+    private val _joinEventState: MutableStateFlow<UiState<CustomResponse<GetTeamResponse>>> =
         MutableStateFlow(UiState.Idle)
     val joinEventState = _joinEventState.asStateFlow()
 
