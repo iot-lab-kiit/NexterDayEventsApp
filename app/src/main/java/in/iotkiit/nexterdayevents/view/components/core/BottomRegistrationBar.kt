@@ -30,8 +30,9 @@ import `in`.iotkiit.nexterdayevents.view.util.toCurrencyStringWithRupee
 fun BottomRegistrationBar(
     price: Double,
     onRegisterClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    status: Boolean
+    status: Boolean,
+//    maxTeamSize: Int,
+    modifier: Modifier = Modifier
 ) {
     Surface(
         modifier = modifier

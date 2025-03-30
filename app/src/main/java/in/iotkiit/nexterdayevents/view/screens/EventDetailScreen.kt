@@ -217,8 +217,8 @@ fun EventDetailScreen(
                 bottomBar = {
                     when {
                         // Team Event
-                        event!!.maxTeamSize > 1 -> {
-                            if (teamId != null) {
+                        event.maxTeamSize > 1 -> {
+                            if (teamId == null) {   // Not in a team
                                 Row {
                                     val ticketPriceText =
                                         if (event.price == 0.0) "Free" else event.price.toCurrencyStringWithRupee()

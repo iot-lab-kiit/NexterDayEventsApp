@@ -39,6 +39,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -61,6 +62,8 @@ import `in`.iotkiit.nexterdayevents.view.components.core.PrimaryButton
 import `in`.iotkiit.nexterdayevents.view.components.core.TopBar
 import `in`.iotkiit.nexterdayevents.view.components.profile.CustomTextField
 import `in`.iotkiit.nexterdayevents.view.components.team.TeamMemberItem
+import `in`.iotkiit.nexterdayevents.view.util.LinkHandler
+import `in`.iotkiit.nexterdayevents.view.util.LinkMethod
 import `in`.iotkiit.nexterdayevents.vm.EventsFetchViewModel
 import `in`.iotkiit.nexterdayevents.vm.TeamViewModel
 
@@ -73,6 +76,7 @@ fun CreateTeamScreen(
     maxTeamSize: Int,
     paid : Boolean
 ) {
+    val view = LocalView.current
     val teamMembers = remember { mutableStateOf(mutableListOf<String>()) }
     var teamName by remember { mutableStateOf("") }
     val context = LocalContext.current
@@ -85,24 +89,30 @@ fun CreateTeamScreen(
         else -> false
     }
     val currentTeamSize = 1 + teamMembers.value.size
-
+    val registrationUrl = when(eventState){
+        is UiState.Success -> eventState.data.data?.registrationUrl
+        else -> ""
+    }
     val loadingLottie by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.loading))
     val createTeamState by teamViewModel.createTeamState.collectAsState()
-
-
     LaunchedEffect(createTeamState) {
         when (createTeamState) {
             is UiState.Success -> {
+                if(paid){
+                    registrationUrl?.let { url ->
+                        LinkHandler().handleAction(
+                            LinkMethod.WEBSITE, url, context, view
+                        )
+                    }
+                }
                 Toast.makeText(context, "Team created successfully!", Toast.LENGTH_SHORT).show()
-                // TODO: Navigate logic
                 val teamId = (createTeamState as UiState.Success<CustomResponse<GetTeamResponse>>).data.data?.id
                 if (teamId != null) {
-                    navController.navigate("${Screen.TeamDetails.route}/$teamId/$isLeader")
+                    navController.navigate(Screen.TeamDetails.route + "/$teamId" + "/$isLeader")
                 } else {
                     Toast.makeText(context, "Failed to get team ID", Toast.LENGTH_SHORT).show()
                 }
             }
-
             is UiState.Failed -> {
                 Toast.makeText(
                     context,
