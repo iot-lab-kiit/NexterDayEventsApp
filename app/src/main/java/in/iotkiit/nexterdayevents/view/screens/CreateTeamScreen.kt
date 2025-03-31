@@ -203,18 +203,6 @@ fun CreateTeamScreen(
                             )
                         )
 
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.Center
-                        ) {
-                            ClickableTextWithNavigation(
-                                text = "Already have a team? Join instead",
-                                navController = navController,
-                                destination = Screen.JoinTeam.route,
-                                modifier = Modifier.padding(bottom = 16.dp)
-                            )
-                        }
-
                         Divider(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -301,22 +289,3 @@ fun CreateTeamScreen(
         }
     }
 }
-
-    @Composable
-    fun ClickableTextWithNavigation(
-        text: String,
-        navController: NavController,
-        destination: String,
-        modifier: Modifier = Modifier
-    ) {
-        Text(
-            text = text,
-            style = MaterialTheme.typography.bodyMedium.copy(
-                color = Purple,
-                fontWeight = FontWeight.Medium
-            ),
-            modifier = modifier.clickable {
-                navController.navigate(destination)
-            },
-        )
-    }
