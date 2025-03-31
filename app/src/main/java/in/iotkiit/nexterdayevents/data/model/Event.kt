@@ -45,8 +45,20 @@ data class Event(
     @SerializedName("deadline")
     val deadline: String,
 
-    @SerializedName("participationCount")
-    val participationCount: Int,
+    @SerializedName("maxTeamSize")
+    val maxTeamSize: Int,
+
+    @SerializedName("isOutsideParticipantAllowed")
+    val isOutsideParticipantAllowed: Boolean,
+
+    @SerializedName("tags")
+    val tags: List<String>? = null,
+
+    @SerializedName("teamCount")
+    val teamCount: Int,
+
+    @SerializedName("isApproved")
+    val isApproved: Boolean,
 
     @SerializedName("createdAt")
     val createdAt: String,
@@ -67,5 +79,9 @@ data class Event(
     val joined: Boolean,
 
     @SerializedName("isFavorite")
-    val isFavorite: Boolean
+    val isFavorite: Boolean,
+
+    @SerializedName("isLeader")
+    val isLeader: Boolean
+
 )

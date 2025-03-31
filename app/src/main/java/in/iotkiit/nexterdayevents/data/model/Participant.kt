@@ -29,5 +29,9 @@ data class Participant(
     val createdAt: Date,
 
     @SerializedName("updatedAt")
-    val updatedAt: Date
+    val updatedAt: Date,
+
+    @SerializedName("detail")
+    val detail: ParticipantDetailResponse,
+
 )

@@ -3,27 +3,27 @@ package `in`.iotkiit.nexterdayevents.data.model
 import com.google.gson.annotations.SerializedName
 
 data class GetTeamResponse(
-    @SerializedName("id")
-    val id : String,
+    @SerializedName("id")  // TeamID
+    val id: String,
 
     @SerializedName("name")
-    val name : String,
+    val name: String,
 
     @SerializedName("leaderId")
-    val leaderId  : String,
+    val leaderId: String,
 
     @SerializedName("eventId")
-    val eventId : String,
+    val eventId: String,
 
     @SerializedName("createdAt")
-    val createdAt : String,
+    val createdAt: String,
 
     @SerializedName("updatedAt")
-    val updatedAt : String,
+    val updatedAt: String,
 
     @SerializedName("leader")
-    val leader    : Leader,
+    val leader: Leader,
 
     @SerializedName("members")
-    val members   : List<Members>
+    val members: List<Member>
 )

@@ -6,7 +6,7 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import `in`.iotkiit.nexterdayevents.BuildConfig
-import `in`.iotkiit.nexterdayevents.data.model.TeamApi
+import `in`.iotkiit.nexterdayevents.data.remote.TeamApi
 import `in`.iotkiit.nexterdayevents.data.remote.AuthApi
 import `in`.iotkiit.nexterdayevents.data.remote.EventApi
 import `in`.iotkiit.nexterdayevents.data.remote.ParticipantApi
@@ -72,7 +72,7 @@ object AppModule {
 
     @Singleton
     @Provides
-    fun provideEventsRepository(api: EventApi) = EventsRepo(api)
+    fun provideEventsAndTeamRepository(eventApi: EventApi,teamApi: TeamApi) = EventsRepo(eventApi,teamApi)
 
     @Singleton
     @Provides
