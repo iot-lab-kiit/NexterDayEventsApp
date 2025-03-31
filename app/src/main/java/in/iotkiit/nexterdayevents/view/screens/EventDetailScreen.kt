@@ -70,7 +70,8 @@ fun EventDetailScreen(
 
     val view = LocalView.current
     val participantState = participantViewModel.getProfileState.collectAsState().value
-    val name = if (participantState is UiState.Success) participantState.data.data?.detail ?: "Null" else "Unknown User"
+    val name = if (participantState is UiState.Success) participantState.data.data?.detail
+        ?: "Null" else "Unknown User"
 
     val joinEventState = eventsFetchViewModel.joinEventState.collectAsState().value
 
@@ -210,19 +211,15 @@ fun EventDetailScreen(
                         onViewTeamClick = { teamId, isLeader ->
                             navController.navigate(Screen.TeamDetails.route + "/$teamId" + "/${isLeader}")
                         },
-
-
-
-                        onPaidEventClick = { url ->
+                        onRegisterEventClick = {
+                            LinkHandler().performHapticFeedback(view)
+                            eventsFetchViewModel.joinEvent(eventId, name.toString())
+                        },
+                        onWebsiteRedirectClick = { url ->
                             url.let {
                                 LinkHandler().handleAction(LinkMethod.WEBSITE, it, context, view)
                             }
-                            eventsFetchViewModel.joinEvent(eventId, name.toString())
                         },
-                        onFreeEventClick = {
-                            LinkHandler().performHapticFeedback(view)
-                            eventsFetchViewModel.joinEvent(eventId, name.toString())
-                        }
                     )
                 }) { innerPadding ->
                 Surface(

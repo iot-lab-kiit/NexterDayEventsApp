@@ -11,8 +11,8 @@ fun EventRegistrationBottomBarControl(
     onCreateTeamClick: () -> Unit,
     onJoinTeamClick: () -> Unit,
     onViewTeamClick: (String, Boolean) -> Unit,
-    onPaidEventClick: (String) -> Unit,
-    onFreeEventClick: () -> Unit
+    onRegisterEventClick: () -> Unit,
+    onWebsiteRedirectClick: (String) -> Unit,
 ) {
     // Team or Solo event
     val isTeamEvent = event.maxTeamSize > 1
@@ -22,6 +22,8 @@ fun EventRegistrationBottomBarControl(
 
     // Paid or Free
     val isPaidEvent = event.paid
+
+    // Price
     val price = if (isPaidEvent) event.price else 0.0
 
     BottomRegistrationBar(
@@ -35,12 +37,16 @@ fun EventRegistrationBottomBarControl(
                     onViewTeamClick(teamId, event.isLeader)
 
                 // Solo paid event
-                !isTeamEvent && isPaidEvent ->
-                    onPaidEventClick(event.registrationUrl ?: "")
+                !isTeamEvent && isPaidEvent && !isRegistered ->
+                    onRegisterEventClick()
+
+                // Solo paid event
+                !isTeamEvent && isPaidEvent && isRegistered ->
+                    event.registrationUrl?.let { onWebsiteRedirectClick(it) }
 
                 // Solo free event
-                !isTeamEvent ->
-                    onFreeEventClick()
+                !isTeamEvent && !isPaidEvent ->
+                    onRegisterEventClick()
 
                 else -> { }
             }

@@ -71,7 +71,7 @@ fun BottomRegistrationBar(
                 else -> "Register"
             }
 
-            // Handle Solo Events
+            // Solo Events
             if (maxTeamSize == 1) {
                 PrimaryButton(
                     modifier = Modifier,
@@ -87,7 +87,7 @@ fun BottomRegistrationBar(
                     onClick = onClick
                 )
             }
-            // Handle Team Events
+            // Team Events
             else {
                 if (status) {
                     // User is already in a team
