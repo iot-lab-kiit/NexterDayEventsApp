@@ -1,6 +1,7 @@
 package `in`.iotkiit.nexterdayevents.view.components.core
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
@@ -15,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Color.Companion.Black
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import `in`.iotkiit.nexterdayevents.ui.theme.LightBlack
@@ -26,10 +28,12 @@ import `in`.iotkiit.nexterdayevents.view.util.toCurrencyStringWithRupee
 @Composable
 fun BottomRegistrationBar(
     price: Double,
-    isTeam: Boolean = false,
-    onRegisterClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    status: Boolean
+    status: Boolean,
+    maxTeamSize: Int,
+    onClick: () -> Unit = {},
+    onCreateTeamClick: () -> Unit = {},
+    onJoinTeamClick: () -> Unit = {},
+    modifier: Modifier = Modifier
 ) {
     Surface(
         modifier = modifier
@@ -53,31 +57,85 @@ fun BottomRegistrationBar(
             )
         ) {
 
-
-            // Shows the ticket price or "Free"
             val ticketPriceText = if (price == 0.0) "Free" else price.toCurrencyStringWithRupee()
             TicketPrice(
+                modifier = Modifier.weight(1f),
                 price = ticketPriceText,
                 companionText = "Ticket Price"
             )
 
-            val buttonText = if (status) "Joined" else "Register"
+            // Define button text
+            val buttonText = when {
+                price == 0.0 -> if (status) "Registered" else "Register"
+                status -> "Visit Website"
+                else -> "Register"
+            }
 
-            // Register Button
-            PrimaryButton(
-                modifier = Modifier,
-                text = buttonText,
-                shape = RoundedCornerShape(8.dp),
-                colors = ButtonColors(
-                    containerColor = Purple,
-                    contentColor = White,
-                    disabledContainerColor = Color.Gray,
-                    disabledContentColor = White
-                ),
-                enabled = !status,
-                onClick = onRegisterClick,
-                showIcon = isTeam
-            )
+            // Solo Events
+            if (maxTeamSize == 1) {
+                PrimaryButton(
+                    modifier = Modifier,
+                    text = buttonText,
+                    shape = RoundedCornerShape(8.dp),
+                    colors = ButtonColors(
+                        containerColor = Purple,
+                        contentColor = White,
+                        disabledContainerColor = Color.Gray,
+                        disabledContentColor = White
+                    ),
+                    enabled = !(status && price == 0.0), // Disable only if registered for a free event
+                    onClick = onClick
+                )
+            }
+            // Team Events
+            else {
+                if (status) {
+                    // User is already in a team
+                    PrimaryButton(
+                        modifier = Modifier,
+                        text = "View Team",
+                        shape = RoundedCornerShape(8.dp),
+                        colors = ButtonColors(
+                            containerColor = Purple,
+                            contentColor = White,
+                            disabledContainerColor = Color.Gray,
+                            disabledContentColor = White
+                        ),
+                        onClick = onClick
+                    )
+                } else {
+                    // User is not in a team, show create/join buttons
+                    PrimaryButton(
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(4.dp),
+                        text = "Create Team",
+                        shape = RoundedCornerShape(8.dp),
+                        colors = ButtonColors(
+                            containerColor = Purple,
+                            contentColor = White,
+                            disabledContainerColor = Color.Gray,
+                            disabledContentColor = White
+                        ),
+                        onClick = onCreateTeamClick
+                    )
+
+                    PrimaryButton(
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(4.dp),
+                        text = "Join Team",
+                        shape = RoundedCornerShape(8.dp),
+                        colors = ButtonColors(
+                            containerColor = Purple,
+                            contentColor = White,
+                            disabledContainerColor = Color.Gray,
+                            disabledContentColor = White
+                        ),
+                        onClick = onJoinTeamClick
+                    )
+                }
+            }
         }
     }
 }

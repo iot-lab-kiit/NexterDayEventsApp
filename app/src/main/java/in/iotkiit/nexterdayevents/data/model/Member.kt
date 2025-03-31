@@ -4,18 +4,18 @@ import com.google.gson.annotations.SerializedName
 
 data class Member(
     @SerializedName("teamId")
-    val teamId : String,
+    val teamId: String,
 
-    @SerializedName("participantId" )
-    val participantId : String,
+    @SerializedName("participantId")
+    val participantId: String,
 
     @SerializedName("createdAt")
-    val createdAt : String,
+    val createdAt: String,
 
     @SerializedName("updatedAt")
-    val updatedAt : String,
+    val updatedAt: String,
 
     @SerializedName("participant")
-    val participant  : Participant
+    val participant: Participant
 
 )
