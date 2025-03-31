@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import `in`.iotkiit.nexterdayevents.data.model.CreateTeamBody
 import `in`.iotkiit.nexterdayevents.data.model.CustomResponse
+import `in`.iotkiit.nexterdayevents.data.model.GetTeamIdResponse
 import `in`.iotkiit.nexterdayevents.data.model.GetTeamResponse
 import `in`.iotkiit.nexterdayevents.data.repo.AuthRepo
 import `in`.iotkiit.nexterdayevents.data.repo.TeamRepo
@@ -21,9 +22,12 @@ class TeamViewModel @Inject constructor(
     private val authRepo: AuthRepo
 ) : ViewModel() {
 
-    private val _createTeamState: MutableStateFlow<UiState<CustomResponse<Unit>>> =
+    private val _createTeamState: MutableStateFlow<UiState<CustomResponse<GetTeamResponse>>> =
         MutableStateFlow(UiState.Idle)
     val createTeamState = _createTeamState.asStateFlow()
+    private val _getTeamIdState: MutableStateFlow<UiState<CustomResponse<GetTeamIdResponse>>> =
+        MutableStateFlow(UiState.Idle)
+    val getTeamIdState = _getTeamIdState.asStateFlow()
 
     private val _getTeamState: MutableStateFlow<UiState<CustomResponse<GetTeamResponse>>> =
         MutableStateFlow(UiState.Idle)
@@ -37,16 +41,28 @@ class TeamViewModel @Inject constructor(
         MutableStateFlow(UiState.Idle)
     val updateTeamNameState = _updateTeamNameState.asStateFlow()
 
-    private fun validatePersonalEmail(personalEmail: String) {
-        // TODO: Add Validate Email ID logic
-    }
+    fun getTeamId(eventId: String) {
+        _getTeamIdState.value = UiState.Loading
+        viewModelScope.launch {
+            try {
+                val idToken = authRepo.getIdToken()
+                if (idToken == "No Token Found") {
+                    Log.e("TeamViewModel", "User not authenticated")
+                    _getTeamIdState.value = UiState.Failed("User not authenticated")
+                    return@launch
+                }
 
-    private val _isRefreshing = MutableStateFlow(false)
-    val isRefreshing = _isRefreshing.asStateFlow()
-
-    fun refreshTeamData(id: String) {
-        _isRefreshing.value = true
-        getTeam(id)
+                teamRepo.getTeamId(idToken, eventId).collect { response ->
+                    _getTeamIdState.value = response
+                    if (response is UiState.Success) {
+                        Log.d("TeamViewModel", "TeamId fetched successfully: ${response.data}")
+                    }
+                }
+            } catch (e: Exception) {
+                Log.e("TeamViewModel", "Error getting team: ${e.message}")
+                _getTeamIdState.value = UiState.Failed("Error fetching team details")
+            }
+        }
     }
 
     fun createTeam(name: String, invitedMember: List<String>, id: String) {
@@ -94,7 +110,6 @@ class TeamViewModel @Inject constructor(
 
                 teamRepo.getTeam(idToken, id).collect { response ->
                     _getTeamState.value = response
-                    _isRefreshing.value = false
                     if (response is UiState.Success) {
                         Log.d("TeamViewModel", "Team fetched successfully: ${response.data}")
                     }
@@ -102,7 +117,6 @@ class TeamViewModel @Inject constructor(
             } catch (e: Exception) {
                 Log.e("TeamViewModel", "Error getting team: ${e.message}")
                 _getTeamState.value = UiState.Failed("Error fetching team details")
-                _isRefreshing.value = false
             }
         }
     }
@@ -121,14 +135,15 @@ class TeamViewModel @Inject constructor(
                 teamRepo.joinTeam(idToken, id).collect { response ->
                     _joinTeamState.value = response
                     if (response is UiState.Success) {
-                        Log.d("TeamViewModel", "Team joined successfully: ${response.data}")
+                        Log.d("TeamViewModel", "Team fetched successfully: ${response.data}")
                     }
                 }
             } catch (e: Exception) {
-                Log.e("TeamViewModel", "Error joining team: ${e.message}")
-                _joinTeamState.value = UiState.Failed("Error joining the team")
+                Log.e("TeamViewModel", "Error getting team: ${e.message}")
+                _joinTeamState.value = UiState.Failed("Error fetching team details")
             }
         }
+
     }
 
     fun updateTeamName(name: String, id: String) {
@@ -141,7 +156,6 @@ class TeamViewModel @Inject constructor(
                     _updateTeamNameState.value = UiState.Failed("User not authenticated")
                     return@launch
                 }
-
                 if (name.isNotBlank()) {
                     teamRepo.updateTeamName(idToken, CreateTeamBody(name), id)
                         .collect { response ->
@@ -149,7 +163,7 @@ class TeamViewModel @Inject constructor(
                             if (response is UiState.Success) {
                                 Log.d(
                                     "TeamViewModel",
-                                    "Team name updated successfully: ${response.data}"
+                                    "Team name update ${response.data}"
                                 )
                             }
                         }
