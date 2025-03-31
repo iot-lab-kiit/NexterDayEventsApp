@@ -44,9 +44,9 @@ import `in`.iotkiit.nexterdayevents.R
 import `in`.iotkiit.nexterdayevents.navigation.Screen
 import `in`.iotkiit.nexterdayevents.state.UiState
 import `in`.iotkiit.nexterdayevents.ui.theme.DarkBlack
-import `in`.iotkiit.nexterdayevents.view.components.core.BottomRegistrationBar
 import `in`.iotkiit.nexterdayevents.view.components.core.TopBar
 import `in`.iotkiit.nexterdayevents.view.components.detail.EventDetailLoading
+import `in`.iotkiit.nexterdayevents.view.components.detail.EventRegistrationBottomBarControl
 import `in`.iotkiit.nexterdayevents.view.util.DateTimeUtil
 import `in`.iotkiit.nexterdayevents.view.util.LinkHandler
 import `in`.iotkiit.nexterdayevents.view.util.LinkMethod
@@ -69,15 +69,9 @@ fun EventDetailScreen(
     val context = LocalContext.current
 
     val view = LocalView.current
-    val participantState by participantViewModel.getProfileState.collectAsState()
-    val name = when (val state = participantState) {
-        is UiState.Success -> {
-            val detail = state.data.data?.detail
-            "${detail?.firstname ?: "Unknown"} ${detail?.lastname ?: "User"}"
-        }
+    val participantState = participantViewModel.getProfileState.collectAsState().value
+    val name = if (participantState is UiState.Success) participantState.data.data?.detail ?: "Null" else "Unknown User"
 
-        else -> "Unknown User"
-    }
     val joinEventState = eventsFetchViewModel.joinEventState.collectAsState().value
 
     val eventState = eventsFetchViewModel.eventById.collectAsState().value
@@ -117,7 +111,6 @@ fun EventDetailScreen(
 
         is UiState.Success -> {
             val event = (eventState as? UiState.Success)?.data?.data ?: return
-            teamViewModel.getTeamId(eventId)
 
 
             Scaffold(
@@ -205,61 +198,32 @@ fun EventDetailScreen(
                     )
                 },
                 bottomBar = {
-                    if (event.maxTeamSize > 1) {
-                        if (teamId == null) {   // Not in a team
-                            BottomRegistrationBar(
-                                price = event.price,
-                                status = event.joined,
-                                maxTeamSize = event.maxTeamSize,
-                                onCreateTeamClick = {
-                                    navController.navigate("${Screen.CreateTeam.route}/$eventId/${event.maxTeamSize}/${event.paid}")
-                                },
-                                onJoinTeamClick = {
-                                    navController.navigate(Screen.JoinTeam.route + "/${event.paid}")
-                                }
-                            )
-                        } else {
-                            BottomRegistrationBar(
-                                price = event.price,
-                                status = event.joined,
-                                maxTeamSize = event.maxTeamSize,
-                                onClick = {
-                                    navController.navigate(
-                                        Screen.TeamDetails.route + "/$teamId" + "/${event.isLeader}"
-                                    )
-                                }
-                            )
-                        }
-                    } else {   // Solo event
-                        if (event.paid) {
-                            // Paid event - redirect to website
-                            BottomRegistrationBar(
-                                price = event.price,
-                                status = event.joined,
-                                onClick = {
-                                    event.registrationUrl?.let { url ->
-                                        LinkHandler().handleAction(
-                                            LinkMethod.WEBSITE, url, context, view
-                                        )
-                                    }
-                                    eventsFetchViewModel.joinEvent(eventId, name)
-                                },
-                                maxTeamSize = event.maxTeamSize
-                            )
-                        } else {
-                            // Free event
-                            BottomRegistrationBar(
-                                price = 0.0,
-                                status = event.joined,
-                                maxTeamSize = event.maxTeamSize,
-                                onClick = {
-                                    LinkHandler().performHapticFeedback(view)
-                                    eventsFetchViewModel.joinEvent(eventId, name)
-                                }
-                            )
-                        }
-                    }
+                    EventRegistrationBottomBarControl(
+                        event = event,
+                        teamId = teamId,
+                        onCreateTeamClick = {
+                            navController.navigate("${Screen.CreateTeam.route}/$eventId/${event.maxTeamSize}/${event.paid}")
+                        },
+                        onJoinTeamClick = {
+                            navController.navigate(Screen.JoinTeam.route + "/${event.paid}")
+                        },
+                        onViewTeamClick = { teamId, isLeader ->
+                            navController.navigate(Screen.TeamDetails.route + "/$teamId" + "/${isLeader}")
+                        },
 
+
+
+                        onPaidEventClick = { url ->
+                            url.let {
+                                LinkHandler().handleAction(LinkMethod.WEBSITE, it, context, view)
+                            }
+                            eventsFetchViewModel.joinEvent(eventId, name.toString())
+                        },
+                        onFreeEventClick = {
+                            LinkHandler().performHapticFeedback(view)
+                            eventsFetchViewModel.joinEvent(eventId, name.toString())
+                        }
+                    )
                 }) { innerPadding ->
                 Surface(
                     modifier = Modifier.padding(innerPadding)

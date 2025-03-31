@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
@@ -58,7 +57,6 @@ fun BottomRegistrationBar(
             )
         ) {
 
-            // Shows the ticket price or "Free"
             val ticketPriceText = if (price == 0.0) "Free" else price.toCurrencyStringWithRupee()
             TicketPrice(
                 modifier = Modifier.weight(1f),
@@ -66,30 +64,33 @@ fun BottomRegistrationBar(
                 companionText = "Ticket Price"
             )
 
-            // Button Text for solo event
-            val buttonText = if (price == 0.0) {
-                if (status) "Registered" else "Register"
-            } else {
-                if (status) "Visit Website" else "Register"
+            // Define button text
+            val buttonText = when {
+                price == 0.0 -> if (status) "Registered" else "Register"
+                status -> "Visit Website"
+                else -> "Register"
             }
 
-            // Button Logic
-            if (status) {
-                if (maxTeamSize == 1) {
-                    PrimaryButton(
-                        modifier = Modifier,
-                        text = buttonText,
-                        shape = RoundedCornerShape(8.dp),
-                        colors = ButtonColors(
-                            containerColor = Purple,
-                            contentColor = White,
-                            disabledContainerColor = Color.Gray,
-                            disabledContentColor = White
-                        ),
-                        enabled = price != 0.0, // Enabled only if paid event
-                        onClick = onClick
-                    )
-                } else {
+            // Handle Solo Events
+            if (maxTeamSize == 1) {
+                PrimaryButton(
+                    modifier = Modifier,
+                    text = buttonText,
+                    shape = RoundedCornerShape(8.dp),
+                    colors = ButtonColors(
+                        containerColor = Purple,
+                        contentColor = White,
+                        disabledContainerColor = Color.Gray,
+                        disabledContentColor = White
+                    ),
+                    enabled = !(status && price == 0.0), // Disable only if registered for a free event
+                    onClick = onClick
+                )
+            }
+            // Handle Team Events
+            else {
+                if (status) {
+                    // User is already in a team
                     PrimaryButton(
                         modifier = Modifier,
                         text = "View Team",
@@ -102,30 +103,17 @@ fun BottomRegistrationBar(
                         ),
                         onClick = onClick
                     )
-                }
-            } else {
-                if (maxTeamSize == 1) {
-                    PrimaryButton(
-                        modifier = Modifier,
-                        text = buttonText,
-                        shape = RoundedCornerShape(8.dp),
-                        colors = ButtonColors(
-                            containerColor = Purple,
-                            contentColor = White,
-                            disabledContainerColor = Color.Gray,
-                            disabledContentColor = White
-                        ),
-                        onClick = onClick
-                    )
                 } else {
-
+                    // User is not in a team, show create/join buttons
                     Column(
                         modifier = Modifier.weight(2f),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center
                     ) {
                         PrimaryButton(
-                            modifier = Modifier.fillMaxWidth().padding(4.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(4.dp),
                             text = "Create Team",
                             shape = RoundedCornerShape(8.dp),
                             colors = ButtonColors(
@@ -138,7 +126,9 @@ fun BottomRegistrationBar(
                         )
 
                         PrimaryButton(
-                            modifier = Modifier.fillMaxWidth().padding(4.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(4.dp),
                             text = "Join Team",
                             shape = RoundedCornerShape(8.dp),
                             colors = ButtonColors(
