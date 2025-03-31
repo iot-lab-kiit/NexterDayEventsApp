@@ -1,0 +1,1160 @@
+[
+    {
+        "name": "Afghanistan",
+        "phoneCode": "+93",
+        "isoCode": "AF",
+        "maxPhoneLength": 9
+    },
+    {
+        "name": "Albania",
+        "phoneCode": "+355",
+        "isoCode": "AL",
+        "maxPhoneLength": 9
+    },
+    {
+        "name": "Algeria",
+        "phoneCode": "+213",
+        "isoCode": "DZ",
+        "maxPhoneLength": 9
+    },
+    {
+        "name": "Andorra",
+        "phoneCode": "+376",
+        "isoCode": "AD",
+        "maxPhoneLength": 9
+    },
+    {
+        "name": "Angola",
+        "phoneCode": "+244",
+        "isoCode": "AO",
+        "maxPhoneLength": 9
+    },
+    {
+        "name": "Antigua and Barbuda",
+        "phoneCode": "+1",
+        "isoCode": "AG",
+        "maxPhoneLength": 10
+    },
+    {
+        "name": "Argentina",
+        "phoneCode": "+54",
+        "isoCode": "AR",
+        "maxPhoneLength": 10
+    },
+    {
+        "name": "Armenia",
+        "phoneCode": "+374",
+        "isoCode": "AM",
+        "maxPhoneLength": 8
+    },
+    {
+        "name": "Australia",
+        "phoneCode": "+61",
+        "isoCode": "AU",
+        "maxPhoneLength": 9
+    },
+    {
+        "name": "Austria",
+        "phoneCode": "+43",
+        "isoCode": "AT",
+        "maxPhoneLength": 13
+    },
+    {
+        "name": "Azerbaijan",
+        "phoneCode": "+994",
+        "isoCode": "AZ",
+        "maxPhoneLength": 9
+    },
+    {
+        "name": "Bahamas",
+        "phoneCode": "+1",
+        "isoCode": "BS",
+        "maxPhoneLength": 10
+    },
+    {
+        "name": "Bahrain",
+        "phoneCode": "+973",
+        "isoCode": "BH",
+        "maxPhoneLength": 8
+    },
+    {
+        "name": "Bangladesh",
+        "phoneCode": "+880",
+        "isoCode": "BD",
+        "maxPhoneLength": 10
+    },
+    {
+        "name": "Barbados",
+        "phoneCode": "+1",
+        "isoCode": "BB",
+        "maxPhoneLength": 10
+    },
+    {
+        "name": "Belarus",
+        "phoneCode": "+375",
+        "isoCode": "BY",
+        "maxPhoneLength": 9
+    },
+    {
+        "name": "Belgium",
+        "phoneCode": "+32",
+        "isoCode": "BE",
+        "maxPhoneLength": 9
+    },
+    {
+        "name": "Belize",
+        "phoneCode": "+501",
+        "isoCode": "BZ",
+        "maxPhoneLength": 7
+    },
+    {
+        "name": "Benin",
+        "phoneCode": "+229",
+        "isoCode": "BJ",
+        "maxPhoneLength": 8
+    },
+    {
+        "name": "Bhutan",
+        "phoneCode": "+975",
+        "isoCode": "BT",
+        "maxPhoneLength": 8
+    },
+    {
+        "name": "Bolivia",
+        "phoneCode": "+591",
+        "isoCode": "BO",
+        "maxPhoneLength": 8
+    },
+    {
+        "name": "Bosnia and Herzegovina",
+        "phoneCode": "+387",
+        "isoCode": "BA",
+        "maxPhoneLength": 8
+    },
+    {
+        "name": "Botswana",
+        "phoneCode": "+267",
+        "isoCode": "BW",
+        "maxPhoneLength": 7
+    },
+    {
+        "name": "Brazil",
+        "phoneCode": "+55",
+        "isoCode": "BR",
+        "maxPhoneLength": 11
+    },
+    {
+        "name": "Brunei",
+        "phoneCode": "+673",
+        "isoCode": "BN",
+        "maxPhoneLength": 7
+    },
+    {
+        "name": "Bulgaria",
+        "phoneCode": "+359",
+        "isoCode": "BG",
+        "maxPhoneLength": 9
+    },
+    {
+        "name": "Burkina Faso",
+        "phoneCode": "+226",
+        "isoCode": "BF",
+        "maxPhoneLength": 8
+    },
+    {
+        "name": "Burundi",
+        "phoneCode": "+257",
+        "isoCode": "BI",
+        "maxPhoneLength": 8
+    },
+    {
+        "name": "Cabo Verde",
+        "phoneCode": "+238",
+        "isoCode": "CV",
+        "maxPhoneLength": 7
+    },
+    {
+        "name": "Cambodia",
+        "phoneCode": "+855",
+        "isoCode": "KH",
+        "maxPhoneLength": 9
+    },
+    {
+        "name": "Cameroon",
+        "phoneCode": "+237",
+        "isoCode": "CM",
+        "maxPhoneLength": 9
+    },
+    {
+        "name": "Canada",
+        "phoneCode": "+1",
+        "isoCode": "CA",
+        "maxPhoneLength": 10
+    },
+    {
+        "name": "Central African Republic",
+        "phoneCode": "+236",
+        "isoCode": "CF",
+        "maxPhoneLength": 8
+    },
+    {
+        "name": "Chad",
+        "phoneCode": "+235",
+        "isoCode": "TD",
+        "maxPhoneLength": 8
+    },
+    {
+        "name": "Chile",
+        "phoneCode": "+56",
+        "isoCode": "CL",
+        "maxPhoneLength": 9
+    },
+    {
+        "name": "China",
+        "phoneCode": "+86",
+        "isoCode": "CN",
+        "maxPhoneLength": 11
+    },
+    {
+        "name": "Colombia",
+        "phoneCode": "+57",
+        "isoCode": "CO",
+        "maxPhoneLength": 10
+    },
+    {
+        "name": "Comoros",
+        "phoneCode": "+269",
+        "isoCode": "KM",
+        "maxPhoneLength": 7
+    },
+    {
+        "name": "Congo (Congo-Brazzaville)",
+        "phoneCode": "+242",
+        "isoCode": "CG",
+        "maxPhoneLength": 9
+    },
+    {
+        "name": "Costa Rica",
+        "phoneCode": "+506",
+        "isoCode": "CR",
+        "maxPhoneLength": 8
+    },
+    {
+        "name": "Croatia",
+        "phoneCode": "+385",
+        "isoCode": "HR",
+        "maxPhoneLength": 9
+    },
+    {
+        "name": "Cuba",
+        "phoneCode": "+53",
+        "isoCode": "CU",
+        "maxPhoneLength": 8
+    },
+    {
+        "name": "Cyprus",
+        "phoneCode": "+357",
+        "isoCode": "CY",
+        "maxPhoneLength": 8
+    },
+    {
+        "name": "Czech Republic (Czechia)",
+        "phoneCode": "+420",
+        "isoCode": "CZ",
+        "maxPhoneLength": 9
+    },
+    {
+        "name": "Democratic Republic of the Congo",
+        "phoneCode": "+243",
+        "isoCode": "CD",
+        "maxPhoneLength": 9
+    },
+    {
+        "name": "Denmark",
+        "phoneCode": "+45",
+        "isoCode": "DK",
+        "maxPhoneLength": 8
+    },
+    {
+        "name": "Djibouti",
+        "phoneCode": "+253",
+        "isoCode": "DJ",
+        "maxPhoneLength": 8
+    },
+    {
+        "name": "Dominica",
+        "phoneCode": "+1",
+        "isoCode": "DM",
+        "maxPhoneLength": 10
+    },
+    {
+        "name": "Dominican Republic",
+        "phoneCode": "+1",
+        "isoCode": "DO",
+        "maxPhoneLength": 10
+    },
+    {
+        "name": "Ecuador",
+        "phoneCode": "+593",
+        "isoCode": "EC",
+        "maxPhoneLength": 9
+    },
+    {
+        "name": "Egypt",
+        "phoneCode": "+20",
+        "isoCode": "EG",
+        "maxPhoneLength": 10
+    },
+    {
+        "name": "El Salvador",
+        "phoneCode": "+503",
+        "isoCode": "SV",
+        "maxPhoneLength": 8
+    },
+    {
+        "name": "Equatorial Guinea",
+        "phoneCode": "+240",
+        "isoCode": "GQ",
+        "maxPhoneLength": 9
+    },
+    {
+        "name": "Eritrea",
+        "phoneCode": "+291",
+        "isoCode": "ER",
+        "maxPhoneLength": 7
+    },
+    {
+        "name": "Estonia",
+        "phoneCode": "+372",
+        "isoCode": "EE",
+        "maxPhoneLength": 9
+    },
+    {
+        "name": "Eswatini (Swaziland)",
+        "phoneCode": "+268",
+        "isoCode": "SZ",
+        "maxPhoneLength": 8
+    },
+    {
+        "name": "Ethiopia",
+        "phoneCode": "+251",
+        "isoCode": "ET",
+        "maxPhoneLength": 9
+    },
+    {
+        "name": "Fiji",
+        "phoneCode": "+679",
+        "isoCode": "FJ",
+        "maxPhoneLength": 7
+    },
+    {
+        "name": "Finland",
+        "phoneCode": "+358",
+        "isoCode": "FI",
+        "maxPhoneLength": 10
+    },
+    {
+        "name": "France",
+        "phoneCode": "+33",
+        "isoCode": "FR",
+        "maxPhoneLength": 9
+    },
+    {
+        "name": "Gabon",
+        "phoneCode": "+241",
+        "isoCode": "GA",
+        "maxPhoneLength": 9
+    },
+    {
+        "name": "Gambia",
+        "phoneCode": "+220",
+        "isoCode": "GM",
+        "maxPhoneLength": 7
+    },
+    {
+        "name": "Georgia",
+        "phoneCode": "+995",
+        "isoCode": "GE",
+        "maxPhoneLength": 9
+    },
+    {
+        "name": "Germany",
+        "phoneCode": "+49",
+        "isoCode": "DE",
+        "maxPhoneLength": 13
+    },
+    {
+        "name": "Ghana",
+        "phoneCode": "+233",
+        "isoCode": "GH",
+        "maxPhoneLength": 9
+    },
+    {
+        "name": "Greece",
+        "phoneCode": "+30",
+        "isoCode": "GR",
+        "maxPhoneLength": 10
+    },
+    {
+        "name": "Grenada",
+        "phoneCode": "+1",
+        "isoCode": "GD",
+        "maxPhoneLength": 10
+    },
+    {
+        "name": "Guatemala",
+        "phoneCode": "+502",
+        "isoCode": "GT",
+        "maxPhoneLength": 8
+    },
+    {
+        "name": "Guinea",
+        "phoneCode": "+224",
+        "isoCode": "GN",
+        "maxPhoneLength": 9
+    },
+    {
+        "name": "Guinea-Bissau",
+        "phoneCode": "+245",
+        "isoCode": "GW",
+        "maxPhoneLength": 9
+    },
+    {
+        "name": "Guyana",
+        "phoneCode": "+592",
+        "isoCode": "GY",
+        "maxPhoneLength": 7
+    },
+    {
+        "name": "Haiti",
+        "phoneCode": "+509",
+        "isoCode": "HT",
+        "maxPhoneLength": 8
+    },
+    {
+        "name": "Honduras",
+        "phoneCode": "+504",
+        "isoCode": "HN",
+        "maxPhoneLength": 8
+    },
+    {
+        "name": "Hungary",
+        "phoneCode": "+36",
+        "isoCode": "HU",
+        "maxPhoneLength": 9
+    },
+    {
+        "name": "Iceland",
+        "phoneCode": "+354",
+        "isoCode": "IS",
+        "maxPhoneLength": 7
+    },
+    {
+        "name": "India",
+        "phoneCode": "+91",
+        "isoCode": "IN",
+        "maxPhoneLength": 11
+    },
+    {
+        "name": "Indonesia",
+        "phoneCode": "+62",
+        "isoCode": "ID",
+        "maxPhoneLength": 11
+    },
+    {
+        "name": "Iran",
+        "phoneCode": "+98",
+        "isoCode": "IR",
+        "maxPhoneLength": 10
+    },
+    {
+        "name": "Iraq",
+        "phoneCode": "+964",
+        "isoCode": "IQ",
+        "maxPhoneLength": 10
+    },
+    {
+        "name": "Ireland",
+        "phoneCode": "+353",
+        "isoCode": "IE",
+        "maxPhoneLength": 9
+    },
+    {
+        "name": "Israel",
+        "phoneCode": "+972",
+        "isoCode": "IL",
+        "maxPhoneLength": 9
+    },
+    {
+        "name": "Italy",
+        "phoneCode": "+39",
+        "isoCode": "IT",
+        "maxPhoneLength": 10
+    },
+    {
+        "name": "Ivory Coast",
+        "phoneCode": "+225",
+        "isoCode": "CI",
+        "maxPhoneLength": 10
+    },
+    {
+        "name": "Jamaica",
+        "phoneCode": "+1",
+        "isoCode": "JM",
+        "maxPhoneLength": 10
+    },
+    {
+        "name": "Japan",
+        "phoneCode": "+81",
+        "isoCode": "JP",
+        "maxPhoneLength": 11
+    },
+    {
+        "name": "Jordan",
+        "phoneCode": "+962",
+        "isoCode": "JO",
+        "maxPhoneLength": 9
+    },
+    {
+        "name": "Kazakhstan",
+        "phoneCode": "+7",
+        "isoCode": "KZ",
+        "maxPhoneLength": 10
+    },
+    {
+        "name": "Kenya",
+        "phoneCode": "+254",
+        "isoCode": "KE",
+        "maxPhoneLength": 10
+    },
+    {
+        "name": "Kiribati",
+        "phoneCode": "+686",
+        "isoCode": "KI",
+        "maxPhoneLength": 8
+    },
+    {
+        "name": "Kuwait",
+        "phoneCode": "+965",
+        "isoCode": "KW",
+        "maxPhoneLength": 8
+    },
+    {
+        "name": "Kyrgyzstan",
+        "phoneCode": "+996",
+        "isoCode": "KG",
+        "maxPhoneLength": 9
+    },
+    {
+        "name": "Laos",
+        "phoneCode": "+856",
+        "isoCode": "LA",
+        "maxPhoneLength": 10
+    },
+    {
+        "name": "Latvia",
+        "phoneCode": "+371",
+        "isoCode": "LV",
+        "maxPhoneLength": 8
+    },
+    {
+        "name": "Lebanon",
+        "phoneCode": "+961",
+        "isoCode": "LB",
+        "maxPhoneLength": 8
+    },
+    {
+        "name": "Lesotho",
+        "phoneCode": "+266",
+        "isoCode": "LS",
+        "maxPhoneLength": 8
+    },
+    {
+        "name": "Liberia",
+        "phoneCode": "+231",
+        "isoCode": "LR",
+        "maxPhoneLength": 7
+    },
+    {
+        "name": "Libya",
+        "phoneCode": "+218",
+        "isoCode": "LY",
+        "maxPhoneLength": 10
+    },
+    {
+        "name": "Liechtenstein",
+        "phoneCode": "+423",
+        "isoCode": "LI",
+        "maxPhoneLength": 9
+    },
+    {
+        "name": "Lithuania",
+        "phoneCode": "+370",
+        "isoCode": "LT",
+        "maxPhoneLength": 8
+    },
+    {
+        "name": "Luxembourg",
+        "phoneCode": "+352",
+        "isoCode": "LU",
+        "maxPhoneLength": 9
+    },
+    {
+        "name": "Madagascar",
+        "phoneCode": "+261",
+        "isoCode": "MG",
+        "maxPhoneLength": 9
+    },
+    {
+        "name": "Malawi",
+        "phoneCode": "+265",
+        "isoCode": "MW",
+        "maxPhoneLength": 9
+    },
+    {
+        "name": "Malaysia",
+        "phoneCode": "+60",
+        "isoCode": "MY",
+        "maxPhoneLength": 10
+    },
+    {
+        "name": "Maldives",
+        "phoneCode": "+960",
+        "isoCode": "MV",
+        "maxPhoneLength": 7
+    },
+    {
+        "name": "Mali",
+        "phoneCode": "+223",
+        "isoCode": "ML",
+        "maxPhoneLength": 8
+    },
+    {
+        "name": "Malta",
+        "phoneCode": "+356",
+        "isoCode": "MT",
+        "maxPhoneLength": 8
+    },
+    {
+        "name": "Marshall Islands",
+        "phoneCode": "+692",
+        "isoCode": "MH",
+        "maxPhoneLength": 7
+    },
+    {
+        "name": "Mauritania",
+        "phoneCode": "+222",
+        "isoCode": "MR",
+        "maxPhoneLength": 8
+    },
+    {
+        "name": "Mauritius",
+        "phoneCode": "+230",
+        "isoCode": "MU",
+        "maxPhoneLength": 8
+    },
+    {
+        "name": "Mexico",
+        "phoneCode": "+52",
+        "isoCode": "MX",
+        "maxPhoneLength": 10
+    },
+    {
+        "name": "Micronesia",
+        "phoneCode": "+691",
+        "isoCode": "FM",
+        "maxPhoneLength": 7
+    },
+    {
+        "name": "Moldova",
+        "phoneCode": "+373",
+        "isoCode": "MD",
+        "maxPhoneLength": 8
+    },
+    {
+        "name": "Monaco",
+        "phoneCode": "+377",
+        "isoCode": "MC",
+        "maxPhoneLength": 8
+    },
+    {
+        "name": "Mongolia",
+        "phoneCode": "+976",
+        "isoCode": "MN",
+        "maxPhoneLength": 8
+    },
+    {
+        "name": "Montenegro",
+        "phoneCode": "+382",
+        "isoCode": "ME",
+        "maxPhoneLength": 8
+    },
+    {
+        "name": "Morocco",
+        "phoneCode": "+212",
+        "isoCode": "MA",
+        "maxPhoneLength": 9
+    },
+    {
+        "name": "Mozambique",
+        "phoneCode": "+258",
+        "isoCode": "MZ",
+        "maxPhoneLength": 9
+    },
+    {
+        "name": "Myanmar (Burma)",
+        "phoneCode": "+95",
+        "isoCode": "MM",
+        "maxPhoneLength": 9
+    },
+    {
+        "name": "Namibia",
+        "phoneCode": "+264",
+        "isoCode": "NA",
+        "maxPhoneLength": 9
+    },
+    {
+        "name": "Nauru",
+        "phoneCode": "+674",
+        "isoCode": "NR",
+        "maxPhoneLength": 7
+    },
+    {
+        "name": "Nepal",
+        "phoneCode": "+977",
+        "isoCode": "NP",
+        "maxPhoneLength": 10
+    },
+    {
+        "name": "Netherlands",
+        "phoneCode": "+31",
+        "isoCode": "NL",
+        "maxPhoneLength": 10
+    },
+    {
+        "name": "New Zealand",
+        "phoneCode": "+64",
+        "isoCode": "NZ",
+        "maxPhoneLength": 10
+    },
+    {
+        "name": "Nicaragua",
+        "phoneCode": "+505",
+        "isoCode": "NI",
+        "maxPhoneLength": 8
+    },
+    {
+        "name": "Niger",
+        "phoneCode": "+227",
+        "isoCode": "NE",
+        "maxPhoneLength": 8
+    },
+    {
+        "name": "Nigeria",
+        "phoneCode": "+234",
+        "isoCode": "NG",
+        "maxPhoneLength": 10
+    },
+    {
+        "name": "North Korea",
+        "phoneCode": "+850",
+        "isoCode": "KP",
+        "maxPhoneLength": 10
+    },
+    {
+        "name": "North Macedonia",
+        "phoneCode": "+389",
+        "isoCode": "MK",
+        "maxPhoneLength": 8
+    },
+    {
+        "name": "Norway",
+        "phoneCode": "+47",
+        "isoCode": "NO",
+        "maxPhoneLength": 8
+    },
+    {
+        "name": "Oman",
+        "phoneCode": "+968",
+        "isoCode": "OM",
+        "maxPhoneLength": 8
+    },
+    {
+        "name": "Pakistan",
+        "phoneCode": "+92",
+        "isoCode": "PK",
+        "maxPhoneLength": 10
+    },
+    {
+        "name": "Palau",
+        "phoneCode": "+680",
+        "isoCode": "PW",
+        "maxPhoneLength": 7
+    },
+    {
+        "name": "Panama",
+        "phoneCode": "+507",
+        "isoCode": "PA",
+        "maxPhoneLength": 8
+    },
+    {
+        "name": "Papua New Guinea",
+        "phoneCode": "+675",
+        "isoCode": "PG",
+        "maxPhoneLength": 8
+    },
+    {
+        "name": "Paraguay",
+        "phoneCode": "+595",
+        "isoCode": "PY",
+        "maxPhoneLength": 9
+    },
+    {
+        "name": "Peru",
+        "phoneCode": "+51",
+        "isoCode": "PE",
+        "maxPhoneLength": 9
+    },
+    {
+        "name": "Philippines",
+        "phoneCode": "+63",
+        "isoCode": "PH",
+        "maxPhoneLength": 10
+    },
+    {
+        "name": "Poland",
+        "phoneCode": "+48",
+        "isoCode": "PL",
+        "maxPhoneLength": 9
+    },
+    {
+        "name": "Portugal",
+        "phoneCode": "+351",
+        "isoCode": "PT",
+        "maxPhoneLength": 9
+    },
+    {
+        "name": "Qatar",
+        "phoneCode": "+974",
+        "isoCode": "QA",
+        "maxPhoneLength": 8
+    },
+    {
+        "name": "Romania",
+        "phoneCode": "+40",
+        "isoCode": "RO",
+        "maxPhoneLength": 10
+    },
+    {
+        "name": "Russia",
+        "phoneCode": "+7",
+        "isoCode": "RU",
+        "maxPhoneLength": 10
+    },
+    {
+        "name": "Rwanda",
+        "phoneCode": "+250",
+        "isoCode": "RW",
+        "maxPhoneLength": 9
+    },
+    {
+        "name": "Saint Kitts and Nevis",
+        "phoneCode": "+1-869",
+        "isoCode": "KN",
+        "maxPhoneLength": 7
+    },
+    {
+        "name": "Saint Lucia",
+        "phoneCode": "+1-758",
+        "isoCode": "LC",
+        "maxPhoneLength": 7
+    },
+    {
+        "name": "Saint Vincent and the Grenadines",
+        "phoneCode": "+1-784",
+        "isoCode": "VC",
+        "maxPhoneLength": 7
+    },
+    {
+        "name": "Samoa",
+        "phoneCode": "+685",
+        "isoCode": "WS",
+        "maxPhoneLength": 7
+    },
+    {
+        "name": "San Marino",
+        "phoneCode": "+378",
+        "isoCode": "SM",
+        "maxPhoneLength": 10
+    },
+    {
+        "name": "Saudi Arabia",
+        "phoneCode": "+966",
+        "isoCode": "SA",
+        "maxPhoneLength": 9
+    },
+    {
+        "name": "Senegal",
+        "phoneCode": "+221",
+        "isoCode": "SN",
+        "maxPhoneLength": 9
+    },
+    {
+        "name": "Serbia",
+        "phoneCode": "+381",
+        "isoCode": "RS",
+        "maxPhoneLength": 9
+    },
+    {
+        "name": "Seychelles",
+        "phoneCode": "+248",
+        "isoCode": "SC",
+        "maxPhoneLength": 7
+    },
+    {
+        "name": "Sierra Leone",
+        "phoneCode": "+232",
+        "isoCode": "SL",
+        "maxPhoneLength": 8
+    },
+    {
+        "name": "Singapore",
+        "phoneCode": "+65",
+        "isoCode": "SG",
+        "maxPhoneLength": 8
+    },
+    {
+        "name": "Slovakia",
+        "phoneCode": "+421",
+        "isoCode": "SK",
+        "maxPhoneLength": 9
+    },
+    {
+        "name": "Slovenia",
+        "phoneCode": "+386",
+        "isoCode": "SI",
+        "maxPhoneLength": 9
+    },
+    {
+        "name": "Solomon Islands",
+        "phoneCode": "+677",
+        "isoCode": "SB",
+        "maxPhoneLength": 7
+    },
+    {
+        "name": "Somalia",
+        "phoneCode": "+252",
+        "isoCode": "SO",
+        "maxPhoneLength": 8
+    },
+    {
+        "name": "South Africa",
+        "phoneCode": "+27",
+        "isoCode": "ZA",
+        "maxPhoneLength": 10
+    },
+    {
+        "name": "South Korea",
+        "phoneCode": "+82",
+        "isoCode": "KR",
+        "maxPhoneLength": 11
+    },
+    {
+        "name": "South Sudan",
+        "phoneCode": "+211",
+        "isoCode": "SS",
+        "maxPhoneLength": 9
+    },
+    {
+        "name": "Spain",
+        "phoneCode": "+34",
+        "isoCode": "ES",
+        "maxPhoneLength": 9
+    },
+    {
+        "name": "Sri Lanka",
+        "phoneCode": "+94",
+        "isoCode": "LK",
+        "maxPhoneLength": 9
+    },
+    {
+        "name": "Sudan",
+        "phoneCode": "+249",
+        "isoCode": "SD",
+        "maxPhoneLength": 9
+    },
+    {
+        "name": "Suriname",
+        "phoneCode": "+597",
+        "isoCode": "SR",
+        "maxPhoneLength": 7
+    },
+    {
+        "name": "Sweden",
+        "phoneCode": "+46",
+        "isoCode": "SE",
+        "maxPhoneLength": 10
+    },
+    {
+        "name": "Switzerland",
+        "phoneCode": "+41",
+        "isoCode": "CH",
+        "maxPhoneLength": 10
+    },
+    {
+        "name": "Syria",
+        "phoneCode": "+963",
+        "isoCode": "SY",
+        "maxPhoneLength": 9
+    },
+    {
+        "name": "Tajikistan",
+        "phoneCode": "+992",
+        "isoCode": "TJ",
+        "maxPhoneLength": 9
+    },
+    {
+        "name": "Tanzania",
+        "phoneCode": "+255",
+        "isoCode": "TZ",
+        "maxPhoneLength": 9
+    },
+    {
+        "name": "Thailand",
+        "phoneCode": "+66",
+        "isoCode": "TH",
+        "maxPhoneLength": 10
+    },
+    {
+        "name": "Timor-Leste",
+        "phoneCode": "+670",
+        "isoCode": "TL",
+        "maxPhoneLength": 8
+    },
+    {
+        "name": "Togo",
+        "phoneCode": "+228",
+        "isoCode": "TG",
+        "maxPhoneLength": 8
+    },
+    {
+        "name": "Tonga",
+        "phoneCode": "+676",
+        "isoCode": "TO",
+        "maxPhoneLength": 7
+    },
+    {
+        "name": "Trinidad and Tobago",
+        "phoneCode": "+1-868",
+        "isoCode": "TT",
+        "maxPhoneLength": 7
+    },
+    {
+        "name": "Tunisia",
+        "phoneCode": "+216",
+        "isoCode": "TN",
+        "maxPhoneLength": 8
+    },
+    {
+        "name": "Turkey",
+        "phoneCode": "+90",
+        "isoCode": "TR",
+        "maxPhoneLength": 10
+    },
+    {
+        "name": "Turkmenistan",
+        "phoneCode": "+993",
+        "isoCode": "TM",
+        "maxPhoneLength": 8
+    },
+    {
+        "name": "Tuvalu",
+        "phoneCode": "+688",
+        "isoCode": "TV",
+        "maxPhoneLength": 6
+    },
+    {
+        "name": "Uganda",
+        "phoneCode": "+256",
+        "isoCode": "UG",
+        "maxPhoneLength": 9
+    },
+    {
+        "name": "Ukraine",
+        "phoneCode": "+380",
+        "isoCode": "UA",
+        "maxPhoneLength": 9
+    },
+    {
+        "name": "United Arab Emirates",
+        "phoneCode": "+971",
+        "isoCode": "AE",
+        "maxPhoneLength": 10
+    },
+    {
+        "name": "United Kingdom",
+        "phoneCode": "+44",
+        "isoCode": "UK",
+        "maxPhoneLength": 10
+    },
+    {
+        "name": "United States",
+        "phoneCode": "+1",
+        "isoCode": "US",
+        "maxPhoneLength": 10
+    },
+    {
+        "name": "Uruguay",
+        "phoneCode": "+598",
+        "isoCode": "UY",
+        "maxPhoneLength": 8
+    },
+    {
+        "name": "Uzbekistan",
+        "phoneCode": "+998",
+        "isoCode": "UZ",
+        "maxPhoneLength": 9
+    },
+    {
+        "name": "Vanuatu",
+        "phoneCode": "+678",
+        "isoCode": "VU",
+        "maxPhoneLength": 7
+    },
+    {
+        "name": "Vatican City",
+        "phoneCode": "+379",
+        "isoCode": "VA",
+        "maxPhoneLength": 10
+    },
+    {
+        "name": "Venezuela",
+        "phoneCode": "+58",
+        "isoCode": "VE",
+        "maxPhoneLength": 10
+    },
+    {
+        "name": "Vietnam",
+        "phoneCode": "+84",
+        "isoCode": "VN",
+        "maxPhoneLength": 10
+    },
+    {
+        "name": "Yemen",
+        "phoneCode": "+967",
+        "isoCode": "YE",
+        "maxPhoneLength": 9
+    },
+    {
+        "name": "Zambia",
+        "phoneCode": "+260",
+        "isoCode": "ZM",
+        "maxPhoneLength": 9
+    },
+    {
+        "name": "Zimbabwe",
+        "phoneCode": "+263",
+        "isoCode": "ZW",
+        "maxPhoneLength": 9
+    }
+]
