@@ -5,19 +5,16 @@ import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.IosShare
-import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -33,7 +30,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
@@ -48,18 +44,13 @@ import `in`.iotkiit.nexterdayevents.R
 import `in`.iotkiit.nexterdayevents.navigation.Screen
 import `in`.iotkiit.nexterdayevents.state.UiState
 import `in`.iotkiit.nexterdayevents.ui.theme.DarkBlack
-import `in`.iotkiit.nexterdayevents.ui.theme.Purple
-import `in`.iotkiit.nexterdayevents.ui.theme.White
 import `in`.iotkiit.nexterdayevents.view.components.core.BottomRegistrationBar
-import `in`.iotkiit.nexterdayevents.view.components.core.PrimaryButton
 import `in`.iotkiit.nexterdayevents.view.components.core.TopBar
 import `in`.iotkiit.nexterdayevents.view.components.detail.EventDetailLoading
-import `in`.iotkiit.nexterdayevents.view.components.detail.TicketPrice
 import `in`.iotkiit.nexterdayevents.view.util.DateTimeUtil
 import `in`.iotkiit.nexterdayevents.view.util.LinkHandler
 import `in`.iotkiit.nexterdayevents.view.util.LinkMethod
 import `in`.iotkiit.nexterdayevents.view.util.shareEvent
-import `in`.iotkiit.nexterdayevents.view.util.toCurrencyStringWithRupee
 import `in`.iotkiit.nexterdayevents.vm.EventsFetchViewModel
 import `in`.iotkiit.nexterdayevents.vm.ParticipantViewModel
 import `in`.iotkiit.nexterdayevents.vm.TeamViewModel
@@ -125,8 +116,7 @@ fun EventDetailScreen(
         }
 
         is UiState.Success -> {
-            val event = (eventState as? UiState.Success)?.data?.data
-            if (event == null) return
+            val event = (eventState as? UiState.Success)?.data?.data ?: return
             teamViewModel.getTeamId(eventId)
 
 
@@ -211,87 +201,62 @@ fun EventDetailScreen(
                                 )
                             }
 
-                        }, title = event!!.name
+                        }, title = event.name
                     )
                 },
                 bottomBar = {
-                    when {
-                        // Team Event
-                        event.maxTeamSize > 1 -> {
-                            if (teamId == null) {   // Not in a team
-                                Row {
-                                    val ticketPriceText =
-                                        if (event.price == 0.0) "Free" else event.price.toCurrencyStringWithRupee()
-                                    TicketPrice(
-                                        price = ticketPriceText,
-                                        companionText = "Ticket Price"
-                                    )
-                                    PrimaryButton(
-                                        text = "Create Team",
-                                        shape = RoundedCornerShape(8.dp),
-                                        colors = ButtonColors(
-                                            containerColor = Purple,
-                                            contentColor = White,
-                                            disabledContainerColor = Color.Gray,
-                                            disabledContentColor = White
-                                        ),
-                                        onClick = {
-                                            navController.navigate("${Screen.CreateTeam.route}/$eventId/${event.maxTeamSize}/${event.paid}")
-
-                                        })
-                                    PrimaryButton(
-                                        text = "join Team",
-                                        shape = RoundedCornerShape(8.dp),
-                                        colors = ButtonColors(
-                                            containerColor = Purple,
-                                            contentColor = White,
-                                            disabledContainerColor = Color.Gray,
-                                            disabledContentColor = White
-                                        ),
-                                        onClick = {
-                                            navController.navigate(
-                                                Screen.JoinTeam.route  + "/${event.paid}"
-                                            )
-                                        })
+                    if (event.maxTeamSize > 1) {
+                        if (teamId == null) {   // Not in a team
+                            BottomRegistrationBar(
+                                price = event.price,
+                                status = event.joined,
+                                maxTeamSize = event.maxTeamSize,
+                                onCreateTeamClick = {
+                                    navController.navigate("${Screen.CreateTeam.route}/$eventId/${event.maxTeamSize}/${event.paid}")
+                                },
+                                onJoinTeamClick = {
+                                    navController.navigate(Screen.JoinTeam.route + "/${event.paid}")
                                 }
-                            } else {
-                                BottomRegistrationBar(
-                                    price = event.price,
-                                    status = event.joined,
-                                    onRegisterClick = {
-                                        navController.navigate(
-                                            Screen.TeamDetails.route + "/$teamId"+"/${event.isLeader}"
-                                        )
-                                    })
-                            }
+                            )
+                        } else {
+                            BottomRegistrationBar(
+                                price = event.price,
+                                status = event.joined,
+                                maxTeamSize = event.maxTeamSize,
+                                onClick = {
+                                    navController.navigate(
+                                        Screen.TeamDetails.route + "/$teamId" + "/${event.isLeader}"
+                                    )
+                                }
+                            )
                         }
-                        // Solo Event
-                        else -> {
-                            if (event.paid) {
-                                // Paid event - redirect to website
-                                BottomRegistrationBar(
-                                    price = event.price,
-                                    status = event.joined,
-                                    onRegisterClick = {
-                                        event.registrationUrl?.let { url ->
-                                            LinkHandler().handleAction(
-                                                LinkMethod.WEBSITE, url, context, view
-                                            )
-                                        }
-                                        eventsFetchViewModel.joinEvent(eventId, name)
+                    } else {   // Solo event
+                        if (event.paid) {
+                            // Paid event - redirect to website
+                            BottomRegistrationBar(
+                                price = event.price,
+                                status = event.joined,
+                                onClick = {
+                                    event.registrationUrl?.let { url ->
+                                        LinkHandler().handleAction(
+                                            LinkMethod.WEBSITE, url, context, view
+                                        )
                                     }
-                                )
-                            } else {
-                                // Free event
-                                BottomRegistrationBar(
-                                    price = 0.0,
-                                    status = event.joined,
-                                    onRegisterClick = {
-                                        LinkHandler().performHapticFeedback(view)
-                                        eventsFetchViewModel.joinEvent(eventId, name)
-                                    }
-                                )
-                            }
+                                    eventsFetchViewModel.joinEvent(eventId, name)
+                                },
+                                maxTeamSize = event.maxTeamSize
+                            )
+                        } else {
+                            // Free event
+                            BottomRegistrationBar(
+                                price = 0.0,
+                                status = event.joined,
+                                maxTeamSize = event.maxTeamSize,
+                                onClick = {
+                                    LinkHandler().performHapticFeedback(view)
+                                    eventsFetchViewModel.joinEvent(eventId, name)
+                                }
+                            )
                         }
                     }
 
@@ -299,9 +264,7 @@ fun EventDetailScreen(
                 Surface(
                     modifier = Modifier.padding(innerPadding)
                 ) {
-                    if (event != null) {
-                        EventDetailBody(event = event)
-                    }
+                    EventDetailBody(event = event)
                 }
             }
         }

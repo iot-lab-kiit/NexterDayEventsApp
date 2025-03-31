@@ -20,12 +20,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
-import androidx.navigation.compose.rememberNavController
 import com.airbnb.lottie.compose.LottieAnimation
 import com.airbnb.lottie.compose.LottieCompositionSpec
 import com.airbnb.lottie.compose.LottieConstants
@@ -42,18 +39,20 @@ import `in`.iotkiit.nexterdayevents.vm.TeamViewModel
 fun TeamDetailScreen(
     navController: NavController,
     teamId: String,
-    TeamViewModel: TeamViewModel = hiltViewModel(),
+    teamViewModel: TeamViewModel = hiltViewModel(),
     eventFetchViewModel: EventsFetchViewModel = hiltViewModel(),
-    isLeader : Boolean
+    isLeader: Boolean
 ) {
-    val teamState = TeamViewModel.getTeamState.collectAsState().value
+    val teamState = teamViewModel.getTeamState.collectAsState().value
     val eventState = eventFetchViewModel.eventById.collectAsState().value
 
     val loadingLottie by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.loading))
 
+
+
     when (teamState) {
         is UiState.Idle -> {
-            TeamViewModel.getTeam(teamId)
+            teamViewModel.getTeam(teamId)
         }
 
         is UiState.Loading -> {
@@ -107,7 +106,6 @@ fun TeamDetailScreen(
                                 TeamMemberCard(member = member)
                             }
                         } ?: run {
-                            // Show empty state or error
                             Text("No members found")
                         }
                     }
