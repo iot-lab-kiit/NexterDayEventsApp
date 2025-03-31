@@ -105,41 +105,35 @@ fun BottomRegistrationBar(
                     )
                 } else {
                     // User is not in a team, show create/join buttons
-                    Column(
-                        modifier = Modifier.weight(2f),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center
-                    ) {
-                        PrimaryButton(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(4.dp),
-                            text = "Create Team",
-                            shape = RoundedCornerShape(8.dp),
-                            colors = ButtonColors(
-                                containerColor = White,
-                                contentColor = Black,
-                                disabledContainerColor = Color.Gray,
-                                disabledContentColor = White
-                            ),
-                            onClick = onCreateTeamClick
-                        )
+                    PrimaryButton(
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(4.dp),
+                        text = "Create Team",
+                        shape = RoundedCornerShape(8.dp),
+                        colors = ButtonColors(
+                            containerColor = Purple,
+                            contentColor = White,
+                            disabledContainerColor = Color.Gray,
+                            disabledContentColor = White
+                        ),
+                        onClick = onCreateTeamClick
+                    )
 
-                        PrimaryButton(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(4.dp),
-                            text = "Join Team",
-                            shape = RoundedCornerShape(8.dp),
-                            colors = ButtonColors(
-                                containerColor = White,
-                                contentColor = Black,
-                                disabledContainerColor = Color.Gray,
-                                disabledContentColor = White
-                            ),
-                            onClick = onJoinTeamClick
-                        )
-                    }
+                    PrimaryButton(
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(4.dp),
+                        text = "Join Team",
+                        shape = RoundedCornerShape(8.dp),
+                        colors = ButtonColors(
+                            containerColor = Purple,
+                            contentColor = White,
+                            disabledContainerColor = Color.Gray,
+                            disabledContentColor = White
+                        ),
+                        onClick = onJoinTeamClick
+                    )
                 }
             }
         }

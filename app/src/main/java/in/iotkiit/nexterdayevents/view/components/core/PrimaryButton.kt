@@ -2,6 +2,7 @@ package `in`.iotkiit.nexterdayevents.view.components.core
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.material.icons.Icons
@@ -18,6 +19,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import `in`.iotkiit.nexterdayevents.ui.theme.metropolisFamily
 
@@ -39,10 +41,9 @@ fun PrimaryButton(
     ) {
             Text(
                 text = text,
-                modifier = Modifier.padding(
-                    horizontal = 24.dp,
-                    vertical = 8.dp
-                ),
+                overflow = TextOverflow.Ellipsis,
+                maxLines = 2,
+                modifier = Modifier,
                 textAlign = TextAlign.Center,
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.SemiBold,
