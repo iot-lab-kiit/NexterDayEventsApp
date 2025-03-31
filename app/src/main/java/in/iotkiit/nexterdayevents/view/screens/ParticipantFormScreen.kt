@@ -4,6 +4,7 @@ import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -28,6 +30,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -52,6 +55,7 @@ import `in`.iotkiit.nexterdayevents.view.components.core.ShimmerImage
 import `in`.iotkiit.nexterdayevents.view.components.core.TopBar
 import `in`.iotkiit.nexterdayevents.view.components.profile.CustomTextField
 import `in`.iotkiit.nexterdayevents.view.components.profile.DropdownTextField
+import `in`.iotkiit.nexterdayevents.view.util.loadCountryList
 import `in`.iotkiit.nexterdayevents.vm.ParticipantViewModel
 
 @Composable
@@ -81,6 +85,9 @@ fun ParticipantFormScreen(
     val participant = viewModel.participant
     val updateProfileState by viewModel.updateProfileState.collectAsState()
     val context = LocalContext.current
+
+
+    val countryList = remember { loadCountryList(context) }
 
     val image = currentUser?.photoUrl?.toString() ?: "drawable://profile"
 
@@ -182,13 +189,7 @@ fun ParticipantFormScreen(
 
                 Spacer(modifier = Modifier.height(8.dp))
 
-                CustomTextField(
-                    value = participant.countryCode,
-                    onValueChange = { viewModel.updateField("countryCode", it) },
-                    label = "Country Code",
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                    keyboardOptions = KeyboardOptions.Default
-                )
+
 
                 Spacer(modifier = Modifier.height(8.dp))
 
@@ -205,101 +206,129 @@ fun ParticipantFormScreen(
                 DropdownTextField(
                     options = options,
                     label = "Year of Study",
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                    selectedOption = options[viewModel.participant.studyYear - 1], // Bind to ViewModel's studyYear
+                    onOptionSelected = { selectedOption ->
+                        val index = options.indexOf(selectedOption) + 1 // Convert option to index (1-based)
+                        viewModel.updateField("studyYear", index.toString()) // Update studyYear in ViewModel
+                    }
                 )
+
 
                 Spacer(modifier = Modifier.height(8.dp))
 
-                CustomTextField(
-                    value = participant.phoneNumber,
-                    onValueChange = { viewModel.updateField("phoneNumber", it) },
-                    label = "Phone Number",
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                    keyboardOptions = KeyboardOptions.Default
-                )
+
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    CountryCodePicker(
+                        countryList = countryList,
+                        selectedCountry = viewModel.selectedCountry,
+                        onCountrySelected = { viewModel.updateCountry(it) },
+                        modifier = Modifier.weight(1.2f).height(64.dp)
+                    )
+
+
+                    Spacer(modifier = Modifier.width(8.dp))
+
+                    CustomTextField(
+                        value = viewModel.participant.phoneNumber,
+                        onValueChange = {
+                            if (it.length <= viewModel.selectedCountry.maxPhoneLength) {
+                                viewModel.updateField("phoneNumber", it)
+                            }
+                        },
+                        label = "Phone Number",
+                        modifier = Modifier.weight(2f),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                    )
+                }
 
                 if (viewModel.phoneError != null) {
-                    Text(
-                        text = viewModel.phoneError ?: "",
-                        color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier.padding(start = 16.dp, top = 4.dp)
-                    )
-                }
+                        Text(
+                            text = viewModel.phoneError ?: "",
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.padding(start = 16.dp, top = 4.dp)
+                        )
+                    }
 
                 Spacer(modifier = Modifier.height(8.dp))
 
-                CustomTextField(
-                    value = participant.whatsappNumber,
-                    onValueChange = { viewModel.updateField("whatsappNumber", it) },
-                    label = "Whatsapp Number",
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
-                )
-
-                if (viewModel.whatsappError != null) {
-                    Text(
-                        text = viewModel.whatsappError ?: "",
-                        color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier.padding(start = 16.dp, top = 4.dp)
+                    CustomTextField(
+                        value = participant.whatsappNumber,
+                        onValueChange = { viewModel.updateField("whatsappNumber", it) },
+                        label = "Whatsapp Number",
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                     )
-                }
 
-
-
-                CustomTextField(
-                    value = participant.personalEmail,
-                    onValueChange = { viewModel.updateField("personalEmail", it) },
-                    label = "Personal Email ID",
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                    keyboardOptions = KeyboardOptions.Default
-                )
-
-                if (updateProfileState is UiState.Loading) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxHeight()
-                            .fillMaxWidth(),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center
-                    ) {
-                        LottieAnimation(
-                            composition = loadingLottie,
-                            modifier = Modifier.size(180.dp),
-                            contentScale = ContentScale.Fit,
-                            iterations = LottieConstants.IterateForever
+                    if (viewModel.whatsappError != null) {
+                        Text(
+                            text = viewModel.whatsappError ?: "",
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.padding(start = 16.dp, top = 4.dp)
                         )
                     }
-                } else {
-                    PrimaryButton(
-                        onClick = {
-                            viewModel.updateUserProfile()
 
-                        },
-                        text = "Save",
-                        shape = MaterialTheme.shapes.medium,
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Purple,
-                            contentColor = Color.White,
-                            disabledContainerColor = Color.Gray,
-                            disabledContentColor = Color.Black
-                        ),
-                        modifier = Modifier
-                            .padding(top = 64.dp, bottom = 64.dp)
-                            .fillMaxWidth(0.75f)
+
+
+                    CustomTextField(
+                        value = participant.personalEmail,
+                        onValueChange = { viewModel.updateField("personalEmail", it) },
+                        label = "Personal Email ID",
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                        keyboardOptions = KeyboardOptions.Default
                     )
-                }
+
+                    if (updateProfileState is UiState.Loading) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxHeight()
+                                .fillMaxWidth(),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center
+                        ) {
+                            LottieAnimation(
+                                composition = loadingLottie,
+                                modifier = Modifier.size(180.dp),
+                                contentScale = ContentScale.Fit,
+                                iterations = LottieConstants.IterateForever
+                            )
+                        }
+                    } else {
+                        PrimaryButton(
+                            onClick = {
+                                viewModel.updateUserProfile()
+
+                            },
+                            text = "Save",
+                            shape = MaterialTheme.shapes.medium,
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Purple,
+                                contentColor = Color.White,
+                                disabledContainerColor = Color.Gray,
+                                disabledContentColor = Color.Black
+                            ),
+                            modifier = Modifier
+                                .padding(top = 64.dp, bottom = 64.dp)
+                                .fillMaxWidth(0.75f)
+                        )
+
+                    }
+
             }
         }
     }
 }
 
-
-private val options = listOf(
+val options = listOf(
     "First Year",
     "Second Year",
     "Third Year",
     "Fourth Year",
     "Fifth Year"
 )
+

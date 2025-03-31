@@ -7,6 +7,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import `in`.iotkiit.nexterdayevents.data.model.Country
 import `in`.iotkiit.nexterdayevents.data.model.CustomResponse
 import `in`.iotkiit.nexterdayevents.data.model.Participant
 import `in`.iotkiit.nexterdayevents.data.model.ParticipantDetailRequest
@@ -24,11 +25,23 @@ class ParticipantViewModel @Inject constructor(
     private val authRepo: AuthRepo
 ) : ViewModel() {
 
+
+
+    var phoneError by mutableStateOf<String?>(null)
+    var whatsappError by mutableStateOf<String?>(null)
+    var selectedCountry by mutableStateOf(Country("India", "+91", "IN", 10))// Default to India
+    var selectedOption by mutableStateOf("")
+
+    private val _updateProfileState =
+        MutableStateFlow<UiState<CustomResponse<Unit>>>(UiState.Idle)
+    val updateProfileState = _updateProfileState.asStateFlow()
+    val countryCode =selectedCountry.phoneCode
+
     var participant by mutableStateOf(
         ParticipantDetailRequest(
             firstname = "",
             lastname = "",
-            countryCode = "",
+            countryCode = countryCode,
             branch = "",
             whatsappNumber = "",
             studyYear = 1,
@@ -38,34 +51,33 @@ class ParticipantViewModel @Inject constructor(
     )
         private set
 
-    var phoneError by mutableStateOf<String?>(null)
-    var whatsappError by mutableStateOf<String?>(null)
-
-    private val _updateProfileState =
-        MutableStateFlow<UiState<CustomResponse<Unit>>>(UiState.Idle)
-    val updateProfileState = _updateProfileState.asStateFlow()
 
     private fun validatePhoneNumber(phoneNumber: String) {
-        phoneError = if (phoneNumber.length == 10 && phoneNumber.all { it.isDigit() }) {
+        phoneError = if (phoneNumber.length <= selectedCountry.maxPhoneLength && phoneNumber.all { it.isDigit() }) {
             null
         } else {
-            "Phone number must be exactly 10 digits"
+            "Phone number must be up to ${selectedCountry.maxPhoneLength} digits"
+        }
+    }
+    private fun validateWhatsAppNumber(whatsappNumber: String) {
+        whatsappError = if (whatsappNumber.length <= selectedCountry.maxPhoneLength && whatsappNumber.all { it.isDigit() }) {
+            null
+        } else {
+            "WhatsApp number must be up to ${selectedCountry.maxPhoneLength} digits"
         }
     }
 
-    private fun validateWhatsAppNumber(whatsappNumber: String) {
-        whatsappError = if (whatsappNumber.length == 10 && whatsappNumber.all { it.isDigit() }) {
-            null
-        } else {
-            "WhatsApp number must be exactly 10 digits"
-        }
+    fun updateCountry(country: Country) {
+        selectedCountry = country
+        Log.d("ParticipantViewModel", "Selected country updated to ${country.name}")
     }
+
 
     fun updateField(field: String, value: String) {
         participant = when (field) {
             "firstname" -> participant.copy(firstname = value)
             "lastname" -> participant.copy(lastname = value)
-            "countryCode" -> participant.copy(countryCode = value)
+            //"countryCode" -> countryCode
             "branch" -> participant.copy(branch = value)
             "phoneNumber" -> {
                 validatePhoneNumber(value)
