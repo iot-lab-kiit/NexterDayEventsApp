@@ -46,7 +46,7 @@ class TeamViewModel @Inject constructor(
         MutableStateFlow(UiState.Idle)
     val leaveTeamState = _leaveTeamState.asStateFlow()
 
-    fun leaveTeam(teamId:String , memberId:String){
+    fun leaveTeam(teamId: String, memberId: String? = null) {
         _leaveTeamState.value = UiState.Loading
         viewModelScope.launch {
             try {
@@ -56,7 +56,7 @@ class TeamViewModel @Inject constructor(
                     _leaveTeamState.value = UiState.Failed("User not authenticated")
                     return@launch
                 }
-                teamRepo.leaveTeam(idToken, teamId,LeaveTeamBody(memberId)).collect { response ->
+                teamRepo.leaveTeam(idToken, teamId, LeaveTeamBody(memberId)).collect { response ->
                     _leaveTeamState.value = response
                     if (response is UiState.Success) {
                         Log.d("TeamViewModel", " leave team successfully: ${response.data}")
