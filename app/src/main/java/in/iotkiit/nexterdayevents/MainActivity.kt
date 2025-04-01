@@ -2,8 +2,12 @@ package `in`.iotkiit.nexterdayevents
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import android.util.Log
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.*
+import androidx.lifecycle.lifecycleScope
+import com.google.firebase.messaging.FirebaseMessaging
 import dagger.hilt.android.AndroidEntryPoint
 import `in`.iotkiit.nexterdayevents.navigation.AppNavigation
 import `in`.iotkiit.nexterdayevents.ui.theme.NexterDayEventsTheme
