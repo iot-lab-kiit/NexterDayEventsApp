@@ -65,7 +65,6 @@ fun EventDetailScreen(
     modifier: Modifier = Modifier,
     teamViewModel: TeamViewModel = hiltViewModel(),
     eventsFetchViewModel: EventsFetchViewModel = hiltViewModel(),
-    participantViewModel: ParticipantViewModel = hiltViewModel()
 ) {
     val context = LocalContext.current
 
