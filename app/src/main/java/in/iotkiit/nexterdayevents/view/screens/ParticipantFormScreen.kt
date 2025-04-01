@@ -30,7 +30,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -55,7 +54,6 @@ import `in`.iotkiit.nexterdayevents.view.components.core.ShimmerImage
 import `in`.iotkiit.nexterdayevents.view.components.core.TopBar
 import `in`.iotkiit.nexterdayevents.view.components.profile.CustomTextField
 import `in`.iotkiit.nexterdayevents.view.components.profile.DropdownTextField
-import `in`.iotkiit.nexterdayevents.view.util.loadCountryList
 import `in`.iotkiit.nexterdayevents.vm.ParticipantViewModel
 
 @Composable
@@ -81,19 +79,14 @@ fun ParticipantFormScreen(
     }
     val auth = FirebaseAuth.getInstance()
     val currentUser = auth.currentUser
-
     val participant = viewModel.participant
     val updateProfileState by viewModel.updateProfileState.collectAsState()
     val context = LocalContext.current
-
-
-    val countryList = remember { loadCountryList(context) }
-
     val image = currentUser?.photoUrl?.toString() ?: "drawable://profile"
-
     val loadingLottie by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.loading))
 
     LaunchedEffect(updateProfileState) {
+        viewModel.loadCountries(context)
         when (updateProfileState) {
             is UiState.Success -> {
                 Toast.makeText(context, "Profile Updated Successfully!", Toast.LENGTH_SHORT).show()
@@ -207,10 +200,10 @@ fun ParticipantFormScreen(
                     options = options,
                     label = "Year of Study",
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                    selectedOption = options[viewModel.participant.studyYear - 1], // Bind to ViewModel's studyYear
+                    selectedOption = options[viewModel.participant.studyYear - 1],
                     onOptionSelected = { selectedOption ->
-                        val index = options.indexOf(selectedOption) + 1 // Convert option to index (1-based)
-                        viewModel.updateField("studyYear", index.toString()) // Update studyYear in ViewModel
+                        val index = options.indexOf(selectedOption) + 1
+                        viewModel.updateField("studyYear", index.toString())
                     }
                 )
 
@@ -223,7 +216,7 @@ fun ParticipantFormScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     CountryCodePicker(
-                        countryList = countryList,
+                        countryList = viewModel.countryList,
                         selectedCountry = viewModel.selectedCountry,
                         onCountrySelected = { viewModel.updateCountry(it) },
                         modifier = Modifier.weight(1.2f).height(64.dp)
@@ -258,7 +251,10 @@ fun ParticipantFormScreen(
 
                     CustomTextField(
                         value = participant.whatsappNumber,
-                        onValueChange = { viewModel.updateField("whatsappNumber", it) },
+                        onValueChange = {
+                            if (it.length <= viewModel.selectedCountry.maxPhoneLength) {
+                                viewModel.updateField("whatsappNumber", it) }
+                            },
                         label = "Whatsapp Number",
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
