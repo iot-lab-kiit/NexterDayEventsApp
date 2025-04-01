@@ -33,12 +33,11 @@ class ParticipantViewModel @Inject constructor(
     var phoneError by mutableStateOf<String?>(null)
     var whatsappError by mutableStateOf<String?>(null)
     var selectedCountry by mutableStateOf(Country("India", "+91", "IN", 10))// Default to India
-    var selectedOption by mutableStateOf("")
     var emailError by mutableStateOf<String?>(null)
     private val _updateProfileState =
         MutableStateFlow<UiState<CustomResponse<Unit>>>(UiState.Idle)
     val updateProfileState = _updateProfileState.asStateFlow()
-    val countryCode =selectedCountry.phoneCode
+    private val countryCode =selectedCountry.phoneCode
 
     var participant by mutableStateOf(
         ParticipantDetailRequest(
@@ -64,13 +63,7 @@ class ParticipantViewModel @Inject constructor(
     }
 
 
-    private fun validatePersonalEmail(email: String) {
-        emailError = if (android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-            null
-        } else {
-            "Invalid email address"
-        }
-    }
+
 
     private fun validatePersonalEmail(email: String) {
         emailError = if (android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()) {

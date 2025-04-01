@@ -216,10 +216,10 @@ fun ParticipantFormScreen(
                     options = options,
                     label = "Year of Study",
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                    selectedOption = options[viewModel.participant.studyYear - 1], // Bind to ViewModel's studyYear
+                    selectedOption = options[viewModel.participant.studyYear - 1],
                     onOptionSelected = { selectedOption ->
-                        val index = options.indexOf(selectedOption) + 1 // Convert option to index (1-based)
-                        viewModel.updateField("studyYear", index.toString()) // Update studyYear in ViewModel
+                        val index = options.indexOf(selectedOption) + 1
+                        viewModel.updateField("studyYear", index.toString())
                     }
                 )
 
