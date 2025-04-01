@@ -13,6 +13,7 @@ import `in`.iotkiit.nexterdayevents.data.model.CustomResponse
 import `in`.iotkiit.nexterdayevents.data.model.Event
 import `in`.iotkiit.nexterdayevents.data.model.GetTeamResponse
 import `in`.iotkiit.nexterdayevents.data.model.PaginatedData
+import `in`.iotkiit.nexterdayevents.data.model.UpdatePaymentBody
 import `in`.iotkiit.nexterdayevents.data.repo.AuthRepo
 import `in`.iotkiit.nexterdayevents.data.repo.EventsPagingSource
 import `in`.iotkiit.nexterdayevents.data.repo.EventsRepo
@@ -57,6 +58,29 @@ class EventsFetchViewModel @Inject constructor(
             }
         }
     }
+
+    private val _updatePaymentState: MutableStateFlow<UiState<CustomResponse<Unit>>> =
+        MutableStateFlow(UiState.Idle)
+    val updatePaymentState = _updatePaymentState.asStateFlow()
+
+    fun updatePayment(teamId: String,paymentId: String){
+        _updatePaymentState.value = UiState.Loading
+        viewModelScope.launch {
+            try {
+                eventsRepo.updatePayment(
+                    teamId = teamId,
+                    accessToken = authRepo.getIdToken(),
+                    UpdatePaymentBody(paymentId)
+                ).collect { response ->
+                    _updatePaymentState.value = response
+                    Log.d("Updated Payment", "$response")
+                }
+            } catch (e: Exception) {
+                _updatePaymentState.value = UiState.Failed(e.message ?: "Unable to update the payment")
+            }
+        }
+    }
+
 
     private val _joinEventState: MutableStateFlow<UiState<CustomResponse<GetTeamResponse>>> =
         MutableStateFlow(UiState.Idle)
