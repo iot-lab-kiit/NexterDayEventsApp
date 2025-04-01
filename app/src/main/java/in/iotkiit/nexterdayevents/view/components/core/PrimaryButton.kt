@@ -43,6 +43,7 @@ fun PrimaryButton(
                 text = text,
                 overflow = TextOverflow.Ellipsis,
                 maxLines = 2,
+                softWrap = true,
                 modifier = Modifier,
                 textAlign = TextAlign.Center,
                 style = MaterialTheme.typography.bodyMedium,
