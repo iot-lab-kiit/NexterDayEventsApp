@@ -3,7 +3,9 @@ package `in`.iotkiit.nexterdayevents.data.remote
 import `in`.iotkiit.nexterdayevents.data.model.CustomResponse
 import `in`.iotkiit.nexterdayevents.data.model.Event
 import `in`.iotkiit.nexterdayevents.data.model.PaginatedData
+import `in`.iotkiit.nexterdayevents.data.model.UpdatePaymentBody
 import retrofit2.Response
+import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.Header
@@ -57,6 +59,13 @@ interface EventApi {
     suspend fun favoriteEvent(
         @Path("id") eventId: String,
         @Header("Authorization") accessToken: String
+    ): CustomResponse<Unit>
+
+    @POST("events/participants/team/updatePayment/{teamId}")
+    suspend fun updatePayment(
+        @Header("Authorization") accessToken: String,
+        @Body updatePaymentBody: UpdatePaymentBody,
+        @Path("teamId") eventId: String
     ): CustomResponse<Unit>
 
     @DELETE("events/participants/favorite/{id}")

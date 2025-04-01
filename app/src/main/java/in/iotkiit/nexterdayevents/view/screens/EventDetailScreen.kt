@@ -40,6 +40,7 @@ import com.airbnb.lottie.compose.LottieAnimation
 import com.airbnb.lottie.compose.LottieCompositionSpec
 import com.airbnb.lottie.compose.LottieConstants
 import com.airbnb.lottie.compose.rememberLottieComposition
+import com.google.firebase.auth.FirebaseAuth
 import `in`.iotkiit.nexterdayevents.R
 import `in`.iotkiit.nexterdayevents.navigation.Screen
 import `in`.iotkiit.nexterdayevents.state.UiState
@@ -64,19 +65,16 @@ fun EventDetailScreen(
     modifier: Modifier = Modifier,
     teamViewModel: TeamViewModel = hiltViewModel(),
     eventsFetchViewModel: EventsFetchViewModel = hiltViewModel(),
-    participantViewModel: ParticipantViewModel = hiltViewModel()
 ) {
     val context = LocalContext.current
 
     val view = LocalView.current
-    val participantState = participantViewModel.getProfileState.collectAsState().value
-    val name = if (participantState is UiState.Success) participantState.data.data?.detail
-        ?: "Null" else "Unknown User"
-
     val joinEventState = eventsFetchViewModel.joinEventState.collectAsState().value
-
     val eventState = eventsFetchViewModel.eventById.collectAsState().value
     val teamIdState = teamViewModel.getTeamIdState.collectAsState().value
+
+    val user = remember { FirebaseAuth.getInstance().currentUser }
+    val displayName = user?.displayName ?: "User"
 
     val loadingLottie by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.loading))
     val noInternetLottie by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.internet_error_anim))
@@ -213,7 +211,7 @@ fun EventDetailScreen(
                         },
                         onRegisterEventClick = {
                             LinkHandler().performHapticFeedback(view)
-                            eventsFetchViewModel.joinEvent(eventId, name.toString())
+                            eventsFetchViewModel.joinEvent(eventId, displayName)
                         },
                         onWebsiteRedirectClick = { url ->
                             url.let {
