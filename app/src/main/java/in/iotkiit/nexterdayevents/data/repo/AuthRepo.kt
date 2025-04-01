@@ -16,16 +16,18 @@ class AuthRepo @Inject constructor(
 ) {
 
     suspend fun verifyToken(
-        accessToken: String
+        accessToken: String,
+        fcmToken: String
     ): Flow<UiState<CustomResponse<Unit>>> {
         return flow {
             try {
                 emit(UiState.Loading)
 
-                val response = authApi.verifyToken(accessToken)
+                val response = authApi.verifyToken(accessToken,fcmToken)
 
                 if (response.success) {
                     emit(UiState.Success(response))
+                    Log.d("AuthRepo", "Token verified successfully: ${response.data}")
                 } else {
                     emit(UiState.Failed(response.message ?: "KIIT Email Not Found!"))
                 }

@@ -8,12 +8,14 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import androidx.navigation.navigation
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.messaging.FirebaseMessaging
 import `in`.iotkiit.nexterdayevents.view.screens.CreateTeamScreen
 import `in`.iotkiit.nexterdayevents.view.screens.EventDetailScreen
 import `in`.iotkiit.nexterdayevents.view.screens.EventListScreen
 import `in`.iotkiit.nexterdayevents.view.screens.JoinTeamScreen
 import `in`.iotkiit.nexterdayevents.view.screens.ParticipantFormScreen
 import `in`.iotkiit.nexterdayevents.view.screens.ProfileScreen
+import `in`.iotkiit.nexterdayevents.view.screens.TeamDetailScreen
 
 fun NavGraphBuilder.mainNavGraph(navController: NavController) {
 
@@ -50,17 +52,56 @@ fun NavGraphBuilder.mainNavGraph(navController: NavController) {
                     )
             }
         }
-        composable(Screen.CreateTeam.route){
-            CreateTeamScreen(
-                navController = navController
+        val createScreen = Screen.CreateTeam.route
+        composable(
+            route = "$createScreen/{eventId}/{maxTeamSize}/{paid}",
+            arguments = listOf(
+                navArgument("eventId") { type = NavType.StringType },
+                navArgument("maxTeamSize") { type = NavType.IntType },
+                navArgument ("paid"){ type = NavType.BoolType }
             )
-        }
-        composable(Screen.JoinTeam.route){
-            JoinTeamScreen(
-                navController = navController
-            )
-        }
+        ) { backStackEntry ->
+            val eventId = backStackEntry.arguments?.getString("eventId")
+            val maxTeamSize = backStackEntry.arguments?.getInt("maxTeamSize")
+            val paid = backStackEntry.arguments?.getBoolean("paid")
 
+            if (eventId != null && maxTeamSize != null && paid!=null) {
+                CreateTeamScreen(
+                    navController = navController,
+                    eventId = eventId,
+                    maxTeamSize = maxTeamSize,
+                    paid = paid
+                )
+            }
+        }
+        val joinScreen = Screen.JoinTeam.route
+        composable(
+            route = "$joinScreen/{paid}",
+            arguments = listOf(
+                navArgument("paid") { type = NavType.BoolType })
+        ) { backStackEntry ->
+            val paid = backStackEntry.arguments?.getBoolean("paid") ?: false
+            JoinTeamScreen(navController,paid = paid)
+        }
+        val teamDetail = Screen.TeamDetails.route
+        composable(
+            route = "$teamDetail/{teamId}/{isLeader}",
+            arguments = listOf(
+                navArgument("teamId") { type = NavType.StringType },
+                navArgument ("isLeader"){ type = NavType.BoolType }
+            )
+        ) { backStackEntry ->
+            val teamId = backStackEntry.arguments?.getString("teamId")
+            val isLeader = backStackEntry.arguments?.getBoolean("isLeader")
+
+            if (teamId != null && isLeader != null) {
+                TeamDetailScreen(
+                    navController = navController,
+                    teamId = teamId,
+                    isLeader = isLeader
+                )
+            }
+        }
         composable(Screen.Profile.route) {
             ProfileScreen(
                 navController = navController,

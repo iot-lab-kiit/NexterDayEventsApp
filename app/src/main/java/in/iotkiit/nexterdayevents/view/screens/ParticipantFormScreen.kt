@@ -4,6 +4,7 @@ import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -54,6 +56,7 @@ import `in`.iotkiit.nexterdayevents.view.components.profile.CustomTextField
 import `in`.iotkiit.nexterdayevents.view.components.profile.DropdownTextField
 import `in`.iotkiit.nexterdayevents.vm.ParticipantViewModel
 
+
 @Composable
 fun ParticipantFormScreen(
     navController: NavController,
@@ -82,11 +85,15 @@ fun ParticipantFormScreen(
     val updateProfileState by viewModel.updateProfileState.collectAsState()
     val context = LocalContext.current
 
+
+
+
     val image = currentUser?.photoUrl?.toString() ?: "drawable://profile"
 
     val loadingLottie by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.loading))
 
     LaunchedEffect(updateProfileState) {
+        viewModel.loadCountries(context)
         when (updateProfileState) {
             is UiState.Success -> {
                 Toast.makeText(context, "Profile Updated Successfully!", Toast.LENGTH_SHORT).show()
@@ -182,13 +189,7 @@ fun ParticipantFormScreen(
 
                 Spacer(modifier = Modifier.height(8.dp))
 
-                CustomTextField(
-                    value = participant.countryCode,
-                    onValueChange = { viewModel.updateField("countryCode", it) },
-                    label = "Country Code",
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                    keyboardOptions = KeyboardOptions.Default
-                )
+
 
                 Spacer(modifier = Modifier.height(8.dp))
 
@@ -199,24 +200,45 @@ fun ParticipantFormScreen(
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                     keyboardOptions = KeyboardOptions.Default
                 )
-
                 Spacer(modifier = Modifier.height(8.dp))
 
                 DropdownTextField(
                     options = options,
                     label = "Year of Study",
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
-                )
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                CustomTextField(
-                    value = participant.phoneNumber,
-                    onValueChange = { viewModel.updateField("phoneNumber", it) },
-                    label = "Phone Number",
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                    keyboardOptions = KeyboardOptions.Default
+                    selectedOption = options[viewModel.participant.studyYear - 1], // Bind to ViewModel's studyYear
+                    onOptionSelected = { selectedOption ->
+                        val index = options.indexOf(selectedOption) + 1 // Convert option to index (1-based)
+                        viewModel.updateField("studyYear", index.toString()) // Update studyYear in ViewModel
+                    }
                 )
+                Spacer(modifier = Modifier.height(8.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    CountryCodePicker(
+                        countryList = viewModel.countryList,
+                        selectedCountry = viewModel.selectedCountry,
+                        onCountrySelected = { viewModel.updateCountry(it) },
+                        modifier = Modifier.weight(1.2f).height(64.dp)
+                    )
+
+
+                    Spacer(modifier = Modifier.width(8.dp))
+
+                    CustomTextField(
+                        value = viewModel.participant.phoneNumber,
+                        onValueChange = {
+                            if (it.length <= viewModel.selectedCountry.maxPhoneLength) {
+                                viewModel.updateField("phoneNumber", it)
+                            }
+                        },
+                        label = "Phone Number",
+                        modifier = Modifier.weight(2f),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                    )
+                }
 
                 if (viewModel.phoneError != null) {
                     Text(
@@ -231,7 +253,11 @@ fun ParticipantFormScreen(
 
                 CustomTextField(
                     value = participant.whatsappNumber,
-                    onValueChange = { viewModel.updateField("whatsappNumber", it) },
+                    onValueChange = {
+                        if (it.length <= viewModel.selectedCountry.maxPhoneLength) {
+                            viewModel.updateField("whatsappNumber", it) }
+
+                    },
                     label = "Whatsapp Number",
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
@@ -256,6 +282,15 @@ fun ParticipantFormScreen(
                     keyboardOptions = KeyboardOptions.Default
                 )
 
+                if (viewModel.emailError != null) {
+                    Text(
+                        text = viewModel.emailError ?: "",
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(start = 16.dp, top = 4.dp)
+                    )
+                }
+
                 if (updateProfileState is UiState.Loading) {
                     Column(
                         modifier = Modifier
@@ -272,31 +307,73 @@ fun ParticipantFormScreen(
                         )
                     }
                 } else {
-                    PrimaryButton(
-                        onClick = {
-                            viewModel.updateUserProfile()
 
-                        },
-                        text = "Save",
-                        shape = MaterialTheme.shapes.medium,
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Purple,
-                            contentColor = Color.White,
-                            disabledContainerColor = Color.Gray,
-                            disabledContentColor = Color.Black
-                        ),
-                        modifier = Modifier
-                            .padding(top = 64.dp, bottom = 64.dp)
-                            .fillMaxWidth(0.75f)
-                    )
+                    if (participant.firstname.isEmpty()||
+                        participant.lastname.isEmpty()||
+                        participant.branch .isEmpty()||
+                        participant.phoneNumber .isEmpty()||
+                        participant.whatsappNumber .isEmpty()||
+                        participant.personalEmail.isEmpty()
+
+                        ) {
+
+                        PrimaryButton(
+                            enabled = false,
+                            onClick = {
+                                viewModel.updateUserProfile()
+
+                            },
+
+                            text = "Save",
+                            shape = MaterialTheme.shapes.medium,
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Purple,
+                                contentColor = Color.White,
+                                disabledContainerColor = Color.Gray,
+                                disabledContentColor = Color.White
+                            ),
+
+                            modifier = Modifier
+                                .padding(top = 64.dp, bottom = 64.dp)
+                                .fillMaxWidth(0.75f),
+
+
+                            )
+
+                    }
+
+                    else{
+                        PrimaryButton(
+                            enabled = true,
+                            onClick = {
+                                viewModel.updateUserProfile()
+
+                            },
+
+                            text = "Save",
+                            shape = MaterialTheme.shapes.medium,
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Purple,
+                                contentColor = Color.White,
+                                disabledContainerColor = Color.Gray,
+                                disabledContentColor = Color.Black
+                            ),
+
+                            modifier = Modifier
+                                .padding(top = 64.dp, bottom = 64.dp)
+                                .fillMaxWidth(0.75f),
+
+
+                            )
+                    }
                 }
+
             }
         }
     }
 }
 
-
-private val options = listOf(
+val options = listOf(
     "First Year",
     "Second Year",
     "Third Year",
