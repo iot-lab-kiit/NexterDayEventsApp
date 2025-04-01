@@ -33,19 +33,19 @@ fun EventRegistrationBottomBarControl(
         onClick = {
             when {
                 // Team event with a team already created/joined
-                isTeamEvent && teamId != null ->
+                (isTeamEvent && teamId != null) ->
                     onViewTeamClick(teamId, event.isLeader)
 
                 // Solo paid event
-                !isTeamEvent && isPaidEvent && !isRegistered ->
+                (!isTeamEvent && isPaidEvent && !isRegistered) ->
                     onRegisterEventClick()
 
                 // Solo paid event
-                !isTeamEvent && isPaidEvent && isRegistered ->
+                (!isTeamEvent && isPaidEvent && isRegistered) ->
                     event.registrationUrl?.let { onWebsiteRedirectClick(it) }
 
                 // Solo free event
-                !isTeamEvent && !isPaidEvent ->
+                (!isTeamEvent && !isPaidEvent) ->
                     onRegisterEventClick()
 
                 else -> { }
