@@ -56,6 +56,7 @@ import `in`.iotkiit.nexterdayevents.view.components.profile.CustomTextField
 import `in`.iotkiit.nexterdayevents.view.components.profile.DropdownTextField
 import `in`.iotkiit.nexterdayevents.vm.ParticipantViewModel
 
+
 @Composable
 fun ParticipantFormScreen(
     navController: NavController,
@@ -79,10 +80,16 @@ fun ParticipantFormScreen(
     }
     val auth = FirebaseAuth.getInstance()
     val currentUser = auth.currentUser
+
     val participant = viewModel.participant
     val updateProfileState by viewModel.updateProfileState.collectAsState()
     val context = LocalContext.current
+
+
+
+
     val image = currentUser?.photoUrl?.toString() ?: "drawable://profile"
+
     val loadingLottie by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.loading))
 
     LaunchedEffect(updateProfileState) {
@@ -194,16 +201,17 @@ fun ParticipantFormScreen(
                     keyboardOptions = KeyboardOptions.Default
                 )
 
+
                 Spacer(modifier = Modifier.height(8.dp))
 
                 DropdownTextField(
                     options = options,
                     label = "Year of Study",
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                    selectedOption = options[viewModel.participant.studyYear - 1],
+                    selectedOption = options[viewModel.participant.studyYear - 1], // Bind to ViewModel's studyYear
                     onOptionSelected = { selectedOption ->
-                        val index = options.indexOf(selectedOption) + 1
-                        viewModel.updateField("studyYear", index.toString())
+                        val index = options.indexOf(selectedOption) + 1 // Convert option to index (1-based)
+                        viewModel.updateField("studyYear", index.toString()) // Update studyYear in ViewModel
                     }
                 )
 
@@ -239,81 +247,91 @@ fun ParticipantFormScreen(
                 }
 
                 if (viewModel.phoneError != null) {
-                        Text(
-                            text = viewModel.phoneError ?: "",
-                            color = MaterialTheme.colorScheme.error,
-                            style = MaterialTheme.typography.bodySmall,
-                            modifier = Modifier.padding(start = 16.dp, top = 4.dp)
-                        )
-                    }
+                    Text(
+                        text = viewModel.phoneError ?: "",
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(start = 16.dp, top = 4.dp)
+                    )
+                }
 
                 Spacer(modifier = Modifier.height(8.dp))
 
-                    CustomTextField(
-                        value = participant.whatsappNumber,
-                        onValueChange = {
-                            if (it.length <= viewModel.selectedCountry.maxPhoneLength) {
-                                viewModel.updateField("whatsappNumber", it) }
-                            },
-                        label = "Whatsapp Number",
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
-                    )
+                CustomTextField(
+                    value = participant.whatsappNumber,
+                    onValueChange = {
+                        if (it.length <= viewModel.selectedCountry.maxPhoneLength) {
+                            viewModel.updateField("whatsappNumber", it) }
 
-                    if (viewModel.whatsappError != null) {
-                        Text(
-                            text = viewModel.whatsappError ?: "",
-                            color = MaterialTheme.colorScheme.error,
-                            style = MaterialTheme.typography.bodySmall,
-                            modifier = Modifier.padding(start = 16.dp, top = 4.dp)
+                    },
+                    label = "Whatsapp Number",
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                )
+
+                if (viewModel.whatsappError != null) {
+                    Text(
+                        text = viewModel.whatsappError ?: "",
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(start = 16.dp, top = 4.dp)
+                    )
+                }
+
+
+
+                CustomTextField(
+                    value = participant.personalEmail,
+                    onValueChange = { viewModel.updateField("personalEmail", it) },
+                    label = "Personal Email ID",
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                    keyboardOptions = KeyboardOptions.Default
+                )
+
+                if (viewModel.emailError != null) {
+                    Text(
+                        text = viewModel.emailError ?: "",
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(start = 16.dp, top = 4.dp)
+                    )
+                }
+
+                if (updateProfileState is UiState.Loading) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxHeight()
+                            .fillMaxWidth(),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        LottieAnimation(
+                            composition = loadingLottie,
+                            modifier = Modifier.size(180.dp),
+                            contentScale = ContentScale.Fit,
+                            iterations = LottieConstants.IterateForever
                         )
                     }
+                } else {
+                    PrimaryButton(
+                        onClick = {
+                            viewModel.updateUserProfile()
 
-
-
-                    CustomTextField(
-                        value = participant.personalEmail,
-                        onValueChange = { viewModel.updateField("personalEmail", it) },
-                        label = "Personal Email ID",
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                        keyboardOptions = KeyboardOptions.Default
+                        },
+                        text = "Save",
+                        shape = MaterialTheme.shapes.medium,
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Purple,
+                            contentColor = Color.White,
+                            disabledContainerColor = Color.Gray,
+                            disabledContentColor = Color.Black
+                        ),
+                        modifier = Modifier
+                            .padding(top = 64.dp, bottom = 64.dp)
+                            .fillMaxWidth(0.75f)
                     )
 
-                    if (updateProfileState is UiState.Loading) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxHeight()
-                                .fillMaxWidth(),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center
-                        ) {
-                            LottieAnimation(
-                                composition = loadingLottie,
-                                modifier = Modifier.size(180.dp),
-                                contentScale = ContentScale.Fit,
-                                iterations = LottieConstants.IterateForever
-                            )
-                        }
-                    } else {
-                        PrimaryButton(
-                            onClick = {
-                                viewModel.updateUserProfile()
-
-                            },
-                            text = "Save",
-                            shape = MaterialTheme.shapes.medium,
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = Purple,
-                                contentColor = Color.White,
-                                disabledContainerColor = Color.Gray,
-                                disabledContentColor = Color.Black
-                            ),
-                            modifier = Modifier
-                                .padding(top = 64.dp, bottom = 64.dp)
-                                .fillMaxWidth(0.75f)
-                        )
-
-                    }
+                }
 
             }
         }
@@ -327,4 +345,3 @@ val options = listOf(
     "Fourth Year",
     "Fifth Year"
 )
-

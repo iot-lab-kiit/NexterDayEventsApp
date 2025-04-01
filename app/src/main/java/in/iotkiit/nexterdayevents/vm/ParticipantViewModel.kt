@@ -16,6 +16,7 @@ import `in`.iotkiit.nexterdayevents.data.repo.AuthRepo
 import `in`.iotkiit.nexterdayevents.data.repo.ParticipantRepo
 import `in`.iotkiit.nexterdayevents.state.UiState
 import `in`.iotkiit.nexterdayevents.view.util.loadCountryList
+
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -32,11 +33,11 @@ class ParticipantViewModel @Inject constructor(
     var phoneError by mutableStateOf<String?>(null)
     var whatsappError by mutableStateOf<String?>(null)
     var selectedCountry by mutableStateOf(Country("India", "+91", "IN", 10))// Default to India
-
+    var emailError by mutableStateOf<String?>(null)
     private val _updateProfileState =
         MutableStateFlow<UiState<CustomResponse<Unit>>>(UiState.Idle)
     val updateProfileState = _updateProfileState.asStateFlow()
-    private val countryCode =selectedCountry.phoneCode
+    val countryCode =selectedCountry.phoneCode
 
     var participant by mutableStateOf(
         ParticipantDetailRequest(
@@ -51,12 +52,22 @@ class ParticipantViewModel @Inject constructor(
         )
     )
         private set
-    var countryList by mutableStateOf<List<Country>>(emptyList()) // State for country list
+
+    var countryList by mutableStateOf<List<Country>>(emptyList())
 
     fun loadCountries(context: Context) {
         viewModelScope.launch {
-            countryList = loadCountryList(context) // Load countries asynchronously
+            countryList = loadCountryList(context)
             Log.d("ParticipantViewModel", "Loaded ${countryList.size} countries")
+        }
+    }
+
+
+    private fun validatePersonalEmail(email: String) {
+        emailError = if (android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+            null
+        } else {
+            "Invalid email address"
         }
     }
 
@@ -85,6 +96,7 @@ class ParticipantViewModel @Inject constructor(
         participant = when (field) {
             "firstname" -> participant.copy(firstname = value)
             "lastname" -> participant.copy(lastname = value)
+            //"countryCode" -> countryCode
             "branch" -> participant.copy(branch = value)
             "phoneNumber" -> {
                 validatePhoneNumber(value)
@@ -98,7 +110,7 @@ class ParticipantViewModel @Inject constructor(
 
             "studyYear" -> participant.copy(studyYear = value.toIntOrNull() ?: 1)
             "personalEmail" -> {
-//                validatePersonalEmail(value) //TODO: Validate EmailID
+                validatePersonalEmail(value)
                 participant.copy(personalEmail = value)
             }
 
