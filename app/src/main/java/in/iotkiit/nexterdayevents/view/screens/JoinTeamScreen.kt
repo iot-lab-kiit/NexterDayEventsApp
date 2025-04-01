@@ -2,6 +2,7 @@ package `in`.iotkiit.nexterdayevents.view.screens
 
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -54,6 +55,7 @@ import com.airbnb.lottie.compose.rememberLottieComposition
 import `in`.iotkiit.nexterdayevents.R
 import `in`.iotkiit.nexterdayevents.navigation.Screen
 import `in`.iotkiit.nexterdayevents.state.UiState
+import `in`.iotkiit.nexterdayevents.ui.theme.DarkBlack
 import `in`.iotkiit.nexterdayevents.ui.theme.Purple
 import `in`.iotkiit.nexterdayevents.ui.theme.metropolisFamily
 import `in`.iotkiit.nexterdayevents.view.components.core.PrimaryButton
@@ -152,6 +154,7 @@ fun JoinTeamScreen(
             modifier = Modifier
                 .padding(innerPadding)
                 .fillMaxSize()
+                .background(color = DarkBlack)
         ) {
             Column(
                 modifier = Modifier
@@ -161,6 +164,7 @@ fun JoinTeamScreen(
             ) {
                 Text(
                     text = "Join a Team",
+                    fontFamily = metropolisFamily,
                     fontSize = 24.sp,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(top = 24.dp, bottom = 8.dp)
@@ -254,11 +258,13 @@ fun JoinTeamScreen(
                                 ) {
                                     Text(
                                         text = foundTeamName ?: "",
+                                        fontFamily = metropolisFamily,
                                         fontWeight = FontWeight.Bold,
                                         fontSize = 18.sp
                                     )
                                     Text(
                                         text = "Team ID: $teamId",
+                                        fontFamily = metropolisFamily,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         fontSize = 14.sp
                                     )
