@@ -1,5 +1,6 @@
 package `in`.iotkiit.nexterdayevents.vm
 
+import android.content.Context
 import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -14,6 +15,8 @@ import `in`.iotkiit.nexterdayevents.data.model.ParticipantDetailRequest
 import `in`.iotkiit.nexterdayevents.data.repo.AuthRepo
 import `in`.iotkiit.nexterdayevents.data.repo.ParticipantRepo
 import `in`.iotkiit.nexterdayevents.state.UiState
+import `in`.iotkiit.nexterdayevents.view.util.loadCountryList
+
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -30,12 +33,11 @@ class ParticipantViewModel @Inject constructor(
     var phoneError by mutableStateOf<String?>(null)
     var whatsappError by mutableStateOf<String?>(null)
     var selectedCountry by mutableStateOf(Country("India", "+91", "IN", 10))// Default to India
-    var selectedOption by mutableStateOf("")
     var emailError by mutableStateOf<String?>(null)
     private val _updateProfileState =
         MutableStateFlow<UiState<CustomResponse<Unit>>>(UiState.Idle)
     val updateProfileState = _updateProfileState.asStateFlow()
-    val countryCode =selectedCountry.phoneCode
+    private val countryCode =selectedCountry.phoneCode
 
     var participant by mutableStateOf(
         ParticipantDetailRequest(
@@ -50,6 +52,17 @@ class ParticipantViewModel @Inject constructor(
         )
     )
         private set
+
+    var countryList by mutableStateOf<List<Country>>(emptyList())
+
+    fun loadCountries(context: Context) {
+        viewModelScope.launch {
+            countryList = loadCountryList(context)
+            Log.d("ParticipantViewModel", "Loaded ${countryList.size} countries")
+        }
+    }
+
+
 
 
     private fun validatePersonalEmail(email: String) {
