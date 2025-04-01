@@ -9,6 +9,9 @@ data class Event(
     @SerializedName("paid")
     val paid: Boolean,
 
+    @SerializedName("paymentQrUrl")
+    val paymentQrUrl: String?,
+
     @SerializedName("name")
     val name: String,
 

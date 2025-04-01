@@ -1,12 +1,12 @@
 package `in`.iotkiit.nexterdayevents.data.repo
 
-import com.google.firebase.auth.FirebaseAuth
 import com.google.gson.Gson
 import `in`.iotkiit.nexterdayevents.data.model.CreateTeamBody
 import `in`.iotkiit.nexterdayevents.data.model.CustomResponse
 import `in`.iotkiit.nexterdayevents.data.model.Event
 import `in`.iotkiit.nexterdayevents.data.model.GetTeamResponse
 import `in`.iotkiit.nexterdayevents.data.model.PaginatedData
+import `in`.iotkiit.nexterdayevents.data.model.UpdatePaymentBody
 import `in`.iotkiit.nexterdayevents.data.remote.EventApi
 import `in`.iotkiit.nexterdayevents.data.remote.TeamApi
 import `in`.iotkiit.nexterdayevents.state.UiState
@@ -90,6 +90,33 @@ class EventsRepo @Inject constructor(
         }
     }
 
+    suspend fun updatePayment(
+        teamId: String,
+        accessToken: String,
+        updatePaymentBody: UpdatePaymentBody
+    ): Flow<UiState<CustomResponse<Unit>>> {
+        return flow {
+            try {
+                emit(UiState.Loading)
+                val response = eventApi.updatePayment(
+                    accessToken = accessToken,
+                    updatePaymentBody = updatePaymentBody,
+                    teamId = teamId
+                )
+                if(response.success){
+                    emit(UiState.Success(response))
+                } else {
+                    emit(UiState.Failed(response.message ?: "An unexpected error occurred"))
+                }
+            } catch (e: IOException) {
+                emit(UiState.Failed("No internet connection or network error"))
+            } catch (e: HttpException) {
+                emit(UiState.Failed("HTTP error: ${e.message ?: "Internal Server Error"}"))
+            } catch (e: Exception) {
+                emit(UiState.Failed("Unexpected error: ${e.message ?: "An unexpected error occurred"}"))
+            }
+        }
+    }
     suspend fun joinEvent(
         eventId: String,
         accessToken: String,
