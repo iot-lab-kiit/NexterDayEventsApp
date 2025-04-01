@@ -38,6 +38,7 @@ class ParticipantViewModel @Inject constructor(
         MutableStateFlow<UiState<CustomResponse<Unit>>>(UiState.Idle)
     val updateProfileState = _updateProfileState.asStateFlow()
     val countryCode =selectedCountry.phoneCode
+    var selectedOption by mutableStateOf("")
 
     var participant by mutableStateOf(
         ParticipantDetailRequest(
