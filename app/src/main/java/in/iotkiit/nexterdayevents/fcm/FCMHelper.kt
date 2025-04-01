@@ -1,4 +1,4 @@
-package `in`.iotkiit.nexterdayevents.Fcm
+package `in`.iotkiit.nexterdayevents.fcm
 
 import android.content.Context
 import android.util.Log

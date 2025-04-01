@@ -1,4 +1,4 @@
-package `in`.iotkiit.nexterdayevents.Fcm
+package `in`.iotkiit.nexterdayevents.fcm
 
 import android.Manifest
 import android.content.Context
@@ -26,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import `in`.iotkiit.nexterdayevents.fcm.checkNotificationPermission
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
