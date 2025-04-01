@@ -33,6 +33,7 @@ import com.google.android.gms.auth.api.signin.GoogleSignInOptions
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.ktx.auth
 import com.google.firebase.ktx.Firebase
+import com.google.firebase.messaging.FirebaseMessaging
 import `in`.iotkiit.nexterdayevents.BuildConfig
 import `in`.iotkiit.nexterdayevents.R
 import `in`.iotkiit.nexterdayevents.state.UiState
@@ -64,7 +65,20 @@ fun LoginScreen(
                     val idToken = tokenResult.token
                     if (idToken != null) {
                         Log.d("Google Auth", "Token: $idToken")
-                        loginViewModel.verifyToken(idToken)
+
+                        // 🔹 Fetch FCM Token
+                        FirebaseMessaging.getInstance().token
+                            .addOnCompleteListener { task ->
+                                if (task.isSuccessful) {
+                                    val fcmToken = task.result
+                                    Log.d("FCM", "FCM Token: $fcmToken")
+
+                                    // ✅ Pass both ID Token and FCM Token to backend
+                                    loginViewModel.verifyToken(idToken, fcmToken)
+                                } else {
+                                    Log.e("FCM", "Fetching FCM token failed", task.exception)
+                                }
+                            }
                     } else {
                         Toast.makeText(context, "Login Failed!", Toast.LENGTH_LONG).show()
                     }

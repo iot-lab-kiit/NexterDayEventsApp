@@ -8,6 +8,7 @@ import `in`.iotkiit.nexterdayevents.data.model.CreateTeamBody
 import `in`.iotkiit.nexterdayevents.data.model.CustomResponse
 import `in`.iotkiit.nexterdayevents.data.model.GetTeamIdResponse
 import `in`.iotkiit.nexterdayevents.data.model.GetTeamResponse
+import `in`.iotkiit.nexterdayevents.data.model.LeaveTeamBody
 import `in`.iotkiit.nexterdayevents.data.repo.AuthRepo
 import `in`.iotkiit.nexterdayevents.data.repo.TeamRepo
 import `in`.iotkiit.nexterdayevents.state.UiState
@@ -40,6 +41,33 @@ class TeamViewModel @Inject constructor(
     private val _updateTeamNameState: MutableStateFlow<UiState<CustomResponse<Unit>>> =
         MutableStateFlow(UiState.Idle)
     val updateTeamNameState = _updateTeamNameState.asStateFlow()
+
+    private val _leaveTeamState: MutableStateFlow<UiState<CustomResponse<Unit>>> =
+        MutableStateFlow(UiState.Idle)
+    val leaveTeamState = _leaveTeamState.asStateFlow()
+
+    fun leaveTeam(teamId:String , memberId:String){
+        _leaveTeamState.value = UiState.Loading
+        viewModelScope.launch {
+            try {
+                val idToken = authRepo.getIdToken()
+                if (idToken == "No Token Found") {
+                    Log.e("TeamViewModel", "User not authenticated")
+                    _leaveTeamState.value = UiState.Failed("User not authenticated")
+                    return@launch
+                }
+                teamRepo.leaveTeam(idToken, teamId,LeaveTeamBody(memberId)).collect { response ->
+                    _leaveTeamState.value = response
+                    if (response is UiState.Success) {
+                        Log.d("TeamViewModel", " leave team successfully: ${response.data}")
+                    }
+                }
+            } catch (e: Exception) {
+                Log.e("TeamViewModel", "Error getting team: ${e.message}")
+                _leaveTeamState.value = UiState.Failed("Error fetching team details")
+            }
+        }
+    }
 
     fun getTeamId(eventId: String) {
         _getTeamIdState.value = UiState.Loading
