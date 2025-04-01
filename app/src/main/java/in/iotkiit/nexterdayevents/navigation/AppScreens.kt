@@ -6,4 +6,7 @@ sealed class Screen(val route: String) {
     object EventDetail : Screen("event-detail")
     object ParticipantForm: Screen("participant-form")
     object Profile : Screen("profile")
+    object CreateTeam : Screen("create-team")
+    object JoinTeam: Screen("join-team")
+    object TeamDetails: Screen("team-details")
 }

@@ -4,6 +4,7 @@ import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -54,6 +56,7 @@ import `in`.iotkiit.nexterdayevents.view.components.profile.CustomTextField
 import `in`.iotkiit.nexterdayevents.view.components.profile.DropdownTextField
 import `in`.iotkiit.nexterdayevents.vm.ParticipantViewModel
 
+
 @Composable
 fun ParticipantFormScreen(
     navController: NavController,
@@ -82,11 +85,15 @@ fun ParticipantFormScreen(
     val updateProfileState by viewModel.updateProfileState.collectAsState()
     val context = LocalContext.current
 
+
+
+
     val image = currentUser?.photoUrl?.toString() ?: "drawable://profile"
 
     val loadingLottie by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.loading))
 
     LaunchedEffect(updateProfileState) {
+        viewModel.loadCountries(context)
         when (updateProfileState) {
             is UiState.Success -> {
                 Toast.makeText(context, "Profile Updated Successfully!", Toast.LENGTH_SHORT).show()
@@ -160,16 +167,29 @@ fun ParticipantFormScreen(
                         .clip(CircleShape)
                 )
 
-
                 Spacer(modifier = Modifier.height(12.dp))
 
                 CustomTextField(
-                    value = participant.name,
-                    onValueChange = { viewModel.updateField("name", it) },
-                    label = "Name",
+                    value = participant.firstname,
+                    onValueChange = { viewModel.updateField("firstname", it) },
+                    label = "First Name",
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                     keyboardOptions = KeyboardOptions.Default
                 )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                CustomTextField(
+                    value = participant.lastname,
+                    onValueChange = { viewModel.updateField("lastname", it) },
+                    label = "Last Name",
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                    keyboardOptions = KeyboardOptions.Default
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+
 
                 Spacer(modifier = Modifier.height(8.dp))
 
@@ -180,25 +200,59 @@ fun ParticipantFormScreen(
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                     keyboardOptions = KeyboardOptions.Default
                 )
+                if (viewModel.emailError != null) {
+                    Text(
+                        text = viewModel.emailError ?: "",
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(start = 16.dp, top = 4.dp)
+                    )
+                }
+
 
                 Spacer(modifier = Modifier.height(8.dp))
 
                 DropdownTextField(
                     options = options,
                     label = "Year of Study",
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                    selectedOption = options[viewModel.participant.studyYear - 1],
+                    onOptionSelected = { selectedOption ->
+                        val index = options.indexOf(selectedOption) + 1
+                        viewModel.updateField("studyYear", index.toString())
+                    }
                 )
+
+
                 Spacer(modifier = Modifier.height(8.dp))
 
 
-                CustomTextField(
-                    value = participant.phoneNumber,
-                    onValueChange = { viewModel.updateField("phoneNumber", it) },
-                    label = "Phone Number",
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    CountryCodePicker(
+                        countryList = viewModel.countryList,
+                        selectedCountry = viewModel.selectedCountry,
+                        onCountrySelected = { viewModel.updateCountry(it) },
+                        modifier = Modifier.weight(1.2f).height(64.dp)
+                    )
 
+
+                    Spacer(modifier = Modifier.width(8.dp))
+
+                    CustomTextField(
+                        value = viewModel.participant.phoneNumber,
+                        onValueChange = {
+                            if (it.length <= viewModel.selectedCountry.maxPhoneLength) {
+                                viewModel.updateField("phoneNumber", it)
+                            }
+                        },
+                        label = "Phone Number",
+                        modifier = Modifier.weight(2f),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                    )
+                }
 
                 if (viewModel.phoneError != null) {
                     Text(
@@ -213,8 +267,12 @@ fun ParticipantFormScreen(
 
                 CustomTextField(
                     value = participant.whatsappNumber,
-                    onValueChange = { viewModel.updateField("whatsappNumber", it) },
-                    label = "WhatsApp Number",
+                    onValueChange = {
+                        if (it.length <= viewModel.selectedCountry.maxPhoneLength) {
+                            viewModel.updateField("whatsappNumber", it) }
+
+                    },
+                    label = "Whatsapp Number",
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                 )
@@ -228,6 +286,24 @@ fun ParticipantFormScreen(
                     )
                 }
 
+
+
+                CustomTextField(
+                    value = participant.personalEmail,
+                    onValueChange = { viewModel.updateField("personalEmail", it) },
+                    label = "Personal Email ID",
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                    keyboardOptions = KeyboardOptions.Default
+                )
+
+                if (viewModel.emailError != null) {
+                    Text(
+                        text = viewModel.emailError ?: "",
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(start = 16.dp, top = 4.dp)
+                    )
+                }
 
                 if (updateProfileState is UiState.Loading) {
                     Column(
@@ -262,12 +338,13 @@ fun ParticipantFormScreen(
                             .padding(top = 64.dp, bottom = 64.dp)
                             .fillMaxWidth(0.75f)
                     )
+
                 }
+
             }
         }
     }
 }
-
 
 val options = listOf(
     "First Year",

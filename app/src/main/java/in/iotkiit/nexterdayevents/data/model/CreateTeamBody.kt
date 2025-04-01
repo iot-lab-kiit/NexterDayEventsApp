@@ -4,7 +4,10 @@ import com.google.gson.annotations.SerializedName
 
 data class CreateTeamBody(
 
-    @SerializedName("name")
-    val name: String
+    @SerializedName("teamName")
+    val teamName: String,
+
+    @SerializedName("invitedMembers")
+    val invitedMembers: List<String>? = null
 
 )
