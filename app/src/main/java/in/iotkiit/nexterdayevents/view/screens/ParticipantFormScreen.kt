@@ -200,33 +200,19 @@ fun ParticipantFormScreen(
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                     keyboardOptions = KeyboardOptions.Default
                 )
-                if (viewModel.emailError != null) {
-                    Text(
-                        text = viewModel.emailError ?: "",
-                        color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier.padding(start = 16.dp, top = 4.dp)
-                    )
-                }
-
-
                 Spacer(modifier = Modifier.height(8.dp))
 
                 DropdownTextField(
                     options = options,
                     label = "Year of Study",
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                    selectedOption = options[viewModel.participant.studyYear - 1],
+                    selectedOption = options[viewModel.participant.studyYear - 1], // Bind to ViewModel's studyYear
                     onOptionSelected = { selectedOption ->
-                        val index = options.indexOf(selectedOption) + 1
-                        viewModel.updateField("studyYear", index.toString())
+                        val index = options.indexOf(selectedOption) + 1 // Convert option to index (1-based)
+                        viewModel.updateField("studyYear", index.toString()) // Update studyYear in ViewModel
                     }
                 )
-
-
                 Spacer(modifier = Modifier.height(8.dp))
-
-
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
