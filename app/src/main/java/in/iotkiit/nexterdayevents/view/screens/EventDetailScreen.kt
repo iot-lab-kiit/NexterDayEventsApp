@@ -71,6 +71,7 @@ fun EventDetailScreen(
     val joinEventState = eventsFetchViewModel.joinEventState.collectAsState().value
     val eventState = eventsFetchViewModel.eventById.collectAsState().value
     val teamIdState = teamViewModel.getTeamIdState.collectAsState().value
+    val getTeamState = teamViewModel.getTeamState.collectAsState().value
 
     val user = remember { FirebaseAuth.getInstance().currentUser }
     val displayName = user?.displayName ?: "User"
@@ -101,6 +102,7 @@ fun EventDetailScreen(
     }
 
     val teamId = (teamIdState as? UiState.Success)?.data?.data?.teamId
+    val paymentStatus = (getTeamState as? UiState.Success)?.data?.data?.paymentStatus
 
     when (eventState) {
         is UiState.Idle -> {
@@ -199,6 +201,7 @@ fun EventDetailScreen(
                     EventRegistrationBottomBarControl(
                         event = event,
                         teamId = teamId,
+                        paymentStatus = paymentStatus,
                         onCreateTeamClick = {
                             navController.navigate("${Screen.CreateTeam.route}/$eventId/${event.maxTeamSize}/${event.paid}")
                         },
@@ -212,11 +215,9 @@ fun EventDetailScreen(
                             LinkHandler().performHapticFeedback(view)
                             eventsFetchViewModel.joinEvent(eventId, displayName)
                         },
-                        onWebsiteRedirectClick = { url ->
-                            url.let {
-                                LinkHandler().handleAction(LinkMethod.WEBSITE, it, context, view)
-                            }
-                        },
+                        onPaymentClick = { teamId ->
+                            navController.navigate("${Screen.PaymentScreen.route}/$eventId/$teamId")
+                        }
                     )
                 }) { innerPadding ->
                 Surface(
