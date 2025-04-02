@@ -40,6 +40,7 @@ import com.airbnb.lottie.compose.LottieAnimation
 import com.airbnb.lottie.compose.LottieCompositionSpec
 import com.airbnb.lottie.compose.LottieConstants
 import com.airbnb.lottie.compose.rememberLottieComposition
+import com.google.firebase.auth.FirebaseAuth
 import `in`.iotkiit.nexterdayevents.R
 import `in`.iotkiit.nexterdayevents.navigation.Screen
 import `in`.iotkiit.nexterdayevents.state.UiState
@@ -52,7 +53,6 @@ import `in`.iotkiit.nexterdayevents.view.util.LinkHandler
 import `in`.iotkiit.nexterdayevents.view.util.LinkMethod
 import `in`.iotkiit.nexterdayevents.view.util.shareEvent
 import `in`.iotkiit.nexterdayevents.vm.EventsFetchViewModel
-import `in`.iotkiit.nexterdayevents.vm.ParticipantViewModel
 import `in`.iotkiit.nexterdayevents.vm.TeamViewModel
 import kotlinx.coroutines.launch
 
@@ -64,19 +64,17 @@ fun EventDetailScreen(
     modifier: Modifier = Modifier,
     teamViewModel: TeamViewModel = hiltViewModel(),
     eventsFetchViewModel: EventsFetchViewModel = hiltViewModel(),
-    participantViewModel: ParticipantViewModel = hiltViewModel()
 ) {
     val context = LocalContext.current
 
     val view = LocalView.current
-    val participantState = participantViewModel.getProfileState.collectAsState().value
-    val name = if (participantState is UiState.Success) participantState.data.data?.detail
-        ?: "Null" else "Unknown User"
-
     val joinEventState = eventsFetchViewModel.joinEventState.collectAsState().value
-
     val eventState = eventsFetchViewModel.eventById.collectAsState().value
     val teamIdState = teamViewModel.getTeamIdState.collectAsState().value
+    val getTeamState = teamViewModel.getTeamState.collectAsState().value
+
+    val user = remember { FirebaseAuth.getInstance().currentUser }
+    val displayName = user?.displayName ?: "User"
 
     val loadingLottie by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.loading))
     val noInternetLottie by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.internet_error_anim))
@@ -104,6 +102,7 @@ fun EventDetailScreen(
     }
 
     val teamId = (teamIdState as? UiState.Success)?.data?.data?.teamId
+    val paymentStatus = (getTeamState as? UiState.Success)?.data?.data?.paymentStatus
 
     when (eventState) {
         is UiState.Idle -> {
@@ -202,6 +201,7 @@ fun EventDetailScreen(
                     EventRegistrationBottomBarControl(
                         event = event,
                         teamId = teamId,
+                        paymentStatus = paymentStatus,
                         onCreateTeamClick = {
                             navController.navigate("${Screen.CreateTeam.route}/$eventId/${event.maxTeamSize}/${event.paid}")
                         },
@@ -209,17 +209,15 @@ fun EventDetailScreen(
                             navController.navigate(Screen.JoinTeam.route + "/${event.paid}")
                         },
                         onViewTeamClick = { teamId, isLeader ->
-                            navController.navigate(Screen.TeamDetails.route + "/$teamId" + "/${isLeader}")
+                            navController.navigate(Screen.TeamDetail.route + "/$teamId" + "/${isLeader}")
                         },
                         onRegisterEventClick = {
                             LinkHandler().performHapticFeedback(view)
-                            eventsFetchViewModel.joinEvent(eventId, name.toString())
+                            eventsFetchViewModel.joinEvent(eventId, displayName)
                         },
-                        onWebsiteRedirectClick = { url ->
-                            url.let {
-                                LinkHandler().handleAction(LinkMethod.WEBSITE, it, context, view)
-                            }
-                        },
+                        onPaymentClick = { teamId ->
+                            navController.navigate("${Screen.PaymentScreen.route}/$eventId/$teamId")
+                        }
                     )
                 }) { innerPadding ->
                 Surface(

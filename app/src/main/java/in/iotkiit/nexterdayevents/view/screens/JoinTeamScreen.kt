@@ -2,6 +2,7 @@ package `in`.iotkiit.nexterdayevents.view.screens
 
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -16,11 +17,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -41,12 +40,10 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
-import androidx.navigation.compose.rememberNavController
 import com.airbnb.lottie.compose.LottieAnimation
 import com.airbnb.lottie.compose.LottieCompositionSpec
 import com.airbnb.lottie.compose.LottieConstants
@@ -54,6 +51,7 @@ import com.airbnb.lottie.compose.rememberLottieComposition
 import `in`.iotkiit.nexterdayevents.R
 import `in`.iotkiit.nexterdayevents.navigation.Screen
 import `in`.iotkiit.nexterdayevents.state.UiState
+import `in`.iotkiit.nexterdayevents.ui.theme.DarkBlack
 import `in`.iotkiit.nexterdayevents.ui.theme.Purple
 import `in`.iotkiit.nexterdayevents.ui.theme.metropolisFamily
 import `in`.iotkiit.nexterdayevents.view.components.core.PrimaryButton
@@ -97,7 +95,7 @@ fun JoinTeamScreen(
             is UiState.Success -> {
                 Toast.makeText(context, "Successfully joined the team!", Toast.LENGTH_SHORT).show()
                 navController.navigate(Screen.EventList.route) {
-                    popUpTo(Screen.TeamDetails.route) {
+                    popUpTo(Screen.TeamDetail.route) {
                         inclusive = false
                         saveState = true
                     }
@@ -152,6 +150,7 @@ fun JoinTeamScreen(
             modifier = Modifier
                 .padding(innerPadding)
                 .fillMaxSize()
+                .background(color = DarkBlack)
         ) {
             Column(
                 modifier = Modifier
@@ -161,6 +160,7 @@ fun JoinTeamScreen(
             ) {
                 Text(
                     text = "Join a Team",
+                    fontFamily = metropolisFamily,
                     fontSize = 24.sp,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(top = 24.dp, bottom = 8.dp)
@@ -254,11 +254,13 @@ fun JoinTeamScreen(
                                 ) {
                                     Text(
                                         text = foundTeamName ?: "",
+                                        fontFamily = metropolisFamily,
                                         fontWeight = FontWeight.Bold,
                                         fontSize = 18.sp
                                     )
                                     Text(
                                         text = "Team ID: $teamId",
+                                        fontFamily = metropolisFamily,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         fontSize = 14.sp
                                     )
@@ -277,9 +279,9 @@ fun JoinTeamScreen(
                                             LinkMethod.WEBSITE, url, context, view
                                         )
                                     }
-                                    navController.navigate(Screen.TeamDetails.route + "/$teamId" + "/$isLeader")
+                                    navController.navigate(Screen.TeamDetail.route + "/$teamId" + "/$isLeader")
                                 }else{
-                                    navController.navigate(Screen.TeamDetails.route + "/$teamId" + "/$isLeader")
+                                    navController.navigate(Screen.TeamDetail.route + "/$teamId" + "/$isLeader")
                                 }
                             },
                             text = "Join Team",

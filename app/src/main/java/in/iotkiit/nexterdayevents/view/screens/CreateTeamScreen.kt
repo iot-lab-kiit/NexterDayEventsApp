@@ -1,17 +1,17 @@
 package `in`.iotkiit.nexterdayevents.view.screens
 
 import android.widget.Toast
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -19,6 +19,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Divider
 import androidx.compose.material3.FabPosition
@@ -45,6 +46,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.airbnb.lottie.compose.LottieAnimation
@@ -53,12 +55,13 @@ import com.airbnb.lottie.compose.LottieConstants
 import com.airbnb.lottie.compose.rememberLottieComposition
 import `in`.iotkiit.nexterdayevents.R
 import `in`.iotkiit.nexterdayevents.data.model.CustomResponse
-import `in`.iotkiit.nexterdayevents.data.model.Event
 import `in`.iotkiit.nexterdayevents.data.model.GetTeamResponse
 import `in`.iotkiit.nexterdayevents.navigation.Screen
 import `in`.iotkiit.nexterdayevents.state.UiState
+import `in`.iotkiit.nexterdayevents.ui.theme.DarkBlack
 import `in`.iotkiit.nexterdayevents.ui.theme.Purple
-import `in`.iotkiit.nexterdayevents.view.components.core.PrimaryButton
+import `in`.iotkiit.nexterdayevents.ui.theme.White
+import `in`.iotkiit.nexterdayevents.ui.theme.metropolisFamily
 import `in`.iotkiit.nexterdayevents.view.components.core.TopBar
 import `in`.iotkiit.nexterdayevents.view.components.profile.CustomTextField
 import `in`.iotkiit.nexterdayevents.view.components.team.TeamMemberItem
@@ -74,11 +77,12 @@ fun CreateTeamScreen(
     teamViewModel: TeamViewModel = hiltViewModel(),
     eventFetchViewModel: EventsFetchViewModel = hiltViewModel(),
     maxTeamSize: Int,
-    paid : Boolean
+    paid: Boolean
 ) {
     val view = LocalView.current
     val teamMembers = remember { mutableStateOf(mutableListOf<String>()) }
     var teamName by remember { mutableStateOf("") }
+
     val context = LocalContext.current
     LaunchedEffect(eventId) {
         eventFetchViewModel.getEventById(eventId)
@@ -89,7 +93,7 @@ fun CreateTeamScreen(
         else -> false
     }
     val currentTeamSize = 1 + teamMembers.value.size
-    val registrationUrl = when(eventState){
+    val registrationUrl = when (eventState) {
         is UiState.Success -> eventState.data.data?.registrationUrl
         else -> ""
     }
@@ -98,7 +102,7 @@ fun CreateTeamScreen(
     LaunchedEffect(createTeamState) {
         when (createTeamState) {
             is UiState.Success -> {
-                if(paid){
+                if (paid) {
                     registrationUrl?.let { url ->
                         LinkHandler().handleAction(
                             LinkMethod.WEBSITE, url, context, view
@@ -106,13 +110,15 @@ fun CreateTeamScreen(
                     }
                 }
                 Toast.makeText(context, "Team created successfully!", Toast.LENGTH_SHORT).show()
-                val teamId = (createTeamState as UiState.Success<CustomResponse<GetTeamResponse>>).data.data?.id
+                val teamId =
+                    (createTeamState as UiState.Success<CustomResponse<GetTeamResponse>>).data.data?.id
                 if (teamId != null) {
-                    navController.navigate(Screen.TeamDetails.route + "/$teamId" + "/$isLeader")
+                    navController.navigate(Screen.TeamDetail.route + "/$teamId" + "/$isLeader")
                 } else {
                     Toast.makeText(context, "Failed to get team ID", Toast.LENGTH_SHORT).show()
                 }
             }
+
             is UiState.Failed -> {
                 Toast.makeText(
                     context,
@@ -120,6 +126,7 @@ fun CreateTeamScreen(
                     Toast.LENGTH_SHORT
                 ).show()
             }
+
             else -> Unit
         }
     }
@@ -156,12 +163,12 @@ fun CreateTeamScreen(
                     }
                 },
                 modifier = Modifier.padding(bottom = 128.dp),
-                containerColor = if (currentTeamSize < maxTeamSize) Purple else Color.LightGray
+                containerColor = if (currentTeamSize < maxTeamSize) White else Color.LightGray,
             ) {
                 Icon(
                     imageVector = Icons.Filled.Add,
                     contentDescription = "Add Member",
-                    tint = if (teamMembers.value.size < maxTeamSize) Color.White else Color.Gray
+                    tint = if (teamMembers.value.size < maxTeamSize) DarkBlack else Color.White
                 )
             }
         }
@@ -170,8 +177,11 @@ fun CreateTeamScreen(
             modifier = Modifier
                 .padding(innerPadding)
                 .fillMaxSize()
-        ) {
+                .background(color = DarkBlack),
+
+            ) {
             LazyColumn(
+                horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(bottom = 144.dp)
@@ -210,10 +220,11 @@ fun CreateTeamScreen(
                         )
 
                         Text(
-                            text = "Members: $currentTeamSize/$maxTeamSize",
+                            text = "Invited Members: ${currentTeamSize-1}/${maxTeamSize-1}",
+                            fontFamily = metropolisFamily,
                             color = when {
                                 currentTeamSize >= maxTeamSize -> MaterialTheme.colorScheme.error
-                                else -> MaterialTheme.colorScheme.onSurface
+                                else -> White
                             },
                             modifier = Modifier.padding(8.dp)
                         )
@@ -259,15 +270,25 @@ fun CreateTeamScreen(
                     .align(Alignment.BottomCenter)
                     .padding(bottom = 64.dp)
             ) {
-                PrimaryButton(
+                Button(
                     onClick = {
                         when {
                             teamName.isBlank() -> {
-                                Toast.makeText(context, "Please enter team name", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(
+                                    context,
+                                    "Please enter team name",
+                                    Toast.LENGTH_SHORT
+                                ).show()
                             }
+
                             teamMembers.value.any { it.isBlank() } -> {
-                                Toast.makeText(context, "All emails must be valid", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(
+                                    context,
+                                    "All emails must be valid",
+                                    Toast.LENGTH_SHORT
+                                ).show()
                             }
+
                             else -> {
                                 teamViewModel.createTeam(
                                     name = teamName,
@@ -277,14 +298,23 @@ fun CreateTeamScreen(
                             }
                         }
                     },
-                    text = "Submit",
-                    modifier = Modifier.fillMaxWidth(0.75f),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = `in`.iotkiit.nexterdayevents.ui.theme.Purple,
+                        containerColor = Purple,
                         contentColor = Color.White
                     ),
                     shape = RoundedCornerShape(12.dp)
-                )
+                ) {
+                    Text(
+                        text = "Submit",
+                        fontFamily = metropolisFamily,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier
+                            .fillMaxWidth(0.75f)
+                            .wrapContentSize()
+                            .padding(8.dp),
+                    )
+                }
             }
         }
     }

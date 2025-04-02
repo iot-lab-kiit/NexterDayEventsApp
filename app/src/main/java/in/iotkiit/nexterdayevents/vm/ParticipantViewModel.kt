@@ -66,10 +66,10 @@ class ParticipantViewModel @Inject constructor(
 
 
     private fun validatePersonalEmail(email: String) {
-        emailError = if (android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-            null
-        } else {
-            "Invalid email address"
+        emailError = when {
+            email.isBlank() -> "Email cannot be empty"
+            !android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches() -> "Invalid email address"
+            else -> null
         }
     }
 
