@@ -56,6 +56,7 @@ import `in`.iotkiit.nexterdayevents.vm.TeamViewModel
 @Composable
 fun TeamDetailScreen(
     navController: NavController,
+    eventId: String,
     teamId: String,
     isLeader: Boolean,
     teamViewModel: TeamViewModel = hiltViewModel(),
@@ -75,7 +76,12 @@ fun TeamDetailScreen(
             is UiState.Success -> {
                 if (isSelfLeaving.value) {
                     // Case 1 & 2: If leader or participant leaves
-                    navController.navigateUp()
+                    navController.navigate("${Screen.EventDetail.route}/$eventId"){
+                        popUpTo("${Screen.EventDetail.route}/$eventId"){
+                            inclusive = true
+                        }
+
+                    }
                     Toast.makeText(context, "Team Left Successfully", Toast.LENGTH_SHORT).show()
                 } else if (isRemovingMember.value) {
                     // Case 3: If leader removes participant
@@ -131,8 +137,10 @@ fun TeamDetailScreen(
                         modifier = Modifier,
                         navigationIcon = {
                             IconButton(onClick = {
-                                navController.navigate(Screen.EventDetail.route + "\${eventId}"){
-                                    popUpTo(Screen.CreateTeam.route)
+                                navController.navigate("${Screen.EventDetail.route}/${eventId}"){
+                                    popUpTo("${Screen.EventDetail.route}/$eventId"){
+                                        inclusive = true
+                                    }
                                 }
                             }) {
                                 Icon(

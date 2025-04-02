@@ -76,27 +76,33 @@ fun NavGraphBuilder.mainNavGraph(navController: NavController) {
         }
         val joinScreen = Screen.JoinTeam.route
         composable(
-            route = "$joinScreen/{paid}",
+            route = "$joinScreen/{eventId}",
             arguments = listOf(
-                navArgument("paid") { type = NavType.BoolType })
+                navArgument("eventId") { type = NavType.StringType}
+            )
         ) { backStackEntry ->
-            val paid = backStackEntry.arguments?.getBoolean("paid") ?: false
-            JoinTeamScreen(navController,paid = paid)
+            val eventId = backStackEntry.arguments?.getString("eventId")
+            if(eventId != null) {
+                JoinTeamScreen(navController = navController, eventId = eventId)
+            }
         }
         val teamDetail = Screen.TeamDetail.route
         composable(
-            route = "$teamDetail/{teamId}/{isLeader}",
+            route = "$teamDetail/{eventId}/{teamId}/{isLeader}",
             arguments = listOf(
+                navArgument ("eventId"){ type = NavType.StringType },
                 navArgument("teamId") { type = NavType.StringType },
                 navArgument ("isLeader"){ type = NavType.BoolType }
             )
         ) { backStackEntry ->
+            val eventId = backStackEntry.arguments?.getString("eventId")
             val teamId = backStackEntry.arguments?.getString("teamId")
             val isLeader = backStackEntry.arguments?.getBoolean("isLeader")
 
-            if (teamId != null && isLeader != null) {
+            if (teamId != null && isLeader != null && eventId!=null) {
                 TeamDetailScreen(
                     navController = navController,
+                    eventId = eventId,
                     teamId = teamId,
                     isLeader = isLeader
                 )
