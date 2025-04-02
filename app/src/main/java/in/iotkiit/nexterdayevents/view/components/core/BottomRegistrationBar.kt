@@ -23,17 +23,19 @@ import `in`.iotkiit.nexterdayevents.ui.theme.LightBlack
 import `in`.iotkiit.nexterdayevents.ui.theme.Purple
 import `in`.iotkiit.nexterdayevents.ui.theme.White
 import `in`.iotkiit.nexterdayevents.view.components.detail.TicketPrice
+import `in`.iotkiit.nexterdayevents.view.util.PaymentStatus
 import `in`.iotkiit.nexterdayevents.view.util.toCurrencyStringWithRupee
 
 @Composable
 fun BottomRegistrationBar(
+    modifier: Modifier = Modifier,
     price: Double,
     status: Boolean,
     maxTeamSize: Int,
+    paymentStatus: String?,
     onClick: () -> Unit = {},
     onCreateTeamClick: () -> Unit = {},
-    onJoinTeamClick: () -> Unit = {},
-    modifier: Modifier = Modifier
+    onJoinTeamClick: () -> Unit = {}
 ) {
     Surface(
         modifier = modifier
@@ -67,7 +69,8 @@ fun BottomRegistrationBar(
             // Define button text
             val buttonText = when {
                 price == 0.0 -> if (status) "Registered" else "Register"
-                status -> "Visit Website"
+                status -> if(paymentStatus != PaymentStatus.VERIFIED)"Pay"
+                else "Registered"
                 else -> "Register"
             }
 
@@ -83,7 +86,7 @@ fun BottomRegistrationBar(
                         disabledContainerColor = Color.Gray,
                         disabledContentColor = White
                     ),
-                    enabled = !(status && price == 0.0), // Disable only if registered for a free event
+                    enabled = !((status && price == 0.0) || (status && paymentStatus == PaymentStatus.VERIFIED)), // Disable only if registered for a free event
                     onClick = onClick
                 )
             }

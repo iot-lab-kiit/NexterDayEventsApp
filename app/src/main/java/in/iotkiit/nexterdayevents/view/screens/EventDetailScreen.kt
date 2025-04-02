@@ -71,6 +71,7 @@ fun EventDetailScreen(
     val joinEventState = eventsFetchViewModel.joinEventState.collectAsState().value
     val eventState = eventsFetchViewModel.eventById.collectAsState().value
     val teamIdState = teamViewModel.getTeamIdState.collectAsState().value
+    val getTeamState = teamViewModel.getTeamState.collectAsState().value
 
     val user = remember { FirebaseAuth.getInstance().currentUser }
     val displayName = user?.displayName ?: "User"
@@ -101,6 +102,8 @@ fun EventDetailScreen(
     }
 
     val teamId = (teamIdState as? UiState.Success)?.data?.data?.teamId
+    val isLeader =(eventState as? UiState.Success)?.data?.data?.isLeader
+    val paymentStatus = (getTeamState as? UiState.Success)?.data?.data?.paymentStatus
 
     when (eventState) {
         is UiState.Idle -> {
@@ -197,8 +200,9 @@ fun EventDetailScreen(
                 },
                 bottomBar = {
                     EventRegistrationBottomBarControl(
-                        event = event,
                         teamId = teamId,
+                        event = event,
+                        paymentStatus = paymentStatus,
                         onCreateTeamClick = {
                             navController.navigate("${Screen.CreateTeam.route}/$eventId/${event.maxTeamSize}/${event.paid}")
                         },
@@ -206,17 +210,15 @@ fun EventDetailScreen(
                             navController.navigate(Screen.JoinTeam.route + "/${event.paid}")
                         },
                         onViewTeamClick = { teamId, isLeader ->
-                            navController.navigate(Screen.TeamDetail.route + "/$teamId" + "/${isLeader}")
+                            navController.navigate("${Screen.TeamDetail.route}/$teamId/$isLeader")
                         },
                         onRegisterEventClick = {
                             LinkHandler().performHapticFeedback(view)
                             eventsFetchViewModel.joinEvent(eventId, displayName)
                         },
-                        onWebsiteRedirectClick = { url ->
-                            url.let {
-                                LinkHandler().handleAction(LinkMethod.WEBSITE, it, context, view)
-                            }
-                        },
+                        onPaymentClick = { teamId ->
+                            navController.navigate("${Screen.PaymentScreen.route}/$eventId/$teamId")
+                        }
                     )
                 }) { innerPadding ->
                 Surface(

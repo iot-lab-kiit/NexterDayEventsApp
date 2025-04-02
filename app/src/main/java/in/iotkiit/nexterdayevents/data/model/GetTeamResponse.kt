@@ -5,7 +5,6 @@ import com.google.gson.annotations.SerializedName
 data class GetTeamResponse(
     @SerializedName("id")  // TeamID
     val id: String,
-
     @SerializedName("name")
     val name: String,
 
@@ -20,6 +19,9 @@ data class GetTeamResponse(
 
     @SerializedName("updatedAt")
     val updatedAt: String,
+
+    @SerializedName("payment_status")
+    val paymentStatus: String?,
 
     @SerializedName("leader")
     val leader: Leader,
