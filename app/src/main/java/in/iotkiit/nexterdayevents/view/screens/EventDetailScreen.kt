@@ -79,6 +79,13 @@ fun EventDetailScreen(
     val loadingLottie by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.loading))
     val noInternetLottie by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.internet_error_anim))
 
+    when(teamIdState){
+        is UiState.Idle -> {
+            teamViewModel.getTeamId(eventId)
+        }
+        else -> {}
+    }
+
     LaunchedEffect(joinEventState) {
         when (joinEventState) {
 
