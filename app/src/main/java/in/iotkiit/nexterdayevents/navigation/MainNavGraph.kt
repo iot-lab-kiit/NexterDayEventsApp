@@ -8,12 +8,12 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import androidx.navigation.navigation
 import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.messaging.FirebaseMessaging
 import `in`.iotkiit.nexterdayevents.view.screens.CreateTeamScreen
 import `in`.iotkiit.nexterdayevents.view.screens.EventDetailScreen
 import `in`.iotkiit.nexterdayevents.view.screens.EventListScreen
 import `in`.iotkiit.nexterdayevents.view.screens.JoinTeamScreen
 import `in`.iotkiit.nexterdayevents.view.screens.ParticipantFormScreen
+import `in`.iotkiit.nexterdayevents.view.screens.PaymentScreen
 import `in`.iotkiit.nexterdayevents.view.screens.ProfileScreen
 import `in`.iotkiit.nexterdayevents.view.screens.TeamDetailScreen
 
@@ -83,7 +83,7 @@ fun NavGraphBuilder.mainNavGraph(navController: NavController) {
             val paid = backStackEntry.arguments?.getBoolean("paid") ?: false
             JoinTeamScreen(navController,paid = paid)
         }
-        val teamDetail = Screen.TeamDetails.route
+        val teamDetail = Screen.TeamDetail.route
         composable(
             route = "$teamDetail/{teamId}/{isLeader}",
             arguments = listOf(
@@ -117,6 +117,25 @@ fun NavGraphBuilder.mainNavGraph(navController: NavController) {
                     }
                 }
             )
+        }
+        val paymentScreen = Screen.PaymentScreen.route
+        composable(
+            route = "$paymentScreen/{eventId}/{teamId}",
+            arguments = listOf(
+                navArgument("eventId") { type = NavType.StringType },
+                navArgument ("teamId"){ type = NavType.StringType }
+            )
+        ) { backStackEntry ->
+            val eventId = backStackEntry.arguments?.getString("eventId")
+            val teamId = backStackEntry.arguments?.getString("teamId")
+
+            if (teamId != null && eventId != null) {
+                PaymentScreen(
+                    navController = navController,
+                    teamId = teamId,
+                    eventId = eventId,
+                )
+            }
         }
     }
 }
