@@ -1,8 +1,5 @@
 package `in`.iotkiit.nexterdayevents.view.screens
 
-import android.content.ClipData
-import android.content.ClipboardManager
-import android.content.Context
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -17,7 +14,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -55,7 +51,6 @@ import `in`.iotkiit.nexterdayevents.view.components.core.TopBar
 import `in`.iotkiit.nexterdayevents.view.components.profile.CustomTextField
 import `in`.iotkiit.nexterdayevents.view.components.team.TeamIdClipboard
 import `in`.iotkiit.nexterdayevents.view.components.team.TeamMemberCard
-import `in`.iotkiit.nexterdayevents.vm.EventsFetchViewModel
 import `in`.iotkiit.nexterdayevents.vm.TeamViewModel
 
 @Composable
@@ -72,7 +67,6 @@ fun TeamDetailScreen(
 
     val context = LocalContext.current
 
-    // Track if we're trying to remove a member or leave the team ourselves
     val isRemovingMember = remember { mutableStateOf(false) }
     val isSelfLeaving = remember { mutableStateOf(false) }
 
@@ -159,8 +153,7 @@ fun TeamDetailScreen(
                 ) {
 
                     item {
-                        val teamName =
-                            remember { mutableStateOf(teamState.data.data?.name ?: "No Team") }
+                        val teamName = remember { mutableStateOf(teamState.data.data?.name ?: "No Team") }
 
                         Text(
                             text = "Team Detail",
