@@ -17,11 +17,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -42,12 +40,10 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
-import androidx.navigation.compose.rememberNavController
 import com.airbnb.lottie.compose.LottieAnimation
 import com.airbnb.lottie.compose.LottieCompositionSpec
 import com.airbnb.lottie.compose.LottieConstants
@@ -99,7 +95,7 @@ fun JoinTeamScreen(
             is UiState.Success -> {
                 Toast.makeText(context, "Successfully joined the team!", Toast.LENGTH_SHORT).show()
                 navController.navigate(Screen.EventList.route) {
-                    popUpTo(Screen.TeamDetails.route) {
+                    popUpTo(Screen.TeamDetail.route) {
                         inclusive = false
                         saveState = true
                     }
@@ -283,9 +279,9 @@ fun JoinTeamScreen(
                                             LinkMethod.WEBSITE, url, context, view
                                         )
                                     }
-                                    navController.navigate(Screen.TeamDetails.route + "/$teamId" + "/$isLeader")
+                                    navController.navigate(Screen.TeamDetail.route + "/$teamId" + "/$isLeader")
                                 }else{
-                                    navController.navigate(Screen.TeamDetails.route + "/$teamId" + "/$isLeader")
+                                    navController.navigate(Screen.TeamDetail.route + "/$teamId" + "/$isLeader")
                                 }
                             },
                             text = "Join Team",

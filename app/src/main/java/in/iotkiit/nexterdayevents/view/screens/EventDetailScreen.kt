@@ -53,7 +53,6 @@ import `in`.iotkiit.nexterdayevents.view.util.LinkHandler
 import `in`.iotkiit.nexterdayevents.view.util.LinkMethod
 import `in`.iotkiit.nexterdayevents.view.util.shareEvent
 import `in`.iotkiit.nexterdayevents.vm.EventsFetchViewModel
-import `in`.iotkiit.nexterdayevents.vm.ParticipantViewModel
 import `in`.iotkiit.nexterdayevents.vm.TeamViewModel
 import kotlinx.coroutines.launch
 
@@ -207,7 +206,7 @@ fun EventDetailScreen(
                             navController.navigate(Screen.JoinTeam.route + "/${event.paid}")
                         },
                         onViewTeamClick = { teamId, isLeader ->
-                            navController.navigate(Screen.TeamDetails.route + "/$teamId" + "/${isLeader}")
+                            navController.navigate(Screen.TeamDetail.route + "/$teamId" + "/${isLeader}")
                         },
                         onRegisterEventClick = {
                             LinkHandler().performHapticFeedback(view)
