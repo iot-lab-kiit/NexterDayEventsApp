@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Event
+import androidx.compose.material.icons.outlined.Group
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material.icons.outlined.Videocam
@@ -147,6 +148,34 @@ fun EventTimeDateVenueCard(
                     )
                 }
             }
+
+            HorizontalDivider(
+                modifier = Modifier
+                    .padding(vertical = 4.dp)
+                    .align(Alignment.CenterHorizontally)
+                    .fillMaxWidth(0.7f)
+                    .alpha(0.4f),
+                color = Color.DarkGray,
+                thickness = 1.dp
+            )
+
+            Row(
+                horizontalArrangement = Arrangement.Start,
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(4.dp)
+            ) {
+                Icon(
+                    modifier = Modifier.padding(8.dp),
+                    imageVector = Icons.Outlined.Group,
+                    contentDescription = null
+                )
+                Text(
+                    text = if (event.maxTeamSize == 1) "Solo" else "1-${event.maxTeamSize} Members",
+                    style = MaterialTheme.typography.headlineSmall,
+                    modifier = Modifier.padding(8.dp)
+                )
+            }
+
         }
     }
 }
