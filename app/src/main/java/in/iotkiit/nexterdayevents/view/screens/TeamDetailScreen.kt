@@ -44,6 +44,7 @@ import com.airbnb.lottie.compose.LottieCompositionSpec
 import com.airbnb.lottie.compose.LottieConstants
 import com.airbnb.lottie.compose.rememberLottieComposition
 import `in`.iotkiit.nexterdayevents.R
+import `in`.iotkiit.nexterdayevents.navigation.Screen
 import `in`.iotkiit.nexterdayevents.state.UiState
 import `in`.iotkiit.nexterdayevents.ui.theme.Purple
 import `in`.iotkiit.nexterdayevents.ui.theme.Red
@@ -136,7 +137,9 @@ fun TeamDetailScreen(
                         modifier = Modifier,
                         navigationIcon = {
                             IconButton(onClick = {
-                                navController.navigateUp()
+                                navController.navigate(Screen.EventDetail.route + "\${eventId}"){
+                                    popUpTo(Screen.CreateTeam.route)
+                                }
                             }) {
                                 Icon(
                                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,

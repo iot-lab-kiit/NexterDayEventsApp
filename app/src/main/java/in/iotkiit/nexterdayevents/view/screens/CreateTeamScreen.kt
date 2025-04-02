@@ -102,13 +102,6 @@ fun CreateTeamScreen(
     LaunchedEffect(createTeamState) {
         when (createTeamState) {
             is UiState.Success -> {
-                if (paid) {
-                    registrationUrl?.let { url ->
-                        LinkHandler().handleAction(
-                            LinkMethod.WEBSITE, url, context, view
-                        )
-                    }
-                }
                 Toast.makeText(context, "Team created successfully!", Toast.LENGTH_SHORT).show()
                 val teamId =
                     (createTeamState as UiState.Success<CustomResponse<GetTeamResponse>>).data.data?.id
@@ -126,7 +119,6 @@ fun CreateTeamScreen(
                     Toast.LENGTH_SHORT
                 ).show()
             }
-
             else -> Unit
         }
     }

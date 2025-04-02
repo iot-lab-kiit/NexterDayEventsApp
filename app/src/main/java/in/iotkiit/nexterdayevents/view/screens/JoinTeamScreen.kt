@@ -57,8 +57,6 @@ import `in`.iotkiit.nexterdayevents.ui.theme.metropolisFamily
 import `in`.iotkiit.nexterdayevents.view.components.core.PrimaryButton
 import `in`.iotkiit.nexterdayevents.view.components.core.TopBar
 import `in`.iotkiit.nexterdayevents.view.components.profile.CustomTextField
-import `in`.iotkiit.nexterdayevents.view.util.LinkHandler
-import `in`.iotkiit.nexterdayevents.view.util.LinkMethod
 import `in`.iotkiit.nexterdayevents.vm.EventsFetchViewModel
 import `in`.iotkiit.nexterdayevents.vm.TeamViewModel
 
@@ -80,7 +78,7 @@ fun JoinTeamScreen(
     val eventState = eventsFetchViewModel.eventById.collectAsState().value
     val getTeamState = teamViewModel.getTeamState.collectAsState().value
     val joinTeamState = teamViewModel.joinTeamState.collectAsState().value
-    val registrationUrl = when(eventState){
+    val registrationUrl = when (eventState) {
         is UiState.Success -> eventState.data.data?.registrationUrl
         else -> ""
     }
@@ -272,17 +270,8 @@ fun JoinTeamScreen(
 
                         PrimaryButton(
                             onClick = {
-                                teamViewModel.joinTeam(teamId)
-                                if(paid){
-                                    registrationUrl?.let { url ->
-                                        LinkHandler().handleAction(
-                                            LinkMethod.WEBSITE, url, context, view
-                                        )
-                                    }
-                                    navController.navigate(Screen.TeamDetail.route + "/$teamId" + "/$isLeader")
-                                }else{
-                                    navController.navigate(Screen.TeamDetail.route + "/$teamId" + "/$isLeader")
-                                }
+                                navController.navigate(Screen.TeamDetail.route + "/$teamId" + "/$isLeader")
+
                             },
                             text = "Join Team",
                             shape = MaterialTheme.shapes.medium,

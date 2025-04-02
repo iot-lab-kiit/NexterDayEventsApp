@@ -36,15 +36,19 @@ fun EventRegistrationBottomBarControl(
         paymentStatus = paymentStatus,
         onClick = {
             when {
+                // Solo paid event registered but not paid
+                (!isTeamEvent && isPaidEvent && teamId != null && paymentStatus != PaymentStatus.VERIFIED) ->
+                    onPaymentClick(teamId)
+                //Solo Paid event but not registered
+                (!isTeamEvent && isPaidEvent && !isRegistered) ->
+                    onRegisterEventClick()
+                // Solo free event
+                (!isTeamEvent && !isPaidEvent && !isRegistered) ->
+                    onRegisterEventClick()
+
                 // Team event with a team already created/joined
                 (isTeamEvent && teamId != null) ->
                     onViewTeamClick(teamId, event.isLeader)
-                // Solo paid event registered but not paid
-                (!isTeamEvent && isPaidEvent && teamId!=null && paymentStatus != PaymentStatus.VERIFIED) ->
-                    onPaymentClick(teamId)
-                // Solo free event
-                (!isTeamEvent && !isPaidEvent) ->
-                    onRegisterEventClick()
                 else -> { }
             }
         },

@@ -15,6 +15,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -31,6 +32,7 @@ import com.airbnb.lottie.compose.LottieCompositionSpec
 import com.airbnb.lottie.compose.LottieConstants
 import com.airbnb.lottie.compose.rememberLottieComposition
 import `in`.iotkiit.nexterdayevents.R
+import `in`.iotkiit.nexterdayevents.navigation.Screen
 import `in`.iotkiit.nexterdayevents.state.UiState
 import `in`.iotkiit.nexterdayevents.ui.theme.Gray
 import `in`.iotkiit.nexterdayevents.ui.theme.Purple
@@ -38,23 +40,38 @@ import `in`.iotkiit.nexterdayevents.ui.theme.White
 import `in`.iotkiit.nexterdayevents.view.components.core.PrimaryButton
 import `in`.iotkiit.nexterdayevents.view.components.core.TopBar
 import `in`.iotkiit.nexterdayevents.view.components.profile.CustomTextField
+import `in`.iotkiit.nexterdayevents.view.util.PaymentStatus
 import `in`.iotkiit.nexterdayevents.vm.EventsFetchViewModel
+import `in`.iotkiit.nexterdayevents.vm.TeamViewModel
 
 @Composable
 fun PaymentScreen(
     eventId: String,
     teamId: String,
     navController: NavController,
-    eventsFetchViewModel: EventsFetchViewModel = hiltViewModel()
+    eventsFetchViewModel: EventsFetchViewModel = hiltViewModel(),
+    teamViewModel: TeamViewModel = hiltViewModel()
 ) {
-
     val paymentState = eventsFetchViewModel.eventById.collectAsState().value
 
     val loadingLottie by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.loading))
 
     var paymentId by remember { mutableStateOf("") }
 
+    val getTeamState by teamViewModel.getTeamState.collectAsState()
+    var hasNavigated by remember { mutableStateOf(false) }
 
+    LaunchedEffect(getTeamState) {
+        if (!hasNavigated && getTeamState is UiState.Success) {
+            val paymentStatus = (getTeamState as UiState.Success).data.data?.paymentStatus
+            if (paymentStatus == PaymentStatus.VERIFIED) {
+                hasNavigated = true
+                navController.navigate(Screen.EventDetail.route + "$eventId") {
+                    popUpTo("paymentScreen") { inclusive = true }
+                }
+            }
+        }
+    }
     Scaffold(
         topBar = {
             TopBar(
@@ -73,11 +90,11 @@ fun PaymentScreen(
             )
         },
     ) { innerPadding ->
-
         when (paymentState) {
 
             is UiState.Idle -> {
                 eventsFetchViewModel.getEventById(eventId)
+
             }
 
             is UiState.Loading -> {
@@ -92,6 +109,7 @@ fun PaymentScreen(
             is UiState.Success -> {
 
                 val paymentQrUrl = paymentState.data.data?.paymentQrUrl
+
 
                 Column(
                     modifier = Modifier
@@ -128,7 +146,6 @@ fun PaymentScreen(
                     }
                 )
             }
-
             else -> {}
         }
     }

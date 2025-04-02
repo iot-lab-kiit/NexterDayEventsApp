@@ -102,6 +102,7 @@ fun EventDetailScreen(
     }
 
     val teamId = (teamIdState as? UiState.Success)?.data?.data?.teamId
+    val isLeader =(eventState as? UiState.Success)?.data?.data?.isLeader
     val paymentStatus = (getTeamState as? UiState.Success)?.data?.data?.paymentStatus
 
     when (eventState) {
@@ -199,8 +200,8 @@ fun EventDetailScreen(
                 },
                 bottomBar = {
                     EventRegistrationBottomBarControl(
-                        event = event,
                         teamId = teamId,
+                        event = event,
                         paymentStatus = paymentStatus,
                         onCreateTeamClick = {
                             navController.navigate("${Screen.CreateTeam.route}/$eventId/${event.maxTeamSize}/${event.paid}")
@@ -209,7 +210,7 @@ fun EventDetailScreen(
                             navController.navigate(Screen.JoinTeam.route + "/${event.paid}")
                         },
                         onViewTeamClick = { teamId, isLeader ->
-                            navController.navigate(Screen.TeamDetail.route + "/$teamId" + "/${isLeader}")
+                            navController.navigate("${Screen.TeamDetail.route}/$teamId/$isLeader")
                         },
                         onRegisterEventClick = {
                             LinkHandler().performHapticFeedback(view)
