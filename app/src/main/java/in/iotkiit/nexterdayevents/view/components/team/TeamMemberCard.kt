@@ -28,13 +28,11 @@ import `in`.iotkiit.nexterdayevents.ui.theme.metropolisFamily
 @Composable
 fun TeamMemberCard(
     isLeader: Boolean,
-    member: Member,
+    name: String,
+    email: String,
     onRemoveMember: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
-
-    val name = member.participant.detail.firstname + " " + member.participant.detail.lastname
-    val email = member.participant.universityEmail
 
     if (!isLeader) {
         Row(
@@ -42,25 +40,25 @@ fun TeamMemberCard(
             verticalAlignment = Alignment.CenterVertically,
             modifier = modifier
                 .padding(16.dp)
-                .border(Dp.Hairline, shape = RoundedCornerShape(8.dp), color = Purple),
+                .fillMaxWidth(),
         ) {
             Column(
                 horizontalAlignment = Alignment.Start,
                 verticalArrangement = Arrangement.Center,
                 modifier = Modifier
-                    .padding(8.dp)
+                    .padding(4.dp)
             ) {
                 Text(
                     text = name,
                     fontSize = 16.sp,
-                    fontWeight = FontWeight.Normal,
+                    fontWeight = FontWeight.SemiBold,
                     fontFamily = metropolisFamily,
                     color = Color.White
                 )
                 Text(
                     text = email,
                     fontSize = 13.sp,
-                    fontWeight = FontWeight.Thin,
+                    fontWeight = FontWeight.Normal,
                     fontFamily = metropolisFamily,
                     color = Color.White
                 )
@@ -71,27 +69,26 @@ fun TeamMemberCard(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
             modifier = modifier
-                .fillMaxWidth()
                 .padding(16.dp)
-                .border(Dp.Hairline, shape = RoundedCornerShape(8.dp), color = Purple),
+                .fillMaxWidth(),
         ) {
             Column(
                 horizontalAlignment = Alignment.Start,
                 verticalArrangement = Arrangement.Center,
                 modifier = Modifier
-                    .padding(8.dp)
+                    .padding(16.dp)
             ) {
                 Text(
                     text = name,
                     fontSize = 16.sp,
-                    fontWeight = FontWeight.Normal,
+                    fontWeight = FontWeight.SemiBold,
                     fontFamily = metropolisFamily,
                     color = Color.White
                 )
                 Text(
                     text = email,
                     fontSize = 13.sp,
-                    fontWeight = FontWeight.Thin,
+                    fontWeight = FontWeight.Normal,
                     fontFamily = metropolisFamily,
                     color = Color.White
                 )
