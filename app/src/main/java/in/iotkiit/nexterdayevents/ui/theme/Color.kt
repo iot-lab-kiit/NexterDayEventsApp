@@ -21,3 +21,5 @@ val LightBlack = Color(0xFF141118)
 val DarkBlack = Color(0xFF0F0C13)
 
 val Red = Color(0xFFEC766F)
+val Yellow = Color(0xFFB88C11)
+val Green = Color(0xFF689F38)
