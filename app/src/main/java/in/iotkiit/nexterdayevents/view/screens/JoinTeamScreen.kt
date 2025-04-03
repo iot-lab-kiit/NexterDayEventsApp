@@ -94,10 +94,19 @@ fun JoinTeamScreen(
                     joinTeamState.message,
                     Toast.LENGTH_SHORT
                 ).show()
+
+                if (joinTeamState.message == "participant details not found") {
+                    navController.currentBackStackEntry?.savedStateHandle?.set(
+                        "returnDestination", Screen.EventDetail.route
+                    )
+                    navController.navigate(Screen.ParticipantForm.route)
+                    Toast.makeText(context, "Enter Participant Details", Toast.LENGTH_SHORT).show()
+                } else Toast.makeText(context, joinTeamState.message, Toast.LENGTH_SHORT).show()
             }
             else -> {}
         }
     }
+
     BackHandler {
             navController.navigateUp()
     }
