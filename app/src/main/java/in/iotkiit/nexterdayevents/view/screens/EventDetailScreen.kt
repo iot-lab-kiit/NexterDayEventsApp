@@ -86,9 +86,20 @@ fun EventDetailScreen(
         else -> {}
     }
 
+    LaunchedEffect(teamIdState) {
+        when (teamIdState) {
+            is UiState.Success -> {
+                val teamId = (teamIdState as UiState.Success).data.data?.teamId
+                if (teamId != null) {
+                    teamViewModel.getTeam(teamId)
+                }
+            }
+            else -> {}
+        }
+    }
+
     LaunchedEffect(joinEventState) {
         when (joinEventState) {
-
             is UiState.Success -> {
                 Toast.makeText(context, "Event Joined", Toast.LENGTH_SHORT).show()
             }
@@ -108,10 +119,6 @@ fun EventDetailScreen(
         }
     }
 
-    val teamId = (teamIdState as? UiState.Success)?.data?.data?.teamId
-    val isLeader =(eventState as? UiState.Success)?.data?.data?.isLeader
-    val paymentStatus = (getTeamState as? UiState.Success)?.data?.data?.paymentStatus
-
     when (eventState) {
         is UiState.Idle -> {
             eventsFetchViewModel.getEventById(eventId)
@@ -120,119 +127,138 @@ fun EventDetailScreen(
         is UiState.Success -> {
             val event = (eventState as? UiState.Success)?.data?.data ?: return
 
+            // Only show the fully loaded UI when all required data is available
+            if (teamIdState is UiState.Success &&
+                (getTeamState is UiState.Success || teamIdState.data.data?.teamId == null)) {
 
-            Scaffold(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.background),
+                val teamId = (teamIdState as? UiState.Success)?.data?.data?.teamId
+                val isLeader = event.isLeader
+                val paymentStatus = (getTeamState as? UiState.Success)?.data?.data?.paymentStatus
 
-                topBar = {
-                    TopBar(
-                        modifier = modifier, navigationIcon = {
-                            IconButton(onClick = { navController.popBackStack() }) {
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                    contentDescription = null
-                                )
-                            }
-                        }, actions = {
-                            val isFavorite = remember { mutableStateOf(event!!.isFavorite) }
-                            val scope = rememberCoroutineScope()
-                            IconButton(onClick = {
-                                isFavorite.value = !isFavorite.value
-                                scope.launch {
-                                    try {
-                                        if (isFavorite.value) {
-                                            eventsFetchViewModel.favoriteEvent(eventId)
-                                        } else {
-                                            eventsFetchViewModel.unfavoriteEvent(eventId)
+                Scaffold(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(MaterialTheme.colorScheme.background),
+
+                    topBar = {
+                        TopBar(
+                            modifier = modifier, navigationIcon = {
+                                IconButton(onClick = { navController.popBackStack() }) {
+                                    Icon(
+                                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                        contentDescription = null
+                                    )
+                                }
+                            }, actions = {
+                                val isFavorite = remember { mutableStateOf(event!!.isFavorite) }
+                                val scope = rememberCoroutineScope()
+                                IconButton(onClick = {
+                                    isFavorite.value = !isFavorite.value
+                                    scope.launch {
+                                        try {
+                                            if (isFavorite.value) {
+                                                eventsFetchViewModel.favoriteEvent(eventId)
+                                            } else {
+                                                eventsFetchViewModel.unfavoriteEvent(eventId)
+                                            }
+                                        } catch (e: Exception) {
+                                            // Revert on failure
+                                            isFavorite.value = !isFavorite.value
+                                            // Handle error (show snackbar, etc.)
                                         }
-                                    } catch (e: Exception) {
-                                        // Revert on failure
-                                        isFavorite.value = !isFavorite.value
-                                        // Handle error (show snackbar, etc.)
                                     }
+                                }) {
+                                    Icon(
+                                        imageVector = if (isFavorite.value) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
+                                        contentDescription = if (isFavorite.value) "Unfavorite" else "Favorite"
+                                    )
                                 }
-                            }) {
-                                Icon(
-                                    imageVector = if (isFavorite.value) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
-                                    contentDescription = if (isFavorite.value) "Unfavorite" else "Favorite"
-                                )
+                                IconButton(onClick = {
+                                    val society = event.society
+                                    val shareText = """
+                                    🌟 Event Name: ${event.name}
+                                    🏛 Organized by: ${society.name}
+                                    📧 Contact Email: ${event.emails.joinToString(", ")}
+                                    📞 Phone: ${event.phoneNumbers.joinToString(", ")}
+                                    🗓 Event Date: 
+                                    ⌚ From: ${DateTimeUtil.getFormattedDate(event.from)} at ${
+                                        DateTimeUtil.getFormattedTime(
+                                            event.from
+                                        )
+                                    } 
+                                    ⌚ To: ${DateTimeUtil.getFormattedDate(event.to)} at ${
+                                        DateTimeUtil.getFormattedTime(
+                                            event.to
+                                        )
+                                    }
+                                    ⏳ Registration Deadline: ${
+                                        DateTimeUtil.getFormattedDeadlineWithTime(
+                                            event.deadline
+                                        )
+                                    }
+                                    💰 Price: ${if (event.paid) "₹${event.price}" else "Free"}
+                                     """.trimIndent()
+
+                                    val shareImageUrl = event.images.firstOrNull()?.url
+
+                                    if (shareImageUrl != null) {
+                                        shareEvent(context, shareText, shareImageUrl)
+                                    } else {
+                                        Toast.makeText(
+                                            context, "No image available to share!", Toast.LENGTH_SHORT
+                                        ).show()
+                                    }
+                                }) {
+                                    Icon(
+                                        imageVector = Icons.Default.IosShare,
+                                        contentDescription = "Share"
+                                    )
+                                }
+
+                            }, title = event.name
+                        )
+                    },
+                    bottomBar = {
+                        EventRegistrationBottomBarControl(
+                            teamId = teamId,
+                            event = event,
+                            isLeader = isLeader == true,
+                            paymentStatus = paymentStatus,
+                            onCreateTeamClick = {
+                                navController.navigate("${Screen.CreateTeam.route}/$eventId/${event.maxTeamSize}/${event.paid}")
+                            },
+                            onJoinTeamClick = {
+                                navController.navigate("${Screen.JoinTeam.route}/$eventId")
+                            },
+                            onViewTeamClick = { teamId, isLeader ->
+                                LinkHandler().performHapticFeedback(view)
+                                navController.navigate("${Screen.TeamDetail.route}/$eventId/$teamId/$isLeader")
+                            },
+                            onRegisterEventClick = {
+                                LinkHandler().performHapticFeedback(view)
+                                eventsFetchViewModel.joinEvent(eventId, displayName)
+                            },
+                            onPaymentClick = { teamId ->
+                                navController.navigate("${Screen.PaymentScreen.route}/$eventId/$teamId")
                             }
-                            IconButton(onClick = {
-                                val event = eventState.data.data!!
-                                val society = event.society
-                                val shareText = """
-                                🌟 Event Name: ${event.name}
-                                🏛 Organized by: ${society.name}
-                                📧 Contact Email: ${event.emails.joinToString(", ")}
-                                📞 Phone: ${event.phoneNumbers.joinToString(", ")}
-                                🗓 Event Date: 
-                                ⌚ From: ${DateTimeUtil.getFormattedDate(event.from)} at ${
-                                    DateTimeUtil.getFormattedTime(
-                                        event.from
-                                    )
-                                } 
-                                ⌚ To: ${DateTimeUtil.getFormattedDate(event.to)} at ${
-                                    DateTimeUtil.getFormattedTime(
-                                        event.to
-                                    )
-                                }
-                                ⏳ Registration Deadline: ${
-                                    DateTimeUtil.getFormattedDeadlineWithTime(
-                                        event.deadline
-                                    )
-                                }
-                                💰 Price: ${if (event.paid) "₹${event.price}" else "Free"}
-                                 """.trimIndent()
-
-                                val shareImageUrl = event.images.firstOrNull()?.url
-
-                                if (shareImageUrl != null) {
-                                    shareEvent(context, shareText, shareImageUrl)
-                                } else {
-                                    Toast.makeText(
-                                        context, "No image available to share!", Toast.LENGTH_SHORT
-                                    ).show()
-                                }
-                            }) {
-                                Icon(
-                                    imageVector = Icons.Default.IosShare,
-                                    contentDescription = "Share"
-                                )
-                            }
-
-                        }, title = event.name
-                    )
-                },
-                bottomBar = {
-                    EventRegistrationBottomBarControl(
-                        teamId = teamId,
-                        event = event,
-                        paymentStatus = paymentStatus,
-                        onCreateTeamClick = {
-                            navController.navigate("${Screen.CreateTeam.route}/$eventId/${event.maxTeamSize}/${event.paid}")
-                        },
-                        onJoinTeamClick = {
-                            navController.navigate("${Screen.JoinTeam.route}/$eventId")
-                        },
-                        onViewTeamClick = { teamId, isLeader ->
-                            LinkHandler().performHapticFeedback(view)
-                            navController.navigate("${Screen.TeamDetail.route}/$eventId/$teamId/$isLeader")
-                        },
-                        onRegisterEventClick = {
-                            LinkHandler().performHapticFeedback(view)
-                            eventsFetchViewModel.joinEvent(eventId, displayName)
-                        },
-                        onPaymentClick = { teamId ->
-                            navController.navigate("${Screen.PaymentScreen.route}/$eventId/$teamId")
-                        }
-                    )
-                }) { innerPadding ->
+                        )
+                    }) { innerPadding ->
+                    Surface(
+                        modifier = Modifier.padding(innerPadding)
+                    ) {
+                        EventDetailBody(event = event)
+                    }
+                }
+            } else {
+                // Show loading state until all required data is loaded
                 Surface(
-                    modifier = Modifier.padding(innerPadding)
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(DarkBlack),
                 ) {
-                    EventDetailBody(event = event)
+                    EventDetailLoading(
+                        modifier = Modifier.padding(16.dp)
+                    )
                 }
             }
         }
