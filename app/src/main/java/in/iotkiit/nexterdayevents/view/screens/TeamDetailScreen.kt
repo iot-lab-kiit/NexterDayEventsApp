@@ -6,15 +6,22 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ButtonColors
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
@@ -27,12 +34,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.airbnb.lottie.compose.LottieAnimation
@@ -42,11 +51,15 @@ import com.airbnb.lottie.compose.rememberLottieComposition
 import `in`.iotkiit.nexterdayevents.R
 import `in`.iotkiit.nexterdayevents.navigation.Screen
 import `in`.iotkiit.nexterdayevents.state.UiState
+import `in`.iotkiit.nexterdayevents.ui.theme.DarkBlack
+import `in`.iotkiit.nexterdayevents.ui.theme.Gray
+import `in`.iotkiit.nexterdayevents.ui.theme.LightGray
 import `in`.iotkiit.nexterdayevents.ui.theme.Purple
 import `in`.iotkiit.nexterdayevents.ui.theme.Red
 import `in`.iotkiit.nexterdayevents.ui.theme.White
 import `in`.iotkiit.nexterdayevents.ui.theme.metropolisFamily
 import `in`.iotkiit.nexterdayevents.view.components.core.PrimaryButton
+import `in`.iotkiit.nexterdayevents.view.components.core.ShimmerImage
 import `in`.iotkiit.nexterdayevents.view.components.core.TopBar
 import `in`.iotkiit.nexterdayevents.view.components.profile.CustomTextField
 import `in`.iotkiit.nexterdayevents.view.components.team.TeamIdClipboard
@@ -155,70 +168,57 @@ fun TeamDetailScreen(
                 LazyColumn(
                     modifier = Modifier
                         .padding(innerPadding)
-                        .fillMaxSize(),
+                        .fillMaxSize()
+                        .background(DarkBlack),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
 
                     item {
                         val teamName = remember { mutableStateOf(teamState.data.data?.name ?: "No Team") }
-
-                        Text(
-                            text = "Team Detail",
-                            fontFamily = metropolisFamily,
-                            fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.padding(16.dp)
-                        )
-
-                        if (isLeader) {
-                            Row(
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                CustomTextField(
-                                    value = teamName.value,
-                                    onValueChange = {
-                                        teamName.value = it
-                                    },
-                                    label = "Update Team Name",
-                                    keyboardOptions = KeyboardOptions.Default,
-                                )
-                                PrimaryButton(
-                                    text = "Save",
-                                    onClick = {
-                                        teamViewModel.updateTeamName(
-                                            teamId,
-                                            teamName.value
-                                        )
-                                    },
-                                    shape = RoundedCornerShape(8.dp),
-                                    colors = ButtonColors(
-                                        containerColor = Purple,
-                                        contentColor = Color.White,
-                                        disabledContainerColor = Color.Gray,
-                                        disabledContentColor = Color.White
+                        Card (
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(16.dp),
+                            shape = RoundedCornerShape(16.dp),
+                            colors = CardDefaults.cardColors(
+                                containerColor = Gray,
+                                contentColor = Color.White
+                            )
+                        ) {
+                            if (isLeader) {
+                                Column(
+                                    modifier = Modifier.padding(13.dp),
+                                ) {
+                                    Text(
+                                        text = "Team "+ teamName.value,
+                                        fontSize = 25.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        fontFamily = metropolisFamily,
+                                        color = Color.White
                                     )
+                                    // Add clipboard component to copy team ID
+                                    TeamIdClipboard(teamId = teamId)
+                                }
+                            } else {
+                                Text(
+                                    text = teamState.data.data?.name ?: "No Team",
+                                    fontSize = 25.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    fontFamily = metropolisFamily,
+                                    color = Color.White
                                 )
                             }
-                        } else {
-                            CustomTextField(
-                                value = teamState.data.data?.name ?: "No Team",
-                                onValueChange = {},
-                                label = "Team Name",
-                                keyboardOptions = KeyboardOptions.Default,
-                                readOnly = true
-                            )
                         }
-
-                        // Add clipboard component to copy team ID
-                        TeamIdClipboard(teamId = teamId)
                     }
 
                     item {
                         Text(
                             text = "Members",
-                            fontFamily = metropolisFamily,
+                            fontSize = 20.sp,
                             fontWeight = FontWeight.SemiBold,
+                            fontFamily = metropolisFamily,
+                            color = Color.White
                         )
 
                         teamState.data.data?.members?.let { members ->
@@ -244,12 +244,7 @@ fun TeamDetailScreen(
                     item {
                         PrimaryButton(
                             modifier = Modifier
-                                .border(
-                                    Dp.Hairline,
-                                    shape = RoundedCornerShape(8.dp),
-                                    color = Red
-                                )
-                                .padding(4.dp),
+                                .padding(8.dp),
                             text = "Leave Team",
                             onClick = {
                                 isSelfLeaving.value = true
@@ -257,7 +252,7 @@ fun TeamDetailScreen(
                                 teamViewModel.leaveTeam(teamId = teamId)
                             },
                             colors = ButtonColors(
-                                containerColor = Color.Transparent,
+                                containerColor = Color.Red.copy(0.69f),
                                 contentColor = White,
                                 disabledContainerColor = Color.Transparent,
                                 disabledContentColor = Red
