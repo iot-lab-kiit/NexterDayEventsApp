@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ContentCopy
@@ -18,9 +19,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import `in`.iotkiit.nexterdayevents.ui.theme.Purple
 import `in`.iotkiit.nexterdayevents.ui.theme.metropolisFamily
 
@@ -31,33 +36,16 @@ fun TeamIdClipboard(teamId: String) {
     val clipboardManager = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
 
     Row(
-        modifier = Modifier
-            .padding(horizontal = 16.dp, vertical = 8.dp)
-            .border(
-                width = 1.dp,
-                color = Purple.copy(alpha = 0.5f),
-                shape = RoundedCornerShape(8.dp)
-            )
-            .padding(8.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.Bottom
     ) {
-        Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.Center
-        ) {
-            Text(
-                text = "Team ID",
-                fontFamily = metropolisFamily,
-                fontWeight = FontWeight.Medium,
-                color = Purple
-            )
-            Text(
-                text = teamId,
-                fontFamily = metropolisFamily,
-                modifier = Modifier.padding(top = 4.dp)
-            )
-        }
+        Text(
+            text = teamId,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            fontSize = 13.sp,
+            color = Color.LightGray,
+            fontFamily = metropolisFamily,
+        )
 
         IconButton(
             onClick = {
@@ -67,10 +55,17 @@ fun TeamIdClipboard(teamId: String) {
             }
         ) {
             Icon(
+                modifier = Modifier.size(16.dp),
                 imageVector = Icons.Default.ContentCopy,
                 contentDescription = "Copy Team ID",
                 tint = Purple
             )
         }
     }
+}
+
+@Preview
+@Composable
+private fun TeamIdClipBoardPrev() {
+    TeamIdClipboard("fdjkhdsjkfh00000000000000000000000000000000")
 }

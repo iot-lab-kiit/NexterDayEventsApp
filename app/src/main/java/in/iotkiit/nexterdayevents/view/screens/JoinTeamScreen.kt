@@ -57,19 +57,16 @@ import `in`.iotkiit.nexterdayevents.ui.theme.metropolisFamily
 import `in`.iotkiit.nexterdayevents.view.components.core.PrimaryButton
 import `in`.iotkiit.nexterdayevents.view.components.core.TopBar
 import `in`.iotkiit.nexterdayevents.view.components.profile.CustomTextField
-import `in`.iotkiit.nexterdayevents.view.util.LinkHandler
-import `in`.iotkiit.nexterdayevents.view.util.LinkMethod
 import `in`.iotkiit.nexterdayevents.vm.EventsFetchViewModel
 import `in`.iotkiit.nexterdayevents.vm.TeamViewModel
 
 @Composable
 fun JoinTeamScreen(
+    eventId:String,
     navController: NavController,
     teamViewModel: TeamViewModel = hiltViewModel(),
     eventsFetchViewModel: EventsFetchViewModel = hiltViewModel(),
-    paid: Boolean
 ) {
-    val view = LocalView.current
     val context = LocalContext.current
 
     val loadingLottie by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.loading))
@@ -80,28 +77,17 @@ fun JoinTeamScreen(
     val eventState = eventsFetchViewModel.eventById.collectAsState().value
     val getTeamState = teamViewModel.getTeamState.collectAsState().value
     val joinTeamState = teamViewModel.joinTeamState.collectAsState().value
-    val registrationUrl = when(eventState){
-        is UiState.Success -> eventState.data.data?.registrationUrl
-        else -> ""
-    }
     val isLeader = when (eventState) {
         is UiState.Success -> eventState.data.data?.isLeader ?: false
         else -> false
     }
 
     LaunchedEffect(joinTeamState) {
-
         when (joinTeamState) {
             is UiState.Success -> {
                 Toast.makeText(context, "Successfully joined the team!", Toast.LENGTH_SHORT).show()
-                navController.navigate(Screen.EventList.route) {
-                    popUpTo(Screen.TeamDetail.route) {
-                        inclusive = false
-                        saveState = true
-                    }
-                }
+                navController.navigate("${Screen.TeamDetail.route}/$eventId/$teamId/$isLeader")
             }
-
             is UiState.Failed -> {
                 Toast.makeText(
                     context,
@@ -109,24 +95,10 @@ fun JoinTeamScreen(
                     Toast.LENGTH_SHORT
                 ).show()
             }
-
             else -> {}
         }
     }
-
-    val returnDestination = navController.previousBackStackEntry
-        ?.savedStateHandle
-        ?.get<String>("returnDestination")
-
     BackHandler {
-        if (returnDestination == Screen.EventDetail.route) {
-            navController.navigate(Screen.EventList.route) {
-                popUpTo(Screen.EventList.route) {
-                    inclusive = false
-                    saveState = true
-                }
-            }
-        } else
             navController.navigateUp()
     }
 
@@ -185,143 +157,25 @@ fun JoinTeamScreen(
                     },
                     label = "Enter Team ID",
                     keyboardOptions = KeyboardOptions.Default,
-                    trailingIcon = {
-                        IconButton(onClick = {
-                            if (teamId.isNotBlank()) {
-                                teamViewModel.getTeam(teamId)
-                            } else {
-                                errorMessage = "Please enter a Team ID"
-                            }
-                        }) {
-                            Icon(
-                                imageVector = Icons.Filled.Search,
-                                contentDescription = "Search",
-                                tint = Purple
-                            )
-                        }
-                    },
+
                     readOnly = false,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(bottom = 16.dp)
                 )
-
-                when (getTeamState) {
-
-                    is UiState.Loading -> {
-                        LottieAnimation(
-                            composition = loadingLottie,
-                            modifier = Modifier.size(120.dp),
-                            contentScale = ContentScale.Fit,
-                            iterations = LottieConstants.IterateForever
-                        )
-                    }
-
-                    is UiState.Success -> {
-                        Card(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 16.dp),
-                            elevation = CardDefaults.cardElevation(
-                                defaultElevation = 4.dp
-                            )
-                        ) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(16.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Surface(
-                                    modifier = Modifier.size(48.dp),
-                                    shape = MaterialTheme.shapes.medium,
-                                    color = Purple.copy(alpha = 0.2f)
-                                ) {
-                                    Box(contentAlignment = Alignment.Center) {
-                                        Icon(
-                                            imageVector = Icons.Filled.Group,
-                                            contentDescription = "Team",
-                                            tint = Purple,
-                                            modifier = Modifier.size(24.dp)
-                                        )
-                                    }
-                                }
-
-                                Column(
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .padding(start = 16.dp)
-                                ) {
-                                    Text(
-                                        text = foundTeamName ?: "",
-                                        fontFamily = metropolisFamily,
-                                        fontWeight = FontWeight.Bold,
-                                        fontSize = 18.sp
-                                    )
-                                    Text(
-                                        text = "Team ID: $teamId",
-                                        fontFamily = metropolisFamily,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        fontSize = 14.sp
-                                    )
-                                }
-                            }
-                        }
-
-                        Spacer(modifier = Modifier.height(24.dp))
-
-                        PrimaryButton(
-                            onClick = {
-                                teamViewModel.joinTeam(teamId)
-                                if(paid){
-                                    registrationUrl?.let { url ->
-                                        LinkHandler().handleAction(
-                                            LinkMethod.WEBSITE, url, context, view
-                                        )
-                                    }
-                                    navController.navigate(Screen.TeamDetail.route + "/$teamId" + "/$isLeader")
-                                }else{
-                                    navController.navigate(Screen.TeamDetail.route + "/$teamId" + "/$isLeader")
-                                }
-                            },
-                            text = "Join Team",
-                            shape = MaterialTheme.shapes.medium,
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = Purple,
-                                contentColor = Color.White
-                            ),
-                            modifier = Modifier
-                                .fillMaxWidth(0.75f)
-                        )
-                    }
-
-                    is UiState.Failed -> {
-                        Card(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 16.dp),
-                            colors = CardDefaults.cardColors(
-                                containerColor = MaterialTheme.colorScheme.errorContainer
-                            )
-                        ) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(16.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    text = errorMessage
-                                        ?: "Team not found. Check the ID and try again.",
-                                    color = MaterialTheme.colorScheme.error
-                                )
-                            }
-                        }
-                    }
-
-                    else -> {}
-
-                }
+                PrimaryButton(
+                    onClick = {
+                        teamViewModel.joinTeam(teamId)
+                    },
+                    text = "Join Team",
+                    shape = MaterialTheme.shapes.medium,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Purple,
+                        contentColor = Color.White
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth(0.75f)
+                )
             }
         }
     }
