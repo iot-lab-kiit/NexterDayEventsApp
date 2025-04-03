@@ -94,7 +94,7 @@ class TeamRepo @Inject constructor(
                 if (response.success) {
                     emit(UiState.Success(response))
                 } else {
-                    emit(UiState.Failed(response.message ?: "Failed to join team"))
+                    emit(UiState.Failed(response.message ?: "Team not found"))
                 }
             } catch (e: UnknownHostException) {
                 emit(UiState.Failed("No internet connection"))
