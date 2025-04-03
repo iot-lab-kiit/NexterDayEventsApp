@@ -210,10 +210,6 @@ fun TeamDetailScreen(
                     }
 
                     item {
-
-                        val noOfMembers = teamState.data.data?.members?.size ?: 0
-
-                        if (noOfMembers > 0) {
                             Text(
                                 text = "Members",
                                 fontSize = 20.sp,
@@ -221,8 +217,6 @@ fun TeamDetailScreen(
                                 fontFamily = metropolisFamily,
                                 color = Color.White
                             )
-                        }
-
                         TeamMemberCard(
                             name = teamState.data.data?.leader!!.leaderDetail.firstname + " " + teamState.data.data.leader.leaderDetail.lastname,
                             email = teamState.data.data.leader.leaderDetail.personalEmail,

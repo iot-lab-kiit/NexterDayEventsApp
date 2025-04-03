@@ -41,7 +41,7 @@ fun TeamMemberCard(
             .fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(
-            containerColor = if(!isLeader) Purple.copy(alpha = 0.5f) else Gray,
+            containerColor = if(isLeader) Purple.copy(alpha = 0.5f) else Gray,
             contentColor = Color.White
         )
     ) {
