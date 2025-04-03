@@ -65,7 +65,7 @@ interface EventApi {
     suspend fun updatePayment(
         @Header("Authorization") accessToken: String,
         @Body updatePaymentBody: UpdatePaymentBody,
-        @Path("teamId") eventId: String
+        @Path("teamId") teamId: String
     ): CustomResponse<Unit>
 
     @DELETE("events/participants/favorite/{id}")

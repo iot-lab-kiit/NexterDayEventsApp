@@ -53,7 +53,6 @@ import `in`.iotkiit.nexterdayevents.view.util.LinkHandler
 import `in`.iotkiit.nexterdayevents.view.util.LinkMethod
 import `in`.iotkiit.nexterdayevents.view.util.shareEvent
 import `in`.iotkiit.nexterdayevents.vm.EventsFetchViewModel
-import `in`.iotkiit.nexterdayevents.vm.ParticipantViewModel
 import `in`.iotkiit.nexterdayevents.vm.TeamViewModel
 import kotlinx.coroutines.launch
 
@@ -72,12 +71,20 @@ fun EventDetailScreen(
     val joinEventState = eventsFetchViewModel.joinEventState.collectAsState().value
     val eventState = eventsFetchViewModel.eventById.collectAsState().value
     val teamIdState = teamViewModel.getTeamIdState.collectAsState().value
+    val getTeamState = teamViewModel.getTeamState.collectAsState().value
 
     val user = remember { FirebaseAuth.getInstance().currentUser }
     val displayName = user?.displayName ?: "User"
 
     val loadingLottie by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.loading))
     val noInternetLottie by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.internet_error_anim))
+
+    when(teamIdState){
+        is UiState.Idle -> {
+            teamViewModel.getTeamId(eventId)
+        }
+        else -> {}
+    }
 
     LaunchedEffect(joinEventState) {
         when (joinEventState) {
@@ -102,6 +109,8 @@ fun EventDetailScreen(
     }
 
     val teamId = (teamIdState as? UiState.Success)?.data?.data?.teamId
+    val isLeader =(eventState as? UiState.Success)?.data?.data?.isLeader
+    val paymentStatus = (getTeamState as? UiState.Success)?.data?.data?.paymentStatus
 
     when (eventState) {
         is UiState.Idle -> {
@@ -198,26 +207,26 @@ fun EventDetailScreen(
                 },
                 bottomBar = {
                     EventRegistrationBottomBarControl(
-                        event = event,
                         teamId = teamId,
+                        event = event,
+                        paymentStatus = paymentStatus,
                         onCreateTeamClick = {
                             navController.navigate("${Screen.CreateTeam.route}/$eventId/${event.maxTeamSize}/${event.paid}")
                         },
                         onJoinTeamClick = {
-                            navController.navigate(Screen.JoinTeam.route + "/${event.paid}")
+                            navController.navigate("${Screen.JoinTeam.route}/$eventId")
                         },
                         onViewTeamClick = { teamId, isLeader ->
-                            navController.navigate(Screen.TeamDetails.route + "/$teamId" + "/${isLeader}")
+                            LinkHandler().performHapticFeedback(view)
+                            navController.navigate("${Screen.TeamDetail.route}/$eventId/$teamId/$isLeader")
                         },
                         onRegisterEventClick = {
                             LinkHandler().performHapticFeedback(view)
                             eventsFetchViewModel.joinEvent(eventId, displayName)
                         },
-                        onWebsiteRedirectClick = { url ->
-                            url.let {
-                                LinkHandler().handleAction(LinkMethod.WEBSITE, it, context, view)
-                            }
-                        },
+                        onPaymentClick = { teamId ->
+                            navController.navigate("${Screen.PaymentScreen.route}/$eventId/$teamId")
+                        }
                     )
                 }) { innerPadding ->
                 Surface(

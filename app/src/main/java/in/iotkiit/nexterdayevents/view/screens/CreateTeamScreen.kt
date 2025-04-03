@@ -53,7 +53,6 @@ import com.airbnb.lottie.compose.LottieAnimation
 import com.airbnb.lottie.compose.LottieCompositionSpec
 import com.airbnb.lottie.compose.LottieConstants
 import com.airbnb.lottie.compose.rememberLottieComposition
-import com.google.firebase.auth.FirebaseAuth
 import `in`.iotkiit.nexterdayevents.R
 import `in`.iotkiit.nexterdayevents.data.model.CustomResponse
 import `in`.iotkiit.nexterdayevents.data.model.GetTeamResponse
@@ -65,7 +64,6 @@ import `in`.iotkiit.nexterdayevents.ui.theme.White
 import `in`.iotkiit.nexterdayevents.ui.theme.metropolisFamily
 import `in`.iotkiit.nexterdayevents.view.components.core.TopBar
 import `in`.iotkiit.nexterdayevents.view.components.profile.CustomTextField
-import `in`.iotkiit.nexterdayevents.view.components.team.TeamMemberCard
 import `in`.iotkiit.nexterdayevents.view.components.team.TeamMemberItem
 import `in`.iotkiit.nexterdayevents.view.util.LinkHandler
 import `in`.iotkiit.nexterdayevents.view.util.LinkMethod
@@ -81,7 +79,6 @@ fun CreateTeamScreen(
     maxTeamSize: Int,
     paid: Boolean
 ) {
-    val view = LocalView.current
     val teamMembers = remember { mutableStateOf(mutableListOf<String>()) }
     var teamName by remember { mutableStateOf("") }
 
@@ -104,18 +101,11 @@ fun CreateTeamScreen(
     LaunchedEffect(createTeamState) {
         when (createTeamState) {
             is UiState.Success -> {
-                if (paid) {
-                    registrationUrl?.let { url ->
-                        LinkHandler().handleAction(
-                            LinkMethod.WEBSITE, url, context, view
-                        )
-                    }
-                }
                 Toast.makeText(context, "Team created successfully!", Toast.LENGTH_SHORT).show()
                 val teamId =
                     (createTeamState as UiState.Success<CustomResponse<GetTeamResponse>>).data.data?.id
                 if (teamId != null) {
-                    navController.navigate(Screen.TeamDetails.route + "/$teamId" + "/$isLeader")
+                    navController.navigate(Screen.TeamDetail.route +"/$eventId"+ "/$teamId" + "/$isLeader")
                 } else {
                     Toast.makeText(context, "Failed to get team ID", Toast.LENGTH_SHORT).show()
                 }
@@ -128,7 +118,6 @@ fun CreateTeamScreen(
                     Toast.LENGTH_SHORT
                 ).show()
             }
-
             else -> Unit
         }
     }

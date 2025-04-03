@@ -8,5 +8,6 @@ sealed class Screen(val route: String) {
     object Profile : Screen("profile")
     object CreateTeam : Screen("create-team")
     object JoinTeam: Screen("join-team")
-    object TeamDetails: Screen("team-details")
+    object TeamDetail: Screen("team-detail")
+    object PaymentScreen: Screen("payment")
 }
