@@ -5,6 +5,7 @@ import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -182,23 +183,29 @@ fun TeamDetailScreen(
 
                         Card(
                             modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(16.dp),
+                                .padding(16.dp)
+                                .fillMaxWidth(),
                             shape = RoundedCornerShape(16.dp),
                             colors = CardDefaults.cardColors(
                                 containerColor = Gray,
                                 contentColor = Color.White
                             )
                         ) {
-                            Text(
-                                text = teamName.value,
-                                fontSize = 25.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                fontFamily = metropolisFamily,
-                                color = Color.White
-                            )
+                            Column(
+                                horizontalAlignment = Alignment.Start,
+                                verticalArrangement = Arrangement.Center,
+                                modifier = Modifier.padding(16.dp)
+                            ) {
+                                Text(
+                                    text = teamName.value,
+                                    fontSize = 25.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    fontFamily = metropolisFamily,
+                                    color = Color.White
+                                )
 
-                            TeamIdClipboard(teamId = teamId)
+                                TeamIdClipboard(teamId = teamId)
+                            }
                         }
                     }
 
@@ -220,7 +227,6 @@ fun TeamDetailScreen(
                             name = teamState.data.data?.leader!!.leaderDetail.firstname + " " + teamState.data.data.leader.leaderDetail.lastname,
                             email = teamState.data.data.leader.leaderDetail.personalEmail,
                             isLeader = false,
-                            modifier = Modifier.padding(16.dp)
                         )
 
                         teamState.data.data.members.let { members ->
