@@ -91,6 +91,7 @@ fun EventDetailScreen(
 
             is UiState.Success -> {
                 Toast.makeText(context, "Event Joined", Toast.LENGTH_SHORT).show()
+                teamViewModel.getTeamId(eventId)
             }
 
             is UiState.Failed -> {
@@ -111,6 +112,12 @@ fun EventDetailScreen(
     val teamId = (teamIdState as? UiState.Success)?.data?.data?.teamId
     val isLeader =(eventState as? UiState.Success)?.data?.data?.isLeader
     val paymentStatus = (getTeamState as? UiState.Success)?.data?.data?.paymentStatus
+
+    LaunchedEffect(teamId) {
+        if (teamId != null) {
+            teamViewModel.getTeam(teamId)
+        }
+    }
 
     when (eventState) {
         is UiState.Idle -> {
