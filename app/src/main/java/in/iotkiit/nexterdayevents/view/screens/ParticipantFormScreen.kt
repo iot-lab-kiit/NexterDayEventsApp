@@ -343,28 +343,64 @@ fun ParticipantFormScreen(
                     }
 
                     else{
-                        PrimaryButton(
-                            enabled = true,
-                            onClick = {
-                                viewModel.updateUserProfile()
+                        if (participant.firstname.isEmpty()||
+                            participant.lastname.isEmpty()||
+                            participant.branch .isEmpty()||
+                            participant.phoneNumber .isEmpty()||
+                            participant.whatsappNumber .isEmpty()||
+                            participant.personalEmail.isEmpty()
 
-                            },
+                        ) {
 
-                            text = "Save",
-                            shape = MaterialTheme.shapes.medium,
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = Purple,
-                                contentColor = Color.White,
-                                disabledContainerColor = Color.Gray,
-                                disabledContentColor = Color.Black
-                            ),
+                            PrimaryButton(
+                                enabled = false,
+                                onClick = {
+                                    viewModel.updateUserProfile()
 
-                            modifier = Modifier
-                                .padding(top = 64.dp, bottom = 64.dp)
-                                .fillMaxWidth(0.75f),
+                                },
+
+                                text = "Save",
+                                shape = MaterialTheme.shapes.medium,
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = Purple,
+                                    contentColor = Color.White,
+                                    disabledContainerColor = Color.Gray,
+                                    disabledContentColor = Color.White
+                                ),
+
+                                modifier = Modifier
+                                    .padding(top = 64.dp, bottom = 64.dp)
+                                    .fillMaxWidth(0.75f),
 
 
-                            )
+                                )
+
+                        }
+
+                        else{
+                            PrimaryButton(
+                                enabled = true,
+                                onClick = {
+                                    viewModel.updateUserProfile()
+
+                                },
+
+                                text = "Save",
+                                shape = MaterialTheme.shapes.medium,
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = Purple,
+                                    contentColor = Color.White,
+                                    disabledContainerColor = Color.Gray,
+                                    disabledContentColor = Color.Black
+                                ),
+
+                                modifier = Modifier
+                                    .padding(top = 64.dp, bottom = 64.dp)
+                                    .fillMaxWidth(0.75f),
+
+
+                                )
+                        }
                     }
                 }
 
