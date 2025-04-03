@@ -79,6 +79,13 @@ fun EventDetailScreen(
     val loadingLottie by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.loading))
     val noInternetLottie by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.internet_error_anim))
 
+    when(teamIdState){
+        is UiState.Idle -> {
+            teamViewModel.getTeamId(eventId)
+        }
+        else -> {}
+    }
+
     LaunchedEffect(joinEventState) {
         when (joinEventState) {
 
@@ -207,10 +214,11 @@ fun EventDetailScreen(
                             navController.navigate("${Screen.CreateTeam.route}/$eventId/${event.maxTeamSize}/${event.paid}")
                         },
                         onJoinTeamClick = {
-                            navController.navigate(Screen.JoinTeam.route + "/${event.paid}")
+                            navController.navigate("${Screen.JoinTeam.route}/$eventId")
                         },
                         onViewTeamClick = { teamId, isLeader ->
-                            navController.navigate("${Screen.TeamDetail.route}/$teamId/$isLeader")
+                            LinkHandler().performHapticFeedback(view)
+                            navController.navigate("${Screen.TeamDetail.route}/$eventId/$teamId/$isLeader")
                         },
                         onRegisterEventClick = {
                             LinkHandler().performHapticFeedback(view)
