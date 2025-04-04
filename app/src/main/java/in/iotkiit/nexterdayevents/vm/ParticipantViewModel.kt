@@ -48,7 +48,8 @@ class ParticipantViewModel @Inject constructor(
             whatsappNumber = "",
             studyYear = 1,
             phoneNumber = "",
-            personalEmail = "",
+            countryCodeWhatsapp = "",
+            personalEmail = ""
         )
     )
         private set

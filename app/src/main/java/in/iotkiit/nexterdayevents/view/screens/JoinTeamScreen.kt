@@ -86,7 +86,7 @@ fun JoinTeamScreen(
         when (joinTeamState) {
             is UiState.Success -> {
                 Toast.makeText(context, "Successfully joined the team!", Toast.LENGTH_SHORT).show()
-                navController.navigate("${Screen.TeamDetail.route}/$eventId/$teamId/$isLeader")
+                navController.navigate("${Screen.TeamDetail.route}/$eventId/$teamId")
             }
             is UiState.Failed -> {
                 Toast.makeText(

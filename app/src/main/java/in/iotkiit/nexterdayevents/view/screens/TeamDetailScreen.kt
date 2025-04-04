@@ -6,6 +6,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -41,6 +42,8 @@ import com.airbnb.lottie.compose.LottieAnimation
 import com.airbnb.lottie.compose.LottieCompositionSpec
 import com.airbnb.lottie.compose.LottieConstants
 import com.airbnb.lottie.compose.rememberLottieComposition
+import com.google.accompanist.swiperefresh.SwipeRefresh
+import com.google.accompanist.swiperefresh.rememberSwipeRefreshState
 import `in`.iotkiit.nexterdayevents.R
 import `in`.iotkiit.nexterdayevents.navigation.Screen
 import `in`.iotkiit.nexterdayevents.state.UiState
@@ -57,6 +60,7 @@ import `in`.iotkiit.nexterdayevents.view.components.core.TopBar
 import `in`.iotkiit.nexterdayevents.view.components.team.TeamIdClipboard
 import `in`.iotkiit.nexterdayevents.view.components.team.TeamMemberCard
 import `in`.iotkiit.nexterdayevents.view.util.PaymentStatus
+import `in`.iotkiit.nexterdayevents.vm.EventsFetchViewModel
 import `in`.iotkiit.nexterdayevents.vm.TeamViewModel
 
 @Composable
@@ -64,14 +68,16 @@ fun TeamDetailScreen(
     navController: NavController,
     eventId: String,
     teamId: String,
-    isLeader: Boolean,
     teamViewModel: TeamViewModel = hiltViewModel(),
+    eventViewModel: EventsFetchViewModel = hiltViewModel()
 ) {
 
     Log.d("TeamDetailScreen", "Received teamId: $teamId")
 
     val teamState = teamViewModel.getTeamState.collectAsState().value
     val leaveTeamState = teamViewModel.leaveTeamState.collectAsState().value
+    val eventById = eventViewModel.eventById.collectAsState().value
+    val isRefreshing = teamViewModel.isRefreshing.collectAsState().value
 
     val loadingLottie by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.loading))
 
@@ -79,6 +85,11 @@ fun TeamDetailScreen(
 
     val isRemovingMember = remember { mutableStateOf(false) }
     val isSelfLeaving = remember { mutableStateOf(false) }
+
+    LaunchedEffect(eventId) {
+        eventViewModel.getEventById(eventId)
+    }
+
 
     BackHandler {
         navController.navigate("${Screen.EventDetail.route}/${eventId}") {
@@ -169,134 +180,160 @@ fun TeamDetailScreen(
                     )
                 },
             ) { innerPadding ->
-                LazyColumn(
+                SwipeRefresh(
+                    state = rememberSwipeRefreshState(isRefreshing),
+                    onRefresh = { teamViewModel.getTeam(teamId) },
                     modifier = Modifier
-                        .padding(innerPadding)
                         .fillMaxSize()
-                        .background(DarkBlack),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
+                    LazyColumn(
+                        modifier = Modifier
+                            .padding(innerPadding)
+                            .fillMaxSize()
+                            .background(DarkBlack),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
 
-                    item {
+                        item {
+                            val teamName =
+                                remember { mutableStateOf(teamState.data.data?.name ?: "No Team") }
 
-                        val teamName =
-                            remember { mutableStateOf(teamState.data.data?.name ?: "No Team") }
-                        Log.d("TeamDetailScreen", "Fetched team name: ${teamName.value}")
-
-                        Card(
-                            modifier = Modifier
-                                .padding(16.dp)
-                                .fillMaxWidth(),
-                            shape = RoundedCornerShape(16.dp),
-                            colors = CardDefaults.cardColors(
-                                containerColor = Gray,
-                                contentColor = Color.White
-                            )
-                        ) {
-                            Column(
-                                horizontalAlignment = Alignment.Start,
-                                verticalArrangement = Arrangement.Center,
-                                modifier = Modifier.padding(16.dp)
+                            Log.d("TeamDetailScreen", "Fetched team name: ${teamName.value}")
+                            Card(
+                                modifier = Modifier
+                                    .padding(16.dp)
+                                    .fillMaxWidth(),
+                                shape = RoundedCornerShape(16.dp),
+                                colors = CardDefaults.cardColors(
+                                    containerColor = Gray,
+                                    contentColor = Color.White
+                                )
                             ) {
-                                Text(
-                                    text = teamName.value,
-                                    fontSize = 25.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    fontFamily = metropolisFamily,
-                                    color = Color.White
-                                )
+                                Column(
+                                    horizontalAlignment = Alignment.Start,
+                                    verticalArrangement = Arrangement.Center,
+                                    modifier = Modifier.padding(16.dp)
+                                ) {
+                                    Text(
+                                        text = teamName.value,
+                                        fontSize = 25.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        fontFamily = metropolisFamily,
+                                        color = Color.White
+                                    )
 
-                                TeamIdClipboard(teamId = teamId)
+                                    TeamIdClipboard(teamId = teamId)
+                                }
                             }
-                        }
-                    }
+                            val isLeader = (eventById as? UiState.Success)?.data?.data?.isLeader == true
+                            Text(
+                                text = "Members",
+                                fontSize = 20.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                fontFamily = metropolisFamily,
+                                color = Color.White
+                            )
+                            TeamMemberCard(
+                                name = teamState.data.data?.leader!!.leaderDetail.firstname + " " + teamState.data.data.leader.leaderDetail.lastname,
+                                email = teamState.data.data.leader.leaderDetail.personalEmail,
+                                isLeader = false,
+                                color = Purple.copy(0.5f)
+                            )
+                            teamState.data.data.members.let { members ->
+                                members.sortedBy { it.createdAt }.forEach { member ->
+                                    TeamMemberCard(
+                                        name = member.participant.detail.firstname + " " + member.participant.detail.lastname,
+                                        email = member.participant.detail.personalEmail,
+                                        isLeader = isLeader,
+                                        onRemoveMember = {
+                                            isRemovingMember.value = true
+                                            isSelfLeaving.value = false
+                                            teamViewModel.leaveTeam(
+                                                teamId = teamId,
+                                                memberId = member.participantId
+                                            )
+                                        }
+                                    )
+                                }
+                            }
+                            val isPaid = (eventById as? UiState.Success)?.data?.data?.paid == true
+                            val paymentStatus = teamState.data.data.paymentStatus
+                            Log.d("TeamDetailScreen", "Fetched payment status: $paymentStatus")
+                            Log.d("TeamDetailScreen", "Fetched paid status: $isPaid")
+                            Log.d("TeamDetailScreen", "Fetched isLeader status: $isLeader")
 
-                    item {
-                        Text(
-                            text = "Members",
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            fontFamily = metropolisFamily,
-                            color = Color.White
-                        )
-                        TeamMemberCard(
-                            name = teamState.data.data?.leader!!.leaderDetail.firstname + " " + teamState.data.data.leader.leaderDetail.lastname,
-                            email = teamState.data.data.leader.leaderDetail.personalEmail,
-                            isLeader = false,
-                            color = Purple.copy(0.5f)
-                        )
-
-                        teamState.data.data.members.let { members ->
-                            members.sortedBy { it.createdAt }.forEach { member ->
-                                TeamMemberCard(
-                                    name = member.participant.detail.firstname + " " + member.participant.detail.lastname,
-                                    email = member.participant.detail.personalEmail,
-                                    isLeader = isLeader,
-                                    onRemoveMember = {
-                                        isRemovingMember.value = true
-                                        isSelfLeaving.value = false
-                                        teamViewModel.leaveTeam(
-                                            teamId = teamId,
-                                            memberId = member.participantId
-                                        )
+                            val onClick = {
+                                if (paymentStatus == PaymentStatus.UNPAID) {
+                                    navController.navigate("${Screen.PaymentScreen.route}/$eventId/$teamId") {
                                     }
-                                )
+                                }
                             }
-                        }
-                    }
 
-                    item {
+                            val buttonText =
+                                if (paymentStatus == PaymentStatus.UNPAID) "Payment Due"
+                                else if (paymentStatus == PaymentStatus.VERIFIED) "Verifying Payment"
+                                else "Registered Successful"
+                            val color =
+                                if (paymentStatus == PaymentStatus.UNPAID) Green
+                                else if (paymentStatus == PaymentStatus.UNDER_VERIFICATION) Yellow
+                                else Gray
+                            val enabled = paymentStatus == PaymentStatus.UNPAID
 
-                        val paymentStatus = teamState.data.data?.paymentStatus
-                        Log.d("TeamDetailScreen", "Fetched payment status: $paymentStatus")
-
-                        val onClick = {
-                            if (paymentStatus == PaymentStatus.UNPAID) {
-                                navController.navigate("${Screen.PaymentScreen.route}/$eventId/$teamId") {
+                            Row(horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically) {
+                                if (isLeader && isPaid) {
+                                    PrimaryButton(
+                                        modifier = Modifier.padding(8.dp),
+                                        text = buttonText,
+                                        onClick = onClick,
+                                        colors = ButtonColors(
+                                            containerColor = color,
+                                            contentColor = White,
+                                            disabledContainerColor = Yellow,
+                                            disabledContentColor = White
+                                        ),
+                                        shape = RoundedCornerShape(8.dp),
+                                        enabled = enabled
+                                    )
+                                    PrimaryButton(
+                                        modifier = Modifier
+                                            .padding(8.dp),
+                                        text = "Leave Team",
+                                        onClick = {
+                                            isSelfLeaving.value = true
+                                            isRemovingMember.value = false
+                                            teamViewModel.leaveTeam(teamId = teamId)
+                                        },
+                                        colors = ButtonColors(
+                                            containerColor = Color.Red.copy(0.69f),
+                                            contentColor = White,
+                                            disabledContainerColor = Color.Transparent,
+                                            disabledContentColor = Red
+                                        ),
+                                        shape = RoundedCornerShape(8.dp)
+                                    )
+                                } else {
+                                    PrimaryButton(
+                                        modifier = Modifier
+                                            .padding(8.dp),
+                                        text = "Leave Team",
+                                        onClick = {
+                                            isSelfLeaving.value = true
+                                            isRemovingMember.value = false
+                                            teamViewModel.leaveTeam(teamId = teamId)
+                                        },
+                                        colors = ButtonColors(
+                                            containerColor = Color.Red.copy(0.69f),
+                                            contentColor = White,
+                                            disabledContainerColor = Color.Transparent,
+                                            disabledContentColor = Red
+                                        ),
+                                        shape = RoundedCornerShape(8.dp)
+                                    )
                                 }
                             }
                         }
-
-                        val buttonText = if (paymentStatus == PaymentStatus.UNPAID) "Pay" else "Validating"
-                        val color = if (paymentStatus == PaymentStatus.UNPAID) Green else Yellow
-                        val enabled = paymentStatus == PaymentStatus.UNPAID
-
-                            if (isLeader) {
-                                PrimaryButton(
-                                    modifier = Modifier.padding(8.dp),
-                                    text = buttonText,
-                                    onClick = onClick,
-                                    colors = ButtonColors(
-                                        containerColor = color,
-                                        contentColor = White,
-                                        disabledContainerColor = Yellow,
-                                        disabledContentColor = White
-                                    ),
-                                    shape = RoundedCornerShape(8.dp),
-                                    enabled = enabled
-                                )
-                            }
-                    }
-
-                    item {
-                        PrimaryButton(
-                            modifier = Modifier
-                                .padding(8.dp),
-                            text = "Leave Team",
-                            onClick = {
-                                isSelfLeaving.value = true
-                                isRemovingMember.value = false
-                                teamViewModel.leaveTeam(teamId = teamId)
-                            },
-                            colors = ButtonColors(
-                                containerColor = Color.Red.copy(0.69f),
-                                contentColor = White,
-                                disabledContainerColor = Color.Transparent,
-                                disabledContentColor = Red
-                            ),
-                            shape = RoundedCornerShape(8.dp)
-                        )
                     }
                 }
             }
