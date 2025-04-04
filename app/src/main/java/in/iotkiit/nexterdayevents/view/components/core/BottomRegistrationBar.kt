@@ -1,7 +1,6 @@
 package `in`.iotkiit.nexterdayevents.view.components.core
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
@@ -16,12 +15,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Color.Companion.Black
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import `in`.iotkiit.nexterdayevents.ui.theme.Green
 import `in`.iotkiit.nexterdayevents.ui.theme.LightBlack
 import `in`.iotkiit.nexterdayevents.ui.theme.Purple
 import `in`.iotkiit.nexterdayevents.ui.theme.White
+import `in`.iotkiit.nexterdayevents.ui.theme.Yellow
 import `in`.iotkiit.nexterdayevents.view.components.detail.TicketPrice
 import `in`.iotkiit.nexterdayevents.view.util.PaymentStatus
 import `in`.iotkiit.nexterdayevents.view.util.toCurrencyStringWithRupee
@@ -69,7 +69,8 @@ fun BottomRegistrationBar(
             // Define button text
             val buttonText = when {
                 price == 0.0 -> if (status) "Registered" else "Register"
-                status -> if(paymentStatus == PaymentStatus.UNPAID)"Pay"
+                status -> if (paymentStatus == PaymentStatus.UNPAID) "Pay"
+                else if (paymentStatus == PaymentStatus.UNDER_VERIFICATION) "Validating"
                 else "Registered"
                 else -> "Register"
             }
@@ -81,12 +82,13 @@ fun BottomRegistrationBar(
                     text = buttonText,
                     shape = RoundedCornerShape(8.dp),
                     colors = ButtonColors(
-                        containerColor = Purple,
+                        containerColor = if(paymentStatus == PaymentStatus.UNPAID) Green else Purple,
                         contentColor = White,
-                        disabledContainerColor = Color.Gray,
+                        disabledContainerColor =if(paymentStatus == PaymentStatus.UNDER_VERIFICATION) Yellow else Color.Gray,
                         disabledContentColor = White
+
                     ),
-                    enabled = !((status && price == 0.0) || (status && paymentStatus == PaymentStatus.VERIFIED)), // Disable only if registered for a free event
+                    enabled = !((status && price == 0.0) || (status && paymentStatus != PaymentStatus.UNPAID)), // Disable only if registered for a free event
                     onClick = onClick
                 )
             }

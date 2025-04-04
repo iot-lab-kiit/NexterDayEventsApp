@@ -36,6 +36,7 @@ fun TeamIdClipboard(teamId: String) {
     val clipboardManager = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
 
     Row(
+        horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.Bottom
     ) {
         Text(
@@ -45,6 +46,7 @@ fun TeamIdClipboard(teamId: String) {
             fontSize = 13.sp,
             color = Color.LightGray,
             fontFamily = metropolisFamily,
+            modifier = Modifier.weight(1f)
         )
 
         IconButton(
@@ -55,10 +57,10 @@ fun TeamIdClipboard(teamId: String) {
             }
         ) {
             Icon(
-                modifier = Modifier.size(16.dp),
+                modifier = Modifier.size(16.dp).weight(1f),
                 imageVector = Icons.Default.ContentCopy,
                 contentDescription = "Copy Team ID",
-                tint = Purple
+                tint = Purple,
             )
         }
     }
