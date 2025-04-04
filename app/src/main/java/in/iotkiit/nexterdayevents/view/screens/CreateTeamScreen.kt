@@ -40,7 +40,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -65,8 +64,6 @@ import `in`.iotkiit.nexterdayevents.ui.theme.metropolisFamily
 import `in`.iotkiit.nexterdayevents.view.components.core.TopBar
 import `in`.iotkiit.nexterdayevents.view.components.profile.CustomTextField
 import `in`.iotkiit.nexterdayevents.view.components.team.TeamMemberItem
-import `in`.iotkiit.nexterdayevents.view.util.LinkHandler
-import `in`.iotkiit.nexterdayevents.view.util.LinkMethod
 import `in`.iotkiit.nexterdayevents.vm.EventsFetchViewModel
 import `in`.iotkiit.nexterdayevents.vm.TeamViewModel
 
@@ -105,7 +102,7 @@ fun CreateTeamScreen(
                 val teamId =
                     (createTeamState as UiState.Success<CustomResponse<GetTeamResponse>>).data.data?.id
                 if (teamId != null) {
-                    navController.navigate(Screen.TeamDetail.route +"/$eventId"+ "/$teamId" + "/$isLeader")
+                    navController.navigate(Screen.TeamDetail.route + "/$eventId" + "/$teamId" + "/$isLeader")
                 } else {
                     Toast.makeText(context, "Failed to get team ID", Toast.LENGTH_SHORT).show()
                 }
@@ -114,10 +111,23 @@ fun CreateTeamScreen(
             is UiState.Failed -> {
                 Toast.makeText(
                     context,
+                    "",
+                    Toast.LENGTH_SHORT
+                ).show()
+
+                if ((createTeamState as UiState.Failed).message == "participant details not found") {
+                    navController.currentBackStackEntry?.savedStateHandle?.set(
+                        "returnDestination", Screen.EventDetail.route
+                    )
+                    navController.navigate(Screen.ParticipantForm.route)
+                    Toast.makeText(context, "Enter Participant Details", Toast.LENGTH_SHORT).show()
+                } else Toast.makeText(
+                    context,
                     (createTeamState as UiState.Failed).message,
                     Toast.LENGTH_SHORT
                 ).show()
             }
+
             else -> Unit
         }
     }
@@ -211,7 +221,7 @@ fun CreateTeamScreen(
                         )
 
                         Text(
-                            text = "Invited Members: ${currentTeamSize-1}/${maxTeamSize-1}",
+                            text = "Invited Members: ${currentTeamSize - 1}/${maxTeamSize - 1}",
                             fontFamily = metropolisFamily,
                             color = when {
                                 currentTeamSize >= maxTeamSize -> MaterialTheme.colorScheme.error

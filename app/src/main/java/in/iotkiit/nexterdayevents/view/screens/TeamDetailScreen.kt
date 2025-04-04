@@ -1,22 +1,20 @@
 package `in`.iotkiit.nexterdayevents.view.screens
 
+import android.util.Log
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ButtonColors
@@ -36,10 +34,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -53,15 +51,12 @@ import `in`.iotkiit.nexterdayevents.navigation.Screen
 import `in`.iotkiit.nexterdayevents.state.UiState
 import `in`.iotkiit.nexterdayevents.ui.theme.DarkBlack
 import `in`.iotkiit.nexterdayevents.ui.theme.Gray
-import `in`.iotkiit.nexterdayevents.ui.theme.LightGray
 import `in`.iotkiit.nexterdayevents.ui.theme.Purple
 import `in`.iotkiit.nexterdayevents.ui.theme.Red
 import `in`.iotkiit.nexterdayevents.ui.theme.White
 import `in`.iotkiit.nexterdayevents.ui.theme.metropolisFamily
 import `in`.iotkiit.nexterdayevents.view.components.core.PrimaryButton
-import `in`.iotkiit.nexterdayevents.view.components.core.ShimmerImage
 import `in`.iotkiit.nexterdayevents.view.components.core.TopBar
-import `in`.iotkiit.nexterdayevents.view.components.profile.CustomTextField
 import `in`.iotkiit.nexterdayevents.view.components.team.TeamIdClipboard
 import `in`.iotkiit.nexterdayevents.view.components.team.TeamMemberCard
 import `in`.iotkiit.nexterdayevents.vm.TeamViewModel
@@ -74,6 +69,9 @@ fun TeamDetailScreen(
     isLeader: Boolean,
     teamViewModel: TeamViewModel = hiltViewModel(),
 ) {
+
+    Log.d("TeamDetailScreen", "Received teamId: $teamId")
+
     val teamState = teamViewModel.getTeamState.collectAsState().value
     val leaveTeamState = teamViewModel.leaveTeamState.collectAsState().value
 
@@ -84,13 +82,21 @@ fun TeamDetailScreen(
     val isRemovingMember = remember { mutableStateOf(false) }
     val isSelfLeaving = remember { mutableStateOf(false) }
 
+    BackHandler {
+        navController.navigate("${Screen.EventDetail.route}/${eventId}") {
+            popUpTo("${Screen.EventDetail.route}/$eventId") {
+                inclusive = true
+            }
+        }
+    }
+
     LaunchedEffect(leaveTeamState) {
         when (leaveTeamState) {
             is UiState.Success -> {
                 if (isSelfLeaving.value) {
                     // Case 1 & 2: If leader or participant leaves
-                    navController.navigate("${Screen.EventDetail.route}/$eventId"){
-                        popUpTo("${Screen.EventDetail.route}/$eventId"){
+                    navController.navigate("${Screen.EventDetail.route}/$eventId") {
+                        popUpTo("${Screen.EventDetail.route}/$eventId") {
                             inclusive = true
                         }
 
@@ -150,8 +156,8 @@ fun TeamDetailScreen(
                         modifier = Modifier,
                         navigationIcon = {
                             IconButton(onClick = {
-                                navController.navigate("${Screen.EventDetail.route}/${eventId}"){
-                                    popUpTo("${Screen.EventDetail.route}/$eventId"){
+                                navController.navigate("${Screen.EventDetail.route}/${eventId}") {
+                                    popUpTo("${Screen.EventDetail.route}/$eventId") {
                                         inclusive = true
                                     }
                                 }
@@ -175,56 +181,59 @@ fun TeamDetailScreen(
                 ) {
 
                     item {
-                        val teamName = remember { mutableStateOf(teamState.data.data?.name ?: "No Team") }
-                        Card (
+
+                        val teamName =
+                            remember { mutableStateOf(teamState.data.data?.name ?: "No Team") }
+                        Log.d("TeamDetailScreen", "Fetched team name: ${teamName.value}")
+
+                        Card(
                             modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(16.dp),
+                                .padding(16.dp)
+                                .fillMaxWidth(),
                             shape = RoundedCornerShape(16.dp),
                             colors = CardDefaults.cardColors(
                                 containerColor = Gray,
                                 contentColor = Color.White
                             )
                         ) {
-                            if (isLeader) {
-                                Column(
-                                    modifier = Modifier.padding(13.dp),
-                                ) {
-                                    Text(
-                                        text = "Team "+ teamName.value,
-                                        fontSize = 25.sp,
-                                        fontWeight = FontWeight.SemiBold,
-                                        fontFamily = metropolisFamily,
-                                        color = Color.White
-                                    )
-                                    // Add clipboard component to copy team ID
-                                    TeamIdClipboard(teamId = teamId)
-                                }
-                            } else {
+                            Column(
+                                horizontalAlignment = Alignment.Start,
+                                verticalArrangement = Arrangement.Center,
+                                modifier = Modifier.padding(16.dp)
+                            ) {
                                 Text(
-                                    text = teamState.data.data?.name ?: "No Team",
+                                    text = teamName.value,
                                     fontSize = 25.sp,
-                                    fontWeight = FontWeight.Bold,
+                                    fontWeight = FontWeight.SemiBold,
                                     fontFamily = metropolisFamily,
                                     color = Color.White
                                 )
+
+                                TeamIdClipboard(teamId = teamId)
                             }
                         }
                     }
 
                     item {
-                        Text(
-                            text = "Members",
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            fontFamily = metropolisFamily,
-                            color = Color.White
+                            Text(
+                                text = "Members",
+                                fontSize = 20.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                fontFamily = metropolisFamily,
+                                color = Color.White
+                            )
+                        TeamMemberCard(
+                            name = teamState.data.data?.leader!!.leaderDetail.firstname + " " + teamState.data.data.leader.leaderDetail.lastname,
+                            email = teamState.data.data.leader.leaderDetail.personalEmail,
+                            isLeader = false,
+                            color = Purple.copy(0.5f)
                         )
 
-                        teamState.data.data?.members?.let { members ->
+                        teamState.data.data.members.let { members ->
                             members.sortedBy { it.createdAt }.forEach { member ->
                                 TeamMemberCard(
-                                    member = member,
+                                    name = member.participant.detail.firstname + " " + member.participant.detail.lastname,
+                                    email = member.participant.detail.personalEmail,
                                     isLeader = isLeader,
                                     onRemoveMember = {
                                         isRemovingMember.value = true
@@ -236,8 +245,6 @@ fun TeamDetailScreen(
                                     }
                                 )
                             }
-                        } ?: run {
-                            Text("No members found")
                         }
                     }
 
