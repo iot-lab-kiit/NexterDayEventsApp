@@ -4,16 +4,13 @@ import android.util.Log
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -32,9 +29,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -51,14 +46,17 @@ import `in`.iotkiit.nexterdayevents.navigation.Screen
 import `in`.iotkiit.nexterdayevents.state.UiState
 import `in`.iotkiit.nexterdayevents.ui.theme.DarkBlack
 import `in`.iotkiit.nexterdayevents.ui.theme.Gray
+import `in`.iotkiit.nexterdayevents.ui.theme.Green
 import `in`.iotkiit.nexterdayevents.ui.theme.Purple
 import `in`.iotkiit.nexterdayevents.ui.theme.Red
 import `in`.iotkiit.nexterdayevents.ui.theme.White
+import `in`.iotkiit.nexterdayevents.ui.theme.Yellow
 import `in`.iotkiit.nexterdayevents.ui.theme.metropolisFamily
 import `in`.iotkiit.nexterdayevents.view.components.core.PrimaryButton
 import `in`.iotkiit.nexterdayevents.view.components.core.TopBar
 import `in`.iotkiit.nexterdayevents.view.components.team.TeamIdClipboard
 import `in`.iotkiit.nexterdayevents.view.components.team.TeamMemberCard
+import `in`.iotkiit.nexterdayevents.view.util.PaymentStatus
 import `in`.iotkiit.nexterdayevents.vm.TeamViewModel
 
 @Composable
@@ -215,13 +213,13 @@ fun TeamDetailScreen(
                     }
 
                     item {
-                            Text(
-                                text = "Members",
-                                fontSize = 20.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                fontFamily = metropolisFamily,
-                                color = Color.White
-                            )
+                        Text(
+                            text = "Members",
+                            fontSize = 20.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            fontFamily = metropolisFamily,
+                            color = Color.White
+                        )
                         TeamMemberCard(
                             name = teamState.data.data?.leader!!.leaderDetail.firstname + " " + teamState.data.data.leader.leaderDetail.lastname,
                             email = teamState.data.data.leader.leaderDetail.personalEmail,
@@ -246,6 +244,39 @@ fun TeamDetailScreen(
                                 )
                             }
                         }
+                    }
+
+                    item {
+
+                        val paymentStatus = teamState.data.data?.paymentStatus
+                        Log.d("TeamDetailScreen", "Fetched payment status: $paymentStatus")
+
+                        val onClick = {
+                            if (paymentStatus == PaymentStatus.UNPAID) {
+                                navController.navigate("${Screen.PaymentScreen.route}/$eventId/$teamId") {
+                                }
+                            }
+                        }
+
+                        val buttonText = if (paymentStatus == PaymentStatus.UNPAID) "Pay" else "Validating"
+                        val color = if (paymentStatus == PaymentStatus.UNPAID) Green else Yellow
+                        val enabled = paymentStatus == PaymentStatus.UNPAID
+
+                            if (isLeader) {
+                                PrimaryButton(
+                                    modifier = Modifier.padding(8.dp),
+                                    text = buttonText,
+                                    onClick = onClick,
+                                    colors = ButtonColors(
+                                        containerColor = color,
+                                        contentColor = White,
+                                        disabledContainerColor = Yellow,
+                                        disabledContentColor = White
+                                    ),
+                                    shape = RoundedCornerShape(8.dp),
+                                    enabled = enabled
+                                )
+                            }
                     }
 
                     item {
