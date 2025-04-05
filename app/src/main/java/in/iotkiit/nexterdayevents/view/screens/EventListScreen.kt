@@ -53,6 +53,9 @@ import `in`.iotkiit.nexterdayevents.view.components.core.EventCard
 import `in`.iotkiit.nexterdayevents.view.components.core.Header
 import `in`.iotkiit.nexterdayevents.view.components.core.TagBar
 import `in`.iotkiit.nexterdayevents.view.components.core.TopBar
+import `in`.iotkiit.nexterdayevents.view.components.detail.EventCarouselLoading
+import `in`.iotkiit.nexterdayevents.view.components.detail.PopularEventsShimmer
+import `in`.iotkiit.nexterdayevents.view.components.detail.UpcomingEventsShimmer
 import `in`.iotkiit.nexterdayevents.view.components.home.ImageSlider
 import `in`.iotkiit.nexterdayevents.view.components.home.PopularEvents
 import `in`.iotkiit.nexterdayevents.view.util.parseDate
@@ -140,12 +143,8 @@ fun EventListScreen(
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.Center
                             ) {
-                                LottieAnimation(
-                                    composition = loadingLottie,
-                                    modifier = Modifier.size(180.dp),
-                                    contentScale = ContentScale.Fit,
-                                    iterations = LottieConstants.IterateForever
-                                )
+//
+                                EventCarouselLoading()
                             }
                         }
                     }
@@ -180,6 +179,7 @@ fun EventListScreen(
                                         contentScale = ContentScale.Fit,
                                         iterations = LottieConstants.IterateForever
                                     )
+
                                 }
                             }
 
@@ -201,6 +201,7 @@ fun EventListScreen(
                                     contentScale = ContentScale.Fit,
                                     iterations = LottieConstants.IterateForever
                                 )
+
                             }
                         }
                     }
@@ -236,12 +237,8 @@ fun EventListScreen(
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.Center
                             ) {
-                                LottieAnimation(
-                                    composition = loadingLottie,
-                                    modifier = Modifier.size(180.dp),
-                                    contentScale = ContentScale.Fit,
-                                    iterations = LottieConstants.IterateForever
-                                )
+
+                                PopularEventsShimmer()
                             }
                         }
                     }
@@ -359,12 +356,7 @@ fun EventListScreen(
                                     horizontalAlignment = Alignment.CenterHorizontally,
                                     verticalArrangement = Arrangement.Center
                                 ) {
-                                    LottieAnimation(
-                                        composition = loadingLottie,
-                                        modifier = Modifier.size(180.dp),
-                                        contentScale = ContentScale.Fit,
-                                        iterations = LottieConstants.IterateForever
-                                    )
+                                    UpcomingEventsShimmer()
                                 }
                             }
                         }
