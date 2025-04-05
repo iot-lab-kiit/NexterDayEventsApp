@@ -135,51 +135,54 @@ fun TeamDetailScreen(
         }
     }
 
-    when (teamState) {
-        is UiState.Idle -> {
-            teamViewModel.getTeam(teamId)
-        }
-
-        is UiState.Loading -> {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(Color.Black),
-                verticalArrangement = Arrangement.Center,
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                LottieAnimation(
-                    composition = loadingLottie,
-                    modifier = Modifier.size(120.dp),
-                    contentScale = ContentScale.Fit,
-                    iterations = LottieConstants.IterateForever
-                )
-            }
-        }
-
-        is UiState.Success -> {
-            Scaffold(
-                topBar = {
-                    TopBar(
-                        title = "View Team",
-                        modifier = Modifier,
-                        navigationIcon = {
-                            IconButton(onClick = {
-                                navController.navigate("${Screen.EventDetail.route}/${eventId}") {
-                                    popUpTo("${Screen.EventDetail.route}/$eventId") {
-                                        inclusive = true
-                                    }
-                                }
-                            }) {
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                    contentDescription = "Back"
-                                )
+    Scaffold(
+        topBar = {
+            TopBar(
+                title = "View Team",
+                modifier = Modifier,
+                navigationIcon = {
+                    IconButton(onClick = {
+                        navController.navigate("${Screen.EventDetail.route}/${eventId}") {
+                            popUpTo("${Screen.EventDetail.route}/$eventId") {
+                                inclusive = true
                             }
-                        },
-                    )
+                        }
+                    }) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Back"
+                        )
+                    }
                 },
-            ) { innerPadding ->
+            )
+        },
+    ) { innerPadding ->
+
+        when (teamState) {
+            is UiState.Idle -> {
+                teamViewModel.getTeam(teamId)
+            }
+
+            is UiState.Loading -> {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Color.Black),
+                    verticalArrangement = Arrangement.Center,
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    LottieAnimation(
+                        composition = loadingLottie,
+                        modifier = Modifier.size(160.dp),
+                        contentScale = ContentScale.Fit,
+                        iterations = LottieConstants.IterateForever,
+                        speed = 1.5f
+                    )
+                }
+            }
+
+            is UiState.Success -> {
+
                 SwipeRefresh(
                     state = rememberSwipeRefreshState(isRefreshing),
                     onRefresh = { teamViewModel.getTeam(teamId) },
@@ -309,7 +312,7 @@ fun TeamDetailScreen(
                                             teamViewModel.leaveTeam(teamId = teamId)
                                         },
                                         colors = ButtonColors(
-                                            containerColor = Color.Red.copy(0.69f),
+                                            containerColor = Red,
                                             contentColor = White,
                                             disabledContainerColor = Color.Transparent,
                                             disabledContentColor = Red
@@ -327,7 +330,7 @@ fun TeamDetailScreen(
                                             teamViewModel.leaveTeam(teamId = teamId)
                                         },
                                         colors = ButtonColors(
-                                            containerColor = Color.Red.copy(0.69f),
+                                            containerColor = Color.Red.copy(0.5f),
                                             contentColor = White,
                                             disabledContainerColor = Color.Transparent,
                                             disabledContentColor = Red
@@ -340,24 +343,24 @@ fun TeamDetailScreen(
                     }
                 }
             }
-        }
 
-        is UiState.Failed -> {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(Color.Black)
-                    .padding(16.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
-            ) {
-                Text(
-                    text = "Failed to show details: ${teamState.message}",
-                    fontFamily = metropolisFamily
-                )
+            is UiState.Failed -> {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Color.Black)
+                        .padding(16.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Text(
+                        text = "Failed to show details: ${teamState.message}",
+                        fontFamily = metropolisFamily
+                    )
+                }
             }
-        }
 
-        else -> {}
+            else -> {}
+        }
     }
 }

@@ -39,7 +39,7 @@ fun CountryCodePicker(
 
     Box(modifier = modifier) {
         OutlinedTextField(
-            value = "${selectedCountry.isoCode.toFlagEmoji()}${selectedCountry.phoneCode}",
+            value = "${selectedCountry.isoCode.toFlagEmoji()} ${selectedCountry.phoneCode}",
             onValueChange = {},
             readOnly = true,
             modifier = Modifier.fillMaxWidth(),
