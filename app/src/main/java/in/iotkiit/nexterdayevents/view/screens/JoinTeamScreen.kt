@@ -177,8 +177,8 @@ fun JoinTeamScreen(
                     LottieAnimation(
                         composition = loadingLottie,
                         modifier = Modifier.size(180.dp),
-                        speed = 2f,
-                        iterations = LottieConstants.IterateForever
+                        iterations = LottieConstants.IterateForever,
+                        speed = 1.5f
                     )
                 }
             }

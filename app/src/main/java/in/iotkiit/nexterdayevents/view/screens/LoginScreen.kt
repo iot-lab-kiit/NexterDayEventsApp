@@ -5,6 +5,8 @@ import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeContentPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -126,39 +128,32 @@ fun LoginScreen(
         color = MaterialTheme.colorScheme.surfaceContainerLowest
     ) {
         Column(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().safeContentPadding(),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.Bottom,
+                verticalArrangement = Arrangement.SpaceEvenly,
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
+                    modifier = Modifier.padding(1.dp),
                     text = "Welcome to NexterDay",
                     color = White,
                     textAlign = TextAlign.Center,
                     fontSize = 36.sp,
                     fontWeight = FontWeight.Bold,
                     fontFamily = metropolisFamily,
-                            style = TextStyle.Default.copy(
-                            lineBreak = LineBreak.Paragraph
-                            )
+                    lineHeight = 36.sp,
                 )
                 LottieAnimation(
-                    modifier = Modifier.size(400.dp),
+                    modifier = Modifier.size(360.dp),
                     composition = composition,
                     iterations = LottieConstants.IterateForever,
                     isPlaying = true,
-                    reverseOnRepeat = true
+                    reverseOnRepeat = false
                 )
-            }
-
-            Column(
-                modifier = Modifier
-                    .weight(0.3f)
-            ) {
                 GoogleOneTapButton {
                     val gso = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
                         .requestIdToken(token)

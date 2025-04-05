@@ -312,7 +312,7 @@ fun TeamDetailScreen(
                                             teamViewModel.leaveTeam(teamId = teamId)
                                         },
                                         colors = ButtonColors(
-                                            containerColor = Red,
+                                            containerColor = Color.Red.copy(0.5f),
                                             contentColor = White,
                                             disabledContainerColor = Color.Transparent,
                                             disabledContentColor = Red
