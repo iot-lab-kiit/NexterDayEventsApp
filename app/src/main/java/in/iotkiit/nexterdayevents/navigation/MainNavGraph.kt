@@ -3,6 +3,7 @@ package `in`.iotkiit.nexterdayevents.navigation
 import android.util.Log
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavType
@@ -48,13 +49,13 @@ fun NavGraphBuilder.mainNavGraph(navController: NavController) {
             route = Screen.ParticipantForm.route,
             enterTransition = {
                 slideIntoContainer(
-                    AnimatedContentTransitionScope.SlideDirection.Left,
+                    AnimatedContentTransitionScope.SlideDirection.Right,
                     tween(500)
                 )
             },
             popExitTransition = {
                 slideOutOfContainer(
-                    AnimatedContentTransitionScope.SlideDirection.Right,
+                    AnimatedContentTransitionScope.SlideDirection.Left,
                     tween(500)
                 )
             }
@@ -160,15 +161,12 @@ fun NavGraphBuilder.mainNavGraph(navController: NavController) {
                 navArgument("teamId") { type = NavType.StringType }
             ),
             enterTransition = {
-                slideIntoContainer(
-                    AnimatedContentTransitionScope.SlideDirection.Left,
-                    tween(500)
-                )
+                fadeIn()
             },
-            popExitTransition = {
+            exitTransition = {
                 slideOutOfContainer(
-                    AnimatedContentTransitionScope.SlideDirection.Right,
-                    tween(500)
+                    AnimatedContentTransitionScope.SlideDirection.Left,
+                    tween(1000)
                 )
             }
         ) { backStackEntry ->
@@ -222,14 +220,11 @@ fun NavGraphBuilder.mainNavGraph(navController: NavController) {
                 navArgument("teamId"){ type = NavType.StringType }
             ),
             enterTransition = {
-                slideIntoContainer(
-                    AnimatedContentTransitionScope.SlideDirection.Left,
-                    tween(500)
-                )
+                fadeIn()
             },
-            popExitTransition = {
+            exitTransition = {
                 slideOutOfContainer(
-                    AnimatedContentTransitionScope.SlideDirection.Right,
+                    AnimatedContentTransitionScope.SlideDirection.Left,
                     tween(500)
                 )
             }
