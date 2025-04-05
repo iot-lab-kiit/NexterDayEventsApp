@@ -16,16 +16,18 @@ class AuthRepo @Inject constructor(
 ) {
 
     suspend fun verifyToken(
-        accessToken: String
+        accessToken: String,
+        fcmToken: String
     ): Flow<UiState<CustomResponse<Unit>>> {
         return flow {
             try {
                 emit(UiState.Loading)
 
-                val response = authApi.verifyToken(accessToken)
+                val response = authApi.verifyToken(accessToken,fcmToken)
 
                 if (response.success) {
                     emit(UiState.Success(response))
+                    Log.d("AuthRepo", "Token verified successfully: ${response.data}")
                 } else {
                     emit(UiState.Failed(response.message ?: "KIIT Email Not Found!"))
                 }
@@ -39,16 +41,17 @@ class AuthRepo @Inject constructor(
         return try {
             val currentUser = auth.currentUser
             if (currentUser != null) {
+                // Force token refresh to get a valid token
                 val idTokenResult = currentUser.getIdToken(true).await()
-                val token = idTokenResult?.token ?: "No Token Found"
-                Log.d("AuthRepo", token)
+                val token = idTokenResult.token ?: throw Exception("Token is null")
+                Log.d("AuthRepo", "New token: $token")
                 "Bearer $token"
             } else {
-                "No Token Found"
+                throw Exception("User not authenticated")
             }
         } catch (e: Exception) {
-            Log.e("AuthRepo", "Error getting token", e)
-            "No Token Found"
+            Log.e("AuthRepo", "Error getting token: ${e.message}")
+            throw e
         }
     }
 

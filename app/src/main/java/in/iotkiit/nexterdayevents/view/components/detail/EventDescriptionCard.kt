@@ -90,7 +90,7 @@ fun EventDescriptionCard(
                                     interactionSource = remember { MutableInteractionSource() },
                                     indication = null
                                 ) {
-                                    LinkHandler().handleContactAction(
+                                    LinkHandler().handleAction(
                                         linkMethod,
                                         description,
                                         context,
@@ -128,7 +128,7 @@ fun EventDescriptionCard(
                             interactionSource = remember { MutableInteractionSource() },
                             indication = null
                         ) {
-                            LinkHandler().handleContactAction(
+                            LinkHandler().handleAction(
                                 LinkMethod.MAP,
                                 mapsUrl,
                                 context,

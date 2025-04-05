@@ -4,7 +4,6 @@ import android.util.Log
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -41,19 +40,20 @@ import com.airbnb.lottie.compose.LottieAnimation
 import com.airbnb.lottie.compose.LottieCompositionSpec
 import com.airbnb.lottie.compose.LottieConstants
 import com.airbnb.lottie.compose.rememberLottieComposition
+import com.google.firebase.auth.FirebaseAuth
 import `in`.iotkiit.nexterdayevents.R
 import `in`.iotkiit.nexterdayevents.navigation.Screen
 import `in`.iotkiit.nexterdayevents.state.UiState
 import `in`.iotkiit.nexterdayevents.ui.theme.DarkBlack
-import `in`.iotkiit.nexterdayevents.ui.theme.LightBlack
-import `in`.iotkiit.nexterdayevents.view.components.core.BottomRegistrationBar
 import `in`.iotkiit.nexterdayevents.view.components.core.TopBar
 import `in`.iotkiit.nexterdayevents.view.components.detail.EventDetailLoading
+import `in`.iotkiit.nexterdayevents.view.components.detail.EventRegistrationBottomBarControl
 import `in`.iotkiit.nexterdayevents.view.util.DateTimeUtil
 import `in`.iotkiit.nexterdayevents.view.util.LinkHandler
 import `in`.iotkiit.nexterdayevents.view.util.LinkMethod
 import `in`.iotkiit.nexterdayevents.view.util.shareEvent
 import `in`.iotkiit.nexterdayevents.vm.EventsFetchViewModel
+import `in`.iotkiit.nexterdayevents.vm.TeamViewModel
 import kotlinx.coroutines.launch
 
 
@@ -62,24 +62,36 @@ fun EventDetailScreen(
     eventId: String,
     navController: NavController,
     modifier: Modifier = Modifier,
-    eventsFetchViewModel: EventsFetchViewModel = hiltViewModel()
+    teamViewModel: TeamViewModel = hiltViewModel(),
+    eventsFetchViewModel: EventsFetchViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
 
     val view = LocalView.current
-
     val joinEventState = eventsFetchViewModel.joinEventState.collectAsState().value
-
     val eventState = eventsFetchViewModel.eventById.collectAsState().value
+    val teamIdState = teamViewModel.getTeamIdState.collectAsState().value
+    val getTeamState = teamViewModel.getTeamState.collectAsState().value
+
+    val user = remember { FirebaseAuth.getInstance().currentUser }
+    val displayName = user?.displayName ?: "User"
 
     val loadingLottie by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.loading))
     val noInternetLottie by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.internet_error_anim))
+
+    when(teamIdState){
+        is UiState.Idle -> {
+            teamViewModel.getTeamId(eventId)
+        }
+        else -> {}
+    }
 
     LaunchedEffect(joinEventState) {
         when (joinEventState) {
 
             is UiState.Success -> {
                 Toast.makeText(context, "Event Joined", Toast.LENGTH_SHORT).show()
+                teamViewModel.getTeamId(eventId)
             }
 
             is UiState.Failed -> {
@@ -97,117 +109,137 @@ fun EventDetailScreen(
         }
     }
 
+    val teamId = (teamIdState as? UiState.Success)?.data?.data?.teamId
+    val isLeader =(eventState as? UiState.Success)?.data?.data?.isLeader
+    val paymentStatus = (getTeamState as? UiState.Success)?.data?.data?.paymentStatus
+
+    LaunchedEffect(teamId) {
+        if (teamId != null) {
+            teamViewModel.getTeam(teamId)
+        }
+    }
+
     when (eventState) {
         is UiState.Idle -> {
             eventsFetchViewModel.getEventById(eventId)
         }
 
         is UiState.Success -> {
-            val event = eventState.data.data
-            Scaffold(modifier = Modifier
-                .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background),
+            val event = (eventState as? UiState.Success)?.data?.data ?: return
+
+
+            Scaffold(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(MaterialTheme.colorScheme.background),
 
                 topBar = {
-                    TopBar(modifier = modifier, navigationIcon = {
-                        IconButton(onClick = { navController.popBackStack() }) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = null
-                            )
-                        }
-                    }, actions = {
-                        val isFavorite = remember { mutableStateOf(event!!.isFavorite) }
-                        val scope = rememberCoroutineScope()
-                        IconButton(onClick = {
-                            isFavorite.value = !isFavorite.value
-                            scope.launch {
-                                try {
-                                    if (isFavorite.value) {
-                                        eventsFetchViewModel.favoriteEvent(eventId)
-                                    } else {
-                                        eventsFetchViewModel.unfavoriteEvent(eventId)
-                                    }
-                                } catch (e: Exception) {
-                                    // Revert on failure
-                                    isFavorite.value = !isFavorite.value
-                                    // Handle error (show snackbar, etc.)
-                                }
+                    TopBar(
+                        modifier = modifier, navigationIcon = {
+                            IconButton(onClick = { navController.popBackStack() }) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                    contentDescription = null
+                                )
                             }
-                        }) {
-                            Icon(
-                                imageVector = if (isFavorite.value) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
-                                contentDescription = if (isFavorite.value) "Unfavorite" else "Favorite"
-                            )
-                        }
-                        IconButton(onClick = {
-                            val event = eventState.data.data!!
-                            val society = event.society
-                            val shareText = """
+                        }, actions = {
+                            val isFavorite = remember { mutableStateOf(event!!.isFavorite) }
+                            val scope = rememberCoroutineScope()
+                            IconButton(onClick = {
+                                isFavorite.value = !isFavorite.value
+                                scope.launch {
+                                    try {
+                                        if (isFavorite.value) {
+                                            eventsFetchViewModel.favoriteEvent(eventId)
+                                        } else {
+                                            eventsFetchViewModel.unfavoriteEvent(eventId)
+                                        }
+                                    } catch (e: Exception) {
+                                        // Revert on failure
+                                        isFavorite.value = !isFavorite.value
+                                        // Handle error (show snackbar, etc.)
+                                    }
+                                }
+                            }) {
+                                Icon(
+                                    imageVector = if (isFavorite.value) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
+                                    contentDescription = if (isFavorite.value) "Unfavorite" else "Favorite"
+                                )
+                            }
+                            IconButton(onClick = {
+                                val event = eventState.data.data!!
+                                val society = event.society
+                                val shareText = """
                                 🌟 Event Name: ${event.name}
                                 🏛 Organized by: ${society.name}
                                 📧 Contact Email: ${event.emails.joinToString(", ")}
                                 📞 Phone: ${event.phoneNumbers.joinToString(", ")}
                                 🗓 Event Date: 
                                 ⌚ From: ${DateTimeUtil.getFormattedDate(event.from)} at ${
-                                DateTimeUtil.getFormattedTime(
-                                    event.from
-                                )
-                            } 
+                                    DateTimeUtil.getFormattedTime(
+                                        event.from
+                                    )
+                                } 
                                 ⌚ To: ${DateTimeUtil.getFormattedDate(event.to)} at ${
-                                DateTimeUtil.getFormattedTime(
-                                    event.to
-                                )
-                            }
+                                    DateTimeUtil.getFormattedTime(
+                                        event.to
+                                    )
+                                }
                                 ⏳ Registration Deadline: ${
-                                DateTimeUtil.getFormattedDeadlineWithTime(
-                                    event.deadline
-                                )
-                            }
+                                    DateTimeUtil.getFormattedDeadlineWithTime(
+                                        event.deadline
+                                    )
+                                }
                                 💰 Price: ${if (event.paid) "₹${event.price}" else "Free"}
                                  """.trimIndent()
 
-                            val shareImageUrl = event.images.firstOrNull()?.url
+                                val shareImageUrl = event.images.firstOrNull()?.url
 
-                            if (shareImageUrl != null) {
-                                shareEvent(context, shareText, shareImageUrl)
-                            } else {
-                                Toast.makeText(
-                                    context, "No image available to share!", Toast.LENGTH_SHORT
-                                ).show()
-                            }
-                        }) {
-                            Icon(
-                                imageVector = Icons.Default.IosShare,
-                                contentDescription = "Share"
-                            )
-                        }
-
-                    }, title = event!!.name
-                    )
-                },
-
-                bottomBar = {
-                    BottomRegistrationBar(price = event!!.price,
-                        status = event.joined,
-                        onRegisterClick = {
-                            if (event.paid) event.registrationUrl?.let {
-                                LinkHandler().handleContactAction(
-                                    LinkMethod.WEBSITE, it, context, view
+                                if (shareImageUrl != null) {
+                                    shareEvent(context, shareText, shareImageUrl)
+                                } else {
+                                    Toast.makeText(
+                                        context, "No image available to share!", Toast.LENGTH_SHORT
+                                    ).show()
+                                }
+                            }) {
+                                Icon(
+                                    imageVector = Icons.Default.IosShare,
+                                    contentDescription = "Share"
                                 )
                             }
-                            else {
-                                LinkHandler().performHapticFeedback(view)
-                                eventsFetchViewModel.joinEvent(eventId)
-                            }
-                        })
+
+                        }, title = event.name
+                    )
+                },
+                bottomBar = {
+                    EventRegistrationBottomBarControl(
+                        teamId = teamId,
+                        event = event,
+                        paymentStatus = paymentStatus,
+                        onCreateTeamClick = {
+                            navController.navigate("${Screen.CreateTeam.route}/$eventId/${event.maxTeamSize}/${event.paid}")
+                        },
+                        onJoinTeamClick = {
+                            navController.navigate("${Screen.JoinTeam.route}/$eventId")
+                        },
+                        onViewTeamClick = { teamId, isLeader ->
+                            LinkHandler().performHapticFeedback(view)
+                            navController.navigate("${Screen.TeamDetail.route}/$eventId/$teamId")
+                        },
+                        onRegisterEventClick = {
+                            LinkHandler().performHapticFeedback(view)
+                            eventsFetchViewModel.joinEvent(eventId, displayName)
+                        },
+                        onPaymentClick = { teamId ->
+                            navController.navigate("${Screen.PaymentScreen.route}/$eventId/$teamId")
+                        }
+                    )
                 }) { innerPadding ->
                 Surface(
                     modifier = Modifier.padding(innerPadding)
                 ) {
-                    if (event != null) {
-                        EventDetailBody(event = event)
-                    }
+                    EventDetailBody(event = event)
                 }
             }
         }
@@ -250,4 +282,3 @@ fun EventDetailScreen(
         else -> {}
     }
 }
-

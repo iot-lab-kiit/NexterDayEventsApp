@@ -25,13 +25,14 @@ class LoginViewModel @Inject constructor(
         _verifyTokenState.value = UiState.Idle
     }
 
-    fun verifyToken(accessToken: String) {
+    fun verifyToken(accessToken: String, fcmToken: String) {
         _verifyTokenState.value = UiState.Loading
         viewModelScope.launch {
             try {
-                authRepo.verifyToken("Bearer $accessToken").collect { response ->
+                authRepo.verifyToken("Bearer $accessToken", fcmToken).collect { response ->
                     _verifyTokenState.value = response
                     if (response is UiState.Success) {
+                        Log.d("LoginViewModel","FCMToken $fcmToken")
                         Log.d("LoginViewModel", "Token verified successfully: ${response.data}")
                     }
                 }

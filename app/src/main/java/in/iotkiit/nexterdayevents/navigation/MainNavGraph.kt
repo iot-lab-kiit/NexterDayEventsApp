@@ -13,7 +13,9 @@ import `in`.iotkiit.nexterdayevents.view.screens.EventDetailScreen
 import `in`.iotkiit.nexterdayevents.view.screens.EventListScreen
 import `in`.iotkiit.nexterdayevents.view.screens.JoinTeamScreen
 import `in`.iotkiit.nexterdayevents.view.screens.ParticipantFormScreen
+import `in`.iotkiit.nexterdayevents.view.screens.PaymentScreen
 import `in`.iotkiit.nexterdayevents.view.screens.ProfileScreen
+import `in`.iotkiit.nexterdayevents.view.screens.TeamDetailScreen
 
 fun NavGraphBuilder.mainNavGraph(navController: NavController) {
 
@@ -50,17 +52,59 @@ fun NavGraphBuilder.mainNavGraph(navController: NavController) {
                     )
             }
         }
-        composable(Screen.CreateTeam.route){
-            CreateTeamScreen(
-                navController = navController
+        val createScreen = Screen.CreateTeam.route
+        composable(
+            route = "$createScreen/{eventId}/{maxTeamSize}/{paid}",
+            arguments = listOf(
+                navArgument("eventId") { type = NavType.StringType },
+                navArgument("maxTeamSize") { type = NavType.IntType },
+                navArgument ("paid"){ type = NavType.BoolType }
             )
-        }
-        composable(Screen.JoinTeam.route){
-            JoinTeamScreen(
-                navController = navController
-            )
-        }
+        ) { backStackEntry ->
+            val eventId = backStackEntry.arguments?.getString("eventId")
+            val maxTeamSize = backStackEntry.arguments?.getInt("maxTeamSize")
+            val paid = backStackEntry.arguments?.getBoolean("paid")
 
+            if (eventId != null && maxTeamSize != null && paid!=null) {
+                CreateTeamScreen(
+                    navController = navController,
+                    eventId = eventId,
+                    maxTeamSize = maxTeamSize,
+                    paid = paid
+                )
+            }
+        }
+        val joinScreen = Screen.JoinTeam.route
+        composable(
+            route = "$joinScreen/{eventId}",
+            arguments = listOf(
+                navArgument("eventId") { type = NavType.StringType}
+            )
+        ) { backStackEntry ->
+            val eventId = backStackEntry.arguments?.getString("eventId")
+            if(eventId != null) {
+                JoinTeamScreen(navController = navController, eventId = eventId)
+            }
+        }
+        val teamDetail = Screen.TeamDetail.route
+        composable(
+            route = "$teamDetail/{eventId}/{teamId}",
+            arguments = listOf(
+                navArgument ("eventId"){ type = NavType.StringType },
+                navArgument("teamId") { type = NavType.StringType }
+            )
+        ) { backStackEntry ->
+            val eventId = backStackEntry.arguments?.getString("eventId")
+            val teamId = backStackEntry.arguments?.getString("teamId")
+
+            if (teamId != null  && eventId!=null) {
+                TeamDetailScreen(
+                    navController = navController,
+                    eventId = eventId,
+                    teamId = teamId
+                )
+            }
+        }
         composable(Screen.Profile.route) {
             ProfileScreen(
                 navController = navController,
@@ -76,6 +120,25 @@ fun NavGraphBuilder.mainNavGraph(navController: NavController) {
                     }
                 }
             )
+        }
+        val paymentScreen = Screen.PaymentScreen.route
+        composable(
+            route = "$paymentScreen/{eventId}/{teamId}",
+            arguments = listOf(
+                navArgument("eventId") { type = NavType.StringType },
+                navArgument ("teamId"){ type = NavType.StringType }
+            )
+        ) { backStackEntry ->
+            val eventId = backStackEntry.arguments?.getString("eventId")
+            val teamId = backStackEntry.arguments?.getString("teamId")
+
+            if (teamId != null && eventId != null) {
+                PaymentScreen(
+                    navController = navController,
+                    teamId = teamId,
+                    eventId = eventId,
+                )
+            }
         }
     }
 }

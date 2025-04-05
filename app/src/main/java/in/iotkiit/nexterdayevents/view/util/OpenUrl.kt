@@ -28,7 +28,7 @@ class LinkHandler {
         }
     }
 
-    fun handleContactAction(method: LinkMethod, value: String, context: Context, view: View) {
+    fun handleAction(method: LinkMethod, value: String, context: Context, view: View) {
         performHapticFeedback(view)
         try {
             when (method) {

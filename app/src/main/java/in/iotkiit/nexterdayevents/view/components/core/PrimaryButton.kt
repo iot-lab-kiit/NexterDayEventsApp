@@ -2,7 +2,9 @@ package `in`.iotkiit.nexterdayevents.view.components.core
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material3.Button
@@ -17,6 +19,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import `in`.iotkiit.nexterdayevents.ui.theme.metropolisFamily
 
@@ -27,9 +30,7 @@ fun PrimaryButton(
     shape: Shape,
     colors: ButtonColors,
     onClick: () -> Unit = {},
-    enabled: Boolean = true,
-    showIcon: Boolean = false,
-    icon: ImageVector = Icons.AutoMirrored.Filled.ArrowForward
+    enabled: Boolean = true
 ) {
     Button(
         shape = shape,
@@ -38,28 +39,16 @@ fun PrimaryButton(
         onClick = onClick,
         enabled = enabled
     ) {
-        Row(
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
             Text(
                 text = text,
-                modifier = Modifier.padding(
-                    horizontal = 24.dp,
-                    vertical = 8.dp
-                ),
+                overflow = TextOverflow.Ellipsis,
+                maxLines = 2,
+                softWrap = true,
+                modifier = Modifier,
                 textAlign = TextAlign.Center,
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.SemiBold,
                 fontFamily = metropolisFamily
             )
-            if (showIcon) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null
-                )
-            }
         }
-
     }
-}

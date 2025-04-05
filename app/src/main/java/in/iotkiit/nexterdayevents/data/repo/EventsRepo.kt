@@ -1,11 +1,14 @@
 package `in`.iotkiit.nexterdayevents.data.repo
 
-import android.util.Log.e
 import com.google.gson.Gson
+import `in`.iotkiit.nexterdayevents.data.model.CreateTeamBody
 import `in`.iotkiit.nexterdayevents.data.model.CustomResponse
 import `in`.iotkiit.nexterdayevents.data.model.Event
+import `in`.iotkiit.nexterdayevents.data.model.GetTeamResponse
 import `in`.iotkiit.nexterdayevents.data.model.PaginatedData
+import `in`.iotkiit.nexterdayevents.data.model.UpdatePaymentBody
 import `in`.iotkiit.nexterdayevents.data.remote.EventApi
+import `in`.iotkiit.nexterdayevents.data.remote.TeamApi
 import `in`.iotkiit.nexterdayevents.state.UiState
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
@@ -14,7 +17,7 @@ import retrofit2.HttpException
 import javax.inject.Inject
 
 class EventsRepo @Inject constructor(
-    private val api: EventApi
+    private val eventApi: EventApi, private val teamApi: TeamApi
 ) {
     suspend fun fetchAllEvents(
         page: Int,
@@ -23,7 +26,7 @@ class EventsRepo @Inject constructor(
         accessToken: String
     ): CustomResponse<PaginatedData<Event>>? {
         return try {
-            api.getAllEvents(
+            eventApi.getAllEvents(
                 page = page,
                 field = field,
                 direction = direction,
@@ -38,7 +41,7 @@ class EventsRepo @Inject constructor(
     suspend fun getPopularEvents(
         accessToken: String
     ): UiState<CustomResponse<PaginatedData<Event>>> {
-        val response = api.getAllPopularEvents(
+        val response = eventApi.getAllPopularEvents(
             accessToken = accessToken
         )
         if (response.isSuccessful)
@@ -50,7 +53,7 @@ class EventsRepo @Inject constructor(
     suspend fun getCarousel(
         accessToken: String
     ): UiState<CustomResponse<PaginatedData<Event>>> {
-        val response = api.getCarousel(
+        val response = eventApi.getCarousel(
             accessToken = accessToken
         )
         return if (response.isSuccessful)
@@ -67,7 +70,7 @@ class EventsRepo @Inject constructor(
             try {
                 emit(UiState.Loading)
 
-                val response = api.getEventById(
+                val response = eventApi.getEventById(
                     eventId = eventId,
                     accessToken = accessToken
                 )
@@ -87,15 +90,48 @@ class EventsRepo @Inject constructor(
         }
     }
 
-    suspend fun joinEvent(
-        eventId: String,
-        accessToken: String
+    suspend fun updatePayment(
+        teamId: String,
+        accessToken: String,
+        updatePaymentBody: UpdatePaymentBody
     ): Flow<UiState<CustomResponse<Unit>>> {
         return flow {
             try {
                 emit(UiState.Loading)
+                val response = eventApi.updatePayment(
+                    accessToken = accessToken,
+                    updatePaymentBody = updatePaymentBody,
+                    teamId = teamId
+                )
+                if(response.success){
+                    emit(UiState.Success(response))
+                } else {
+                    emit(UiState.Failed(response.message ?: "An unexpected error occurred"))
+                }
+            } catch (e: IOException) {
+                emit(UiState.Failed("No internet connection or network error"))
+            } catch (e: HttpException) {
+                emit(UiState.Failed("HTTP error: ${e.message ?: "Internal Server Error"}"))
+            } catch (e: Exception) {
+                emit(UiState.Failed("Unexpected error: ${e.message ?: "An unexpected error occurred"}"))
+            }
+        }
+    }
+    suspend fun joinEvent(
+        eventId: String,
+        accessToken: String,
+        createTeamBody: CreateTeamBody
+    ): Flow<UiState<CustomResponse<GetTeamResponse>>> {
+        return flow {
+            try {
+                emit(UiState.Loading)
 
-                val response = api.joinEvent(eventId, accessToken)
+                val response =
+                    teamApi.createTeam(
+                        accessToken = accessToken,
+                        id = eventId,
+                        createTeamBody = createTeamBody
+                    )
 
                 if (response.success) {
                     emit(UiState.Success(response))
@@ -126,7 +162,7 @@ class EventsRepo @Inject constructor(
         accessToken: String
     ): CustomResponse<PaginatedData<Event>>? {
         return try {
-            api.getAllJoinedEvents(
+            eventApi.getAllJoinedEvents(
                 page = page,
                 field = field,
                 direction = direction,
@@ -145,7 +181,7 @@ class EventsRepo @Inject constructor(
         accessToken: String
     ): CustomResponse<PaginatedData<Event>> {
         return try {
-            api.getAllFavoriteEvents(
+            eventApi.getAllFavoriteEvents(
                 page = page,
                 field = field,
                 direction = direction,
@@ -169,7 +205,7 @@ class EventsRepo @Inject constructor(
         return flow {
             try {
                 emit(UiState.Loading)
-                val response = api.favoriteEvent(eventId, accessToken)
+                val response = eventApi.favoriteEvent(eventId, accessToken)
                 if (response.success) {
                     emit(UiState.Success(response))
                 } else {
@@ -188,7 +224,7 @@ class EventsRepo @Inject constructor(
         return flow {
             try {
                 emit(UiState.Loading)
-                val response = api.unfavoriteEvent(eventId, accessToken)
+                val response = eventApi.unfavoriteEvent(eventId, accessToken)
                 if (response.success) {
                     emit(UiState.Success(response))
                 } else {
