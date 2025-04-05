@@ -2,6 +2,7 @@ package `in`.iotkiit.nexterdayevents.view.screens
 
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -20,6 +21,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -28,8 +30,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -48,7 +53,9 @@ import com.google.firebase.auth.FirebaseAuth
 import `in`.iotkiit.nexterdayevents.R
 import `in`.iotkiit.nexterdayevents.navigation.Screen
 import `in`.iotkiit.nexterdayevents.state.UiState
+import `in`.iotkiit.nexterdayevents.ui.theme.DarkBlack
 import `in`.iotkiit.nexterdayevents.ui.theme.Purple
+import `in`.iotkiit.nexterdayevents.ui.theme.metropolisFamily
 import `in`.iotkiit.nexterdayevents.view.components.core.PrimaryButton
 import `in`.iotkiit.nexterdayevents.view.components.core.ShimmerImage
 import `in`.iotkiit.nexterdayevents.view.components.core.TopBar
@@ -63,6 +70,19 @@ fun ParticipantFormScreen(
     viewModel: ParticipantViewModel = hiltViewModel(),
     modifier: Modifier = Modifier
 ) {
+    val auth = FirebaseAuth.getInstance()
+    val currentUser = auth.currentUser
+
+    val participant = viewModel.participant
+    val updateProfileState by viewModel.updateProfileState.collectAsState()
+    val context = LocalContext.current
+
+    val image = currentUser?.photoUrl?.toString() ?: "drawable://profile"
+
+    val loadingLottie by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.loading))
+
+    val sameAsPhone = remember { mutableStateOf(false) }
+
     val returnDestination = navController.previousBackStackEntry
         ?.savedStateHandle
         ?.get<String>("returnDestination")
@@ -78,19 +98,6 @@ fun ParticipantFormScreen(
         } else
             navController.navigateUp()
     }
-    val auth = FirebaseAuth.getInstance()
-    val currentUser = auth.currentUser
-
-    val participant = viewModel.participant
-    val updateProfileState by viewModel.updateProfileState.collectAsState()
-    val context = LocalContext.current
-
-
-
-
-    val image = currentUser?.photoUrl?.toString() ?: "drawable://profile"
-
-    val loadingLottie by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.loading))
 
     LaunchedEffect(updateProfileState) {
         viewModel.loadCountries(context)
@@ -152,7 +159,7 @@ fun ParticipantFormScreen(
                 .verticalScroll(scrollState)
                 .fillMaxSize()
                 .padding(paddingValues),
-
+            color = DarkBlack
             ) {
             Column(
                 modifier = Modifier.fillMaxSize(),
@@ -228,16 +235,20 @@ fun ParticipantFormScreen(
                     Spacer(modifier = Modifier.width(8.dp))
 
                     CustomTextField(
-                        value = viewModel.participant.phoneNumber,
+                        value = participant.phoneNumber,
                         onValueChange = {
                             if (it.length <= viewModel.selectedCountry.maxPhoneLength) {
                                 viewModel.updateField("phoneNumber", it)
+                                if (sameAsPhone.value) {
+                                    viewModel.updateField("whatsappNumber", it)
+                                }
                             }
                         },
                         label = "Phone Number",
                         modifier = Modifier.weight(2f),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                     )
+
                 }
 
                 if (viewModel.phoneError != null) {
@@ -251,17 +262,57 @@ fun ParticipantFormScreen(
 
                 Spacer(modifier = Modifier.height(8.dp))
 
-                CustomTextField(
-                    value = participant.whatsappNumber,
-                    onValueChange = {
-                        if (it.length <= viewModel.selectedCountry.maxPhoneLength) {
-                            viewModel.updateField("whatsappNumber", it) }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Checkbox(
+                        checked = sameAsPhone.value,
+                        onCheckedChange = { checked ->
+                            sameAsPhone.value = checked
+                            if (checked) {
+                                viewModel.updateField("whatsappNumber", participant.phoneNumber)
+                            }
+                        }
+                    )
+                    Text(
+                        text = "WhatsApp number is same as phone",
+                        fontFamily = metropolisFamily
+                    )
+                }
 
-                    },
-                    label = "Whatsapp Number",
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    CountryCodePicker(
+                        countryList = viewModel.countryList,
+                        selectedCountry = viewModel.selectedCountry,
+                        onCountrySelected = { viewModel.updateCountry(it) },
+                        modifier = Modifier.weight(1.2f).height(64.dp)
+                    )
+
+
+                    Spacer(modifier = Modifier.width(8.dp))
+
+                    CustomTextField(
+                        value = participant.whatsappNumber,
+                        onValueChange = {
+                            if (!sameAsPhone.value) {
+                                if (it.length <= viewModel.selectedCountry.maxPhoneLength) {
+                                    viewModel.updateField("whatsappNumber", it)
+                                }
+                            }
+                        },
+                        label = "Whatsapp Number",
+                        modifier = Modifier.weight(2f),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                        enabled = !sameAsPhone.value // Optional: disable the field when checkbox is checked
+                    )
+
+                }
 
                 if (viewModel.whatsappError != null) {
                     Text(

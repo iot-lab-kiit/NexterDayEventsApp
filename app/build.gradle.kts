@@ -59,7 +59,7 @@ android {
 }
 
 dependencies {
-
+    implementation ("com.google.accompanist:accompanist-swiperefresh:0.30.1")
     implementation(libs.androidx.core.ktx)
     implementation(libs.google.auth.library.oauth2.http)
     implementation(libs.androidx.lifecycle.runtime.ktx)

@@ -225,7 +225,7 @@ fun EventDetailScreen(
                         },
                         onViewTeamClick = { teamId, isLeader ->
                             LinkHandler().performHapticFeedback(view)
-                            navController.navigate("${Screen.TeamDetail.route}/$eventId/$teamId/$isLeader")
+                            navController.navigate("${Screen.TeamDetail.route}/$eventId/$teamId")
                         },
                         onRegisterEventClick = {
                             LinkHandler().performHapticFeedback(view)
