@@ -5,26 +5,19 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Group
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -36,9 +29,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -62,10 +53,9 @@ import `in`.iotkiit.nexterdayevents.vm.TeamViewModel
 
 @Composable
 fun JoinTeamScreen(
-    eventId:String,
+    eventId: String,
     navController: NavController,
     teamViewModel: TeamViewModel = hiltViewModel(),
-    eventsFetchViewModel: EventsFetchViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
 
@@ -74,13 +64,7 @@ fun JoinTeamScreen(
     var teamId by remember { mutableStateOf("") }
     var foundTeamName: String? by remember { mutableStateOf(null) }
     var errorMessage: String? by remember { mutableStateOf(null) }
-    val eventState = eventsFetchViewModel.eventById.collectAsState().value
-    val getTeamState = teamViewModel.getTeamState.collectAsState().value
     val joinTeamState = teamViewModel.joinTeamState.collectAsState().value
-    val isLeader = when (eventState) {
-        is UiState.Success -> eventState.data.data?.isLeader ?: false
-        else -> false
-    }
 
     LaunchedEffect(joinTeamState) {
         when (joinTeamState) {
@@ -88,27 +72,22 @@ fun JoinTeamScreen(
                 Toast.makeText(context, "Successfully joined the team!", Toast.LENGTH_SHORT).show()
                 navController.navigate("${Screen.TeamDetail.route}/$eventId/$teamId")
             }
-            is UiState.Failed -> {
-                Toast.makeText(
-                    context,
-                    joinTeamState.message,
-                    Toast.LENGTH_SHORT
-                ).show()
 
-                if (joinTeamState.message == "participant details not found") {
-                    navController.currentBackStackEntry?.savedStateHandle?.set(
-                        "returnDestination", Screen.EventDetail.route
-                    )
-                    navController.navigate(Screen.ParticipantForm.route)
-                    Toast.makeText(context, "Enter Participant Details", Toast.LENGTH_SHORT).show()
-                } else Toast.makeText(context, joinTeamState.message, Toast.LENGTH_SHORT).show()
+            is UiState.Failed -> {
+                navController.currentBackStackEntry?.savedStateHandle?.set(
+                    "returnDestination", Screen.EventDetail.route
+                )
+                navController.navigate(Screen.ParticipantForm.route)
+                Toast.makeText(context, "Enter Participant Details", Toast.LENGTH_SHORT).show()
+
             }
+
             else -> {}
         }
     }
 
     BackHandler {
-            navController.navigateUp()
+        navController.navigateUp()
     }
 
     Scaffold(
@@ -177,14 +156,24 @@ fun JoinTeamScreen(
                         teamViewModel.joinTeam(teamId)
                     },
                     text = "Join Team",
-                    shape = MaterialTheme.shapes.medium,
+                    shape = RoundedCornerShape(8.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = Purple,
                         contentColor = Color.White
                     ),
                     modifier = Modifier
                         .fillMaxWidth(0.75f)
+                        .padding(8.dp)
                 )
+                if (joinTeamState is UiState.Loading) {
+
+                    LottieAnimation(
+                        composition = loadingLottie,
+                        modifier = Modifier.size(180.dp),
+                        speed = 2f,
+                        iterations = LottieConstants.IterateForever
+                    )
+                }
             }
         }
     }

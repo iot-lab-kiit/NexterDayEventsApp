@@ -1,5 +1,6 @@
 package `in`.iotkiit.nexterdayevents.view.components.profile
 
+import android.hardware.lights.Light
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -10,6 +11,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import `in`.iotkiit.nexterdayevents.ui.theme.DarkGray
+import `in`.iotkiit.nexterdayevents.ui.theme.LightBlack
 import `in`.iotkiit.nexterdayevents.ui.theme.LightGray
 import `in`.iotkiit.nexterdayevents.ui.theme.White
 import `in`.iotkiit.nexterdayevents.ui.theme.metropolisFamily
@@ -46,12 +49,14 @@ fun CustomTextField(
             focusedTextColor = White,
             unfocusedTextColor = White,
             focusedContainerColor = Color.Transparent,
-            unfocusedContainerColor = Color.Transparent,
+            unfocusedContainerColor = DarkGray,
             focusedIndicatorColor = White,
             unfocusedIndicatorColor = LightGray,
             focusedLabelColor = White,
             unfocusedLabelColor = LightGray,
             cursorColor = White,
+            disabledContainerColor = Color.DarkGray,
+            disabledTextColor = Color.Black
         ),
     )
 }

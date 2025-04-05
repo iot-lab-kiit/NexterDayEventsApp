@@ -2,7 +2,6 @@ package `in`.iotkiit.nexterdayevents.view.screens
 
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -17,12 +16,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -32,7 +31,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -45,7 +43,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
@@ -63,6 +60,7 @@ import `in`.iotkiit.nexterdayevents.ui.theme.metropolisFamily
 import `in`.iotkiit.nexterdayevents.view.components.core.PrimaryButton
 import `in`.iotkiit.nexterdayevents.view.components.core.ShimmerImage
 import `in`.iotkiit.nexterdayevents.view.components.core.TopBar
+import `in`.iotkiit.nexterdayevents.view.components.profile.CountryCodePicker
 import `in`.iotkiit.nexterdayevents.view.components.profile.CustomTextField
 import `in`.iotkiit.nexterdayevents.view.components.profile.DropdownTextField
 import `in`.iotkiit.nexterdayevents.vm.ParticipantViewModel
@@ -92,11 +90,10 @@ fun ParticipantFormScreen(
         ?.get<String>("returnDestination")
 
     BackHandler {
-        if (returnDestination == Screen.EventDetail.route) {
+        if (returnDestination == Screen.EventDetail.route || returnDestination == Screen.CreateTeam.route) {
             navController.navigate(Screen.EventList.route) {
                 popUpTo(Screen.EventList.route) {
-                    inclusive = false
-                    saveState = true
+                    inclusive = true
                 }
             }
         } else
@@ -111,8 +108,7 @@ fun ParticipantFormScreen(
                 if (returnDestination == Screen.EventDetail.route) {
                     navController.navigate(Screen.EventList.route) {
                         popUpTo(Screen.EventList.route) {
-                            inclusive = false
-                            saveState = true
+                            inclusive = true
                         }
                     }
                 } else
@@ -140,8 +136,7 @@ fun ParticipantFormScreen(
                     if (returnDestination == Screen.EventDetail.route) {
                         navController.navigate(Screen.EventList.route) {
                             popUpTo(Screen.EventList.route) {
-                                inclusive = false
-                                saveState = true
+                                inclusive = true
                             }
                         }
                     } else
@@ -164,7 +159,7 @@ fun ParticipantFormScreen(
                 .fillMaxSize()
                 .padding(paddingValues),
             color = DarkBlack
-            ) {
+        ) {
             Column(
                 modifier = Modifier.fillMaxSize(),
                 horizontalAlignment = Alignment.CenterHorizontally
@@ -219,20 +214,28 @@ fun ParticipantFormScreen(
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                     selectedOption = options[viewModel.participant.studyYear - 1], // Bind to ViewModel's studyYear
                     onOptionSelected = { selectedOption ->
-                        val index = options.indexOf(selectedOption) + 1 // Convert option to index (1-based)
-                        viewModel.updateField("studyYear", index.toString()) // Update studyYear in ViewModel
+                        val index =
+                            options.indexOf(selectedOption) + 1 // Convert option to index (1-based)
+                        viewModel.updateField(
+                            "studyYear",
+                            index.toString()
+                        ) // Update studyYear in ViewModel
                     }
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     CountryCodePicker(
                         countryList = viewModel.countryList,
                         selectedCountry = viewModel.selectedCountry,
                         onCountrySelected = { viewModel.updateCountry(it) },
-                        modifier = Modifier.weight(1.2f).height(64.dp)
+                        modifier = Modifier
+                            .weight(1.2f)
+                            .height(64.dp)
                     )
 
 
@@ -267,14 +270,18 @@ fun ParticipantFormScreen(
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     CountryCodePicker(
                         countryList = viewModel.countryList,
                         selectedCountry = viewModel.selectedWpCountry,
                         onCountrySelected = { viewModel.updateWpCountry(it) },
-                        modifier = Modifier.weight(1.2f).height(64.dp)
+                        modifier = Modifier
+                            .weight(1.2f)
+                            .height(64.dp)
                     )
 
 
@@ -292,7 +299,7 @@ fun ParticipantFormScreen(
                         label = "Whatsapp Number",
                         modifier = Modifier.weight(2f),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
-                        enabled = !sameAsPhone.value // Optional: disable the field when checkbox is checked
+                        enabled = !sameAsPhone.value
                     )
 
                 }
@@ -301,7 +308,7 @@ fun ParticipantFormScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 12.dp),
-                    horizontalArrangement = Arrangement.Center,
+                    horizontalArrangement = Arrangement.Start,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     RadioButton(
@@ -316,7 +323,7 @@ fun ParticipantFormScreen(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "Same as phone number",
+                        text = "Same as Phone Number",
                         fontFamily = metropolisFamily,
                         fontWeight = FontWeight.SemiBold,
                         style = MaterialTheme.typography.bodyMedium,
@@ -376,14 +383,14 @@ fun ParticipantFormScreen(
                     }
                 } else {
 
-                    if (participant.firstname.isEmpty()||
-                        participant.lastname.isEmpty()||
-                        participant.branch .isEmpty()||
-                        participant.phoneNumber .isEmpty()||
-                        participant.whatsappNumber .isEmpty()||
+                    if (participant.firstname.isEmpty() ||
+                        participant.lastname.isEmpty() ||
+                        participant.branch.isEmpty() ||
+                        participant.phoneNumber.isEmpty() ||
+                        participant.whatsappNumber.isEmpty() ||
                         participant.personalEmail.isEmpty()
 
-                        ) {
+                    ) {
 
                         PrimaryButton(
                             enabled = false,
@@ -393,7 +400,7 @@ fun ParticipantFormScreen(
                             },
 
                             text = "Save",
-                            shape = MaterialTheme.shapes.medium,
+                            shape = RoundedCornerShape(8.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = Purple,
                                 contentColor = Color.White,
@@ -408,14 +415,12 @@ fun ParticipantFormScreen(
 
                             )
 
-                    }
-
-                    else{
-                        if (participant.firstname.isEmpty()||
-                            participant.lastname.isEmpty()||
-                            participant.branch .isEmpty()||
-                            participant.phoneNumber .isEmpty()||
-                            participant.whatsappNumber .isEmpty()||
+                    } else {
+                        if (participant.firstname.isEmpty() ||
+                            participant.lastname.isEmpty() ||
+                            participant.branch.isEmpty() ||
+                            participant.phoneNumber.isEmpty() ||
+                            participant.whatsappNumber.isEmpty() ||
                             participant.personalEmail.isEmpty()
 
                         ) {
@@ -443,9 +448,7 @@ fun ParticipantFormScreen(
 
                                 )
 
-                        }
-
-                        else{
+                        } else {
                             PrimaryButton(
                                 enabled = true,
                                 onClick = {

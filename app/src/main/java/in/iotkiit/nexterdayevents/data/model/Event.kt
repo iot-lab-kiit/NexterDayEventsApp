@@ -85,6 +85,9 @@ data class Event(
     val isFavorite: Boolean,
 
     @SerializedName("isLeader")
-    val isLeader: Boolean
+    val isLeader: Boolean,
+
+    @SerializedName("paymentStatus")
+    val paymentStatus : String,
 
 )
