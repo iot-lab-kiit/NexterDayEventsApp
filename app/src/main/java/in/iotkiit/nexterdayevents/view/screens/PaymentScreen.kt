@@ -242,7 +242,7 @@ fun PaymentScreen(
                             composition = loadingLottie,
                             modifier = Modifier.size(180.dp),
                             iterations = LottieConstants.IterateForever,
-                            speed = 2f
+                            speed = 1.5f
                         )
                     }
 
