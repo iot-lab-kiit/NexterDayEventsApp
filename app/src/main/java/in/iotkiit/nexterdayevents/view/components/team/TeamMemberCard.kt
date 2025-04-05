@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.Color.Companion.Red
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import `in`.iotkiit.nexterdayevents.ui.theme.DarkGray
 import `in`.iotkiit.nexterdayevents.ui.theme.Gray
 import `in`.iotkiit.nexterdayevents.ui.theme.Purple
 import `in`.iotkiit.nexterdayevents.ui.theme.metropolisFamily
@@ -30,6 +31,7 @@ import `in`.iotkiit.nexterdayevents.ui.theme.metropolisFamily
 fun TeamMemberCard(
     isLeader: Boolean,
     name: String,
+    color: Color = DarkGray,
     email: String,
     onRemoveMember: () -> Unit = {},
     modifier: Modifier = Modifier
@@ -41,7 +43,7 @@ fun TeamMemberCard(
             .fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(
-            containerColor = if(!isLeader) Purple.copy(alpha = 0.5f) else Gray,
+            containerColor = color,
             contentColor = Color.White
         )
     ) {
