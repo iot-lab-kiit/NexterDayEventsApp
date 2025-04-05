@@ -64,8 +64,6 @@ fun JoinTeamScreen(
     var teamId by remember { mutableStateOf("") }
     var foundTeamName: String? by remember { mutableStateOf(null) }
     var errorMessage: String? by remember { mutableStateOf(null) }
-    val eventState = eventsFetchViewModel.eventById.collectAsState().value
-    val getTeamState = teamViewModel.getTeamState.collectAsState().value
     val joinTeamState = teamViewModel.joinTeamState.collectAsState().value
 
     LaunchedEffect(joinTeamState) {

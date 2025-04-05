@@ -226,7 +226,8 @@ fun TeamDetailScreen(
                                     TeamIdClipboard(teamId = teamId)
                                 }
                             }
-                            val isLeader = (eventById as? UiState.Success)?.data?.data?.isLeader == true
+                            val isLeader =
+                                (eventById as? UiState.Success)?.data?.data?.isLeader == true
                             Text(
                                 text = "Members",
                                 fontSize = 20.sp,
@@ -280,8 +281,10 @@ fun TeamDetailScreen(
                                 else Gray
                             val enabled = paymentStatus == PaymentStatus.UNPAID
 
-                            Row(horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically) {
+                            Row(
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
                                 if (isLeader && isPaid) {
                                     PrimaryButton(
                                         modifier = Modifier.padding(8.dp),

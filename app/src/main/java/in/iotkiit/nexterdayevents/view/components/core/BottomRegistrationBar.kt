@@ -51,7 +51,8 @@ fun BottomRegistrationBar(
         Row(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(
+            modifier = Modifier
+                .padding(
                 top = 12.dp,
                 bottom = 24.dp,
                 start = 24.dp,
@@ -112,7 +113,7 @@ fun BottomRegistrationBar(
                     // User is not in a team, show create/join buttons
                     PrimaryButton(
                         modifier = Modifier
-                            .weight(1f)
+                            .weight(0.5f)
                             .padding(4.dp),
                         text = "Create Team",
                         shape = RoundedCornerShape(8.dp),
@@ -127,7 +128,7 @@ fun BottomRegistrationBar(
 
                     PrimaryButton(
                         modifier = Modifier
-                            .weight(1f)
+                            .weight(0.5f)
                             .padding(4.dp),
                         text = "Join Team",
                         shape = RoundedCornerShape(8.dp),
