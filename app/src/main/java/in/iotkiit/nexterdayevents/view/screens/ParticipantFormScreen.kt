@@ -3,6 +3,7 @@ package `in`.iotkiit.nexterdayevents.view.screens
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -25,6 +26,7 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -41,7 +43,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
@@ -263,34 +267,13 @@ fun ParticipantFormScreen(
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Checkbox(
-                        checked = sameAsPhone.value,
-                        onCheckedChange = { checked ->
-                            sameAsPhone.value = checked
-                            if (checked) {
-                                viewModel.updateField("whatsappNumber", participant.phoneNumber)
-                            }
-                        }
-                    )
-                    Text(
-                        text = "WhatsApp number is same as phone",
-                        fontFamily = metropolisFamily
-                    )
-                }
-
-                Row(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     CountryCodePicker(
                         countryList = viewModel.countryList,
-                        selectedCountry = viewModel.selectedCountry,
-                        onCountrySelected = { viewModel.updateCountry(it) },
+                        selectedCountry = viewModel.selectedWpCountry,
+                        onCountrySelected = { viewModel.updateWpCountry(it) },
                         modifier = Modifier.weight(1.2f).height(64.dp)
                     )
 
@@ -301,7 +284,7 @@ fun ParticipantFormScreen(
                         value = participant.whatsappNumber,
                         onValueChange = {
                             if (!sameAsPhone.value) {
-                                if (it.length <= viewModel.selectedCountry.maxPhoneLength) {
+                                if (it.length <= viewModel.selectedWpCountry.maxPhoneLength) {
                                     viewModel.updateField("whatsappNumber", it)
                                 }
                             }
@@ -313,6 +296,40 @@ fun ParticipantFormScreen(
                     )
 
                 }
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    RadioButton(
+                        selected = sameAsPhone.value,
+                        onClick = {
+                            sameAsPhone.value = !sameAsPhone.value
+                            if (sameAsPhone.value) {
+                                viewModel.updateField("whatsappNumber", participant.phoneNumber)
+                                viewModel.updateWpCountry(viewModel.selectedCountry)
+                            }
+                        }
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = "Same as phone number",
+                        fontFamily = metropolisFamily,
+                        fontWeight = FontWeight.SemiBold,
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.clickable {
+                            sameAsPhone.value = !sameAsPhone.value
+                            if (sameAsPhone.value) {
+                                viewModel.updateField("whatsappNumber", participant.phoneNumber)
+                                viewModel.updateWpCountry(viewModel.selectedCountry)
+                            }
+                        }
+                    )
+                }
+
 
                 if (viewModel.whatsappError != null) {
                     Text(
