@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -55,7 +56,6 @@ fun JoinTeamScreen(
     eventId: String,
     navController: NavController,
     teamViewModel: TeamViewModel = hiltViewModel(),
-    eventsFetchViewModel: EventsFetchViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
 
@@ -64,8 +64,6 @@ fun JoinTeamScreen(
     var teamId by remember { mutableStateOf("") }
     var foundTeamName: String? by remember { mutableStateOf(null) }
     var errorMessage: String? by remember { mutableStateOf(null) }
-    val eventState = eventsFetchViewModel.eventById.collectAsState().value
-    val getTeamState = teamViewModel.getTeamState.collectAsState().value
     val joinTeamState = teamViewModel.joinTeamState.collectAsState().value
 
     LaunchedEffect(joinTeamState) {
@@ -158,13 +156,14 @@ fun JoinTeamScreen(
                         teamViewModel.joinTeam(teamId)
                     },
                     text = "Join Team",
-                    shape = MaterialTheme.shapes.medium,
+                    shape = RoundedCornerShape(8.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = Purple,
                         contentColor = Color.White
                     ),
                     modifier = Modifier
                         .fillMaxWidth(0.75f)
+                        .padding(8.dp)
                 )
                 if (joinTeamState is UiState.Loading) {
 
