@@ -1,6 +1,7 @@
 package `in`.iotkiit.nexterdayevents.data.repo
 
 import coil.network.HttpException
+import com.google.gson.Gson
 import `in`.iotkiit.nexterdayevents.data.model.CreateTeamBody
 import `in`.iotkiit.nexterdayevents.data.model.CustomResponse
 import `in`.iotkiit.nexterdayevents.data.model.GetTeamIdResponse
@@ -29,7 +30,7 @@ class TeamRepo @Inject constructor(
                 } else {
                     emit(UiState.Failed(response.message ?: "Failed to get Team Id"))
                 }
-            }catch (e: UnknownHostException) {
+            } catch (e: UnknownHostException) {
                 emit(UiState.Failed("No internet connection"))
             } catch (e: HttpException) {
                 emit(UiState.Failed("Server error please try later! "))
@@ -98,18 +99,32 @@ class TeamRepo @Inject constructor(
                 }
             } catch (e: UnknownHostException) {
                 emit(UiState.Failed("No internet connection"))
-            } catch (e: HttpException) {
-                emit(UiState.Failed("Server error please try later! "))
+            } catch (e: retrofit2.HttpException) {
+                // Parse error body if available
+                val errorBody = e.response()?.errorBody()?.string()
+                val errorMessage = try {
+                    // Deserialize the error body to get the message
+                    val errorResponse = Gson().fromJson(errorBody, CustomResponse::class.java)
+                    errorResponse.message ?: "An unexpected error occurred"
+                } catch (parseException: Exception) {
+                    "An unexpected error occurred"
+                }
+                emit(UiState.Failed(errorMessage))
             } catch (e: Exception) {
                 emit(UiState.Failed(e.message.toString()))
             }
         }
     }
-    suspend fun leaveTeam(accessToken: String, teamId: String, leaveTeamBody: LeaveTeamBody): Flow<UiState<CustomResponse<Unit>>> {
+
+    suspend fun leaveTeam(
+        accessToken: String,
+        teamId: String,
+        leaveTeamBody: LeaveTeamBody
+    ): Flow<UiState<CustomResponse<Unit>>> {
         return flow {
             try {
                 emit(UiState.Loading)
-                val response = api.leaveTeam(accessToken, leaveTeamBody,teamId)
+                val response = api.leaveTeam(accessToken, leaveTeamBody, teamId)
                 if (response.success) {
                     emit(UiState.Success(response))
                 } else {
@@ -133,7 +148,7 @@ class TeamRepo @Inject constructor(
         return flow {
             try {
                 emit(UiState.Loading)
-                val response = api.updateTeamName(accessToken, id,createBody)
+                val response = api.updateTeamName(accessToken, id, createBody)
                 if (response.success) {
                     emit(UiState.Success(response))
                 } else {
