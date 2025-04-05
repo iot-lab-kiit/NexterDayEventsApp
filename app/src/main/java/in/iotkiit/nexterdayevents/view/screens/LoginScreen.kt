@@ -20,7 +20,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -134,12 +136,15 @@ fun LoginScreen(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    text = "Welcome Onboard!",
+                    text = "Welcome to NexterDay",
                     color = White,
                     textAlign = TextAlign.Center,
-                    fontSize = 32.sp,
+                    fontSize = 36.sp,
                     fontWeight = FontWeight.Bold,
-                    fontFamily = metropolisFamily
+                    fontFamily = metropolisFamily,
+                            style = TextStyle.Default.copy(
+                            lineBreak = LineBreak.Paragraph
+                            )
                 )
                 LottieAnimation(
                     modifier = Modifier.size(400.dp),

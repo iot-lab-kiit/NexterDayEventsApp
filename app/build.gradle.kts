@@ -77,7 +77,8 @@ dependencies {
     androidTestImplementation(libs.androidx.ui.test.junit4)
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
-
+    implementation ("androidx.navigation:navigation-compose:2.7.7") // Use the latest version
+    implementation ("androidx.compose.animation:animation:1.6.3")
     implementation("com.google.firebase:firebase-messaging-ktx:24.1.1")
 
     implementation(platform("com.google.firebase:firebase-bom:33.7.0"))
