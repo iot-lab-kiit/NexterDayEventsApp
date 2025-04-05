@@ -240,7 +240,8 @@ fun CreateTeamScreen(
                     LottieAnimation(
                         composition = loadingLottie,
                         modifier = Modifier.size(180.dp),
-                        iterations = LottieConstants.IterateForever
+                        iterations = LottieConstants.IterateForever,
+                        speed = 1.5f
                     )
                 }
             }
