@@ -3,16 +3,18 @@ package `in`.iotkiit.nexterdayevents.view.components.detail
 import androidx.compose.runtime.Composable
 import `in`.iotkiit.nexterdayevents.data.model.Event
 import `in`.iotkiit.nexterdayevents.view.components.core.BottomRegistrationBar
+import `in`.iotkiit.nexterdayevents.view.util.PaymentStatus
 
 @Composable
 fun EventRegistrationBottomBarControl(
     event: Event,
     teamId: String?,
+    paymentStatus: String?,
     onCreateTeamClick: () -> Unit,
     onJoinTeamClick: () -> Unit,
     onViewTeamClick: (String, Boolean) -> Unit,
     onRegisterEventClick: () -> Unit,
-    onWebsiteRedirectClick: (String) -> Unit,
+    onPaymentClick: (String) -> Unit
 ) {
     // Team or Solo event
     val isTeamEvent = event.maxTeamSize > 1
@@ -26,28 +28,26 @@ fun EventRegistrationBottomBarControl(
     // Price
     val price = if (isPaidEvent) event.price else 0.0
 
+
     BottomRegistrationBar(
         price = price,
         status = isRegistered,
         maxTeamSize = event.maxTeamSize,
+        paymentStatus = paymentStatus,
         onClick = {
             when {
                 // Team event with a team already created/joined
-                isTeamEvent && teamId != null ->
+                (isTeamEvent && teamId != null) ->
                     onViewTeamClick(teamId, event.isLeader)
-
-                // Solo paid event
-                !isTeamEvent && isPaidEvent && !isRegistered ->
+                // Solo paid event registered but not paid
+                (!isTeamEvent && isPaidEvent && teamId != null && paymentStatus == PaymentStatus.UNPAID && isRegistered) ->
+                    onPaymentClick(teamId)
+                //Solo Paid event but not registered
+                (!isTeamEvent && isPaidEvent && !isRegistered) ->
                     onRegisterEventClick()
-
-                // Solo paid event
-                !isTeamEvent && isPaidEvent && isRegistered ->
-                    event.registrationUrl?.let { onWebsiteRedirectClick(it) }
-
                 // Solo free event
-                !isTeamEvent && !isPaidEvent ->
+                (!isTeamEvent && !isPaidEvent && !isRegistered) ->
                     onRegisterEventClick()
-
                 else -> { }
             }
         },

@@ -5,6 +5,7 @@ import `in`.iotkiit.nexterdayevents.data.model.CreateTeamBody
 import `in`.iotkiit.nexterdayevents.data.model.CustomResponse
 import `in`.iotkiit.nexterdayevents.data.model.GetTeamIdResponse
 import `in`.iotkiit.nexterdayevents.data.model.GetTeamResponse
+import `in`.iotkiit.nexterdayevents.data.model.LeaveTeamBody
 import `in`.iotkiit.nexterdayevents.data.remote.TeamApi
 import `in`.iotkiit.nexterdayevents.state.UiState
 import kotlinx.coroutines.flow.Flow
@@ -93,7 +94,7 @@ class TeamRepo @Inject constructor(
                 if (response.success) {
                     emit(UiState.Success(response))
                 } else {
-                    emit(UiState.Failed(response.message ?: "Failed to join team"))
+                    emit(UiState.Failed(response.message ?: "Team not found"))
                 }
             } catch (e: UnknownHostException) {
                 emit(UiState.Failed("No internet connection"))
@@ -104,6 +105,26 @@ class TeamRepo @Inject constructor(
             }
         }
     }
+    suspend fun leaveTeam(accessToken: String, teamId: String, leaveTeamBody: LeaveTeamBody): Flow<UiState<CustomResponse<Unit>>> {
+        return flow {
+            try {
+                emit(UiState.Loading)
+                val response = api.leaveTeam(accessToken, leaveTeamBody,teamId)
+                if (response.success) {
+                    emit(UiState.Success(response))
+                } else {
+                    emit(UiState.Failed(response.message ?: "Failed to leave team"))
+                }
+            } catch (e: UnknownHostException) {
+                emit(UiState.Failed("No internet connection"))
+            } catch (e: HttpException) {
+                emit(UiState.Failed("Server error please try later! "))
+            } catch (e: Exception) {
+                emit(UiState.Failed(e.message.toString()))
+            }
+        }
+    }
+
     suspend fun updateTeamName(
         accessToken: String,
         createBody: CreateTeamBody,

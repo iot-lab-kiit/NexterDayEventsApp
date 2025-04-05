@@ -33,11 +33,13 @@ class ParticipantViewModel @Inject constructor(
     var phoneError by mutableStateOf<String?>(null)
     var whatsappError by mutableStateOf<String?>(null)
     var selectedCountry by mutableStateOf(Country("India", "+91", "IN", 10))// Default to India
+    var selectedWpCountry by mutableStateOf(Country("India", "+91", "IN", 10))
     var emailError by mutableStateOf<String?>(null)
     private val _updateProfileState =
         MutableStateFlow<UiState<CustomResponse<Unit>>>(UiState.Idle)
     val updateProfileState = _updateProfileState.asStateFlow()
     private val countryCode =selectedCountry.phoneCode
+    private val whatsappCode = selectedWpCountry.phoneCode
 
     var participant by mutableStateOf(
         ParticipantDetailRequest(
@@ -48,7 +50,8 @@ class ParticipantViewModel @Inject constructor(
             whatsappNumber = "",
             studyYear = 1,
             phoneNumber = "",
-            personalEmail = "",
+            countryCodeWhatsapp = whatsappCode,
+            personalEmail = ""
         )
     )
         private set
@@ -66,10 +69,10 @@ class ParticipantViewModel @Inject constructor(
 
 
     private fun validatePersonalEmail(email: String) {
-        emailError = if (android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-            null
-        } else {
-            "Invalid email address"
+        emailError = when {
+            email.isBlank() -> "Email cannot be empty"
+            !android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches() -> "Invalid email address"
+            else -> null
         }
     }
 
@@ -81,16 +84,22 @@ class ParticipantViewModel @Inject constructor(
         }
     }
     private fun validateWhatsAppNumber(whatsappNumber: String) {
-        whatsappError = if (whatsappNumber.length <= selectedCountry.maxPhoneLength && whatsappNumber.all { it.isDigit() }) {
+        whatsappError = if (whatsappNumber.length <= selectedWpCountry.maxPhoneLength && whatsappNumber.all { it.isDigit() }) {
             null
         } else {
-            "WhatsApp number must be up to ${selectedCountry.maxPhoneLength} digits"
+            "WhatsApp number must be up to ${selectedWpCountry.maxPhoneLength} digits"
         }
     }
 
     fun updateCountry(country: Country) {
         selectedCountry = country
+        participant = participant.copy(countryCode = country.phoneCode)
         Log.d("ParticipantViewModel", "Selected country updated to ${country.name}")
+    }
+    fun updateWpCountry(country: Country){
+        selectedWpCountry = country
+        participant = participant.copy(countryCodeWhatsapp = country.phoneCode)
+        Log.d("ParticipantViewModel", "Selected WP country updated to ${country.name}")
     }
 
 
@@ -98,16 +107,15 @@ class ParticipantViewModel @Inject constructor(
         participant = when (field) {
             "firstname" -> participant.copy(firstname = value)
             "lastname" -> participant.copy(lastname = value)
-            //"countryCode" -> countryCode
             "branch" -> participant.copy(branch = value)
             "phoneNumber" -> {
                 validatePhoneNumber(value)
-                participant.copy(phoneNumber = value)
+                participant.copy(phoneNumber = value,countryCode = selectedCountry.phoneCode)
             }
 
             "whatsappNumber" -> {
                 validateWhatsAppNumber(value)
-                participant.copy(whatsappNumber = value)
+                participant.copy(whatsappNumber = value,countryCodeWhatsapp = selectedWpCountry.phoneCode )
             }
 
             "studyYear" -> participant.copy(studyYear = value.toIntOrNull() ?: 1)

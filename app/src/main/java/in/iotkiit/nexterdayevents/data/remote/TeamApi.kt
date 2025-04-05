@@ -4,12 +4,19 @@ import `in`.iotkiit.nexterdayevents.data.model.CreateTeamBody
 import `in`.iotkiit.nexterdayevents.data.model.CustomResponse
 import `in`.iotkiit.nexterdayevents.data.model.GetTeamIdResponse
 import `in`.iotkiit.nexterdayevents.data.model.GetTeamResponse
+import `in`.iotkiit.nexterdayevents.data.model.LeaveTeamBody
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.Header
 import retrofit2.http.POST
 import retrofit2.http.Path
 interface TeamApi {
+    @POST("events/participants/team/leave/{teamId}")
+    suspend fun leaveTeam(
+        @Header("Authorization") accessToken: String,
+        @Body leaveTeamBody: LeaveTeamBody,
+        @Path("teamId") teamId: String,
+    ): CustomResponse<Unit>
 
     @POST("events/participants/team/create/{id}") // id = EventId
     suspend fun createTeam(
