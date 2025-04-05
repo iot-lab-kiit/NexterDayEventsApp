@@ -85,14 +85,10 @@ fun CreateTeamScreen(
     }
     val eventState = eventFetchViewModel.eventById.collectAsState().value
     val isLeader = when (eventState) {
-        is UiState.Success -> eventState.data.data?.isLeader ?: false
+        is UiState.Success -> eventState.data.data?.isLeader == true
         else -> false
     }
     val currentTeamSize = 1 + teamMembers.value.size
-    val registrationUrl = when (eventState) {
-        is UiState.Success -> eventState.data.data?.registrationUrl
-        else -> ""
-    }
     val loadingLottie by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.loading))
     val createTeamState by teamViewModel.createTeamState.collectAsState()
     LaunchedEffect(createTeamState) {
@@ -102,7 +98,7 @@ fun CreateTeamScreen(
                 val teamId =
                     (createTeamState as UiState.Success<CustomResponse<GetTeamResponse>>).data.data?.id
                 if (teamId != null) {
-                    navController.navigate(Screen.TeamDetail.route + "/$eventId" + "/$teamId" + "/$isLeader")
+                    navController.navigate(Screen.TeamDetail.route + "/$eventId" + "/$teamId")
                 } else {
                     Toast.makeText(context, "Failed to get team ID", Toast.LENGTH_SHORT).show()
                 }

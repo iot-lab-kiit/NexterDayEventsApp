@@ -42,9 +42,17 @@ class TeamViewModel @Inject constructor(
         MutableStateFlow(UiState.Idle)
     val updateTeamNameState = _updateTeamNameState.asStateFlow()
 
+    private val _isRefreshing = MutableStateFlow(false)
+    val isRefreshing = _isRefreshing.asStateFlow()
+
     private val _leaveTeamState: MutableStateFlow<UiState<CustomResponse<Unit>>> =
         MutableStateFlow(UiState.Idle)
     val leaveTeamState = _leaveTeamState.asStateFlow()
+
+    fun refreshTeamDetail(teamId: String) {
+        _isRefreshing.value = true
+        getTeam(teamId)
+    }
 
     fun leaveTeam(teamId: String, memberId: String? = null) {
         _leaveTeamState.value = UiState.Loading
