@@ -88,23 +88,20 @@ fun NavGraphBuilder.mainNavGraph(navController: NavController) {
         }
         val teamDetail = Screen.TeamDetail.route
         composable(
-            route = "$teamDetail/{eventId}/{teamId}/{isLeader}",
+            route = "$teamDetail/{eventId}/{teamId}",
             arguments = listOf(
                 navArgument ("eventId"){ type = NavType.StringType },
-                navArgument("teamId") { type = NavType.StringType },
-                navArgument ("isLeader"){ type = NavType.BoolType }
+                navArgument("teamId") { type = NavType.StringType }
             )
         ) { backStackEntry ->
             val eventId = backStackEntry.arguments?.getString("eventId")
             val teamId = backStackEntry.arguments?.getString("teamId")
-            val isLeader = backStackEntry.arguments?.getBoolean("isLeader")
 
-            if (teamId != null && isLeader != null && eventId!=null) {
+            if (teamId != null  && eventId!=null) {
                 TeamDetailScreen(
                     navController = navController,
                     eventId = eventId,
-                    teamId = teamId,
-                    isLeader = isLeader
+                    teamId = teamId
                 )
             }
         }

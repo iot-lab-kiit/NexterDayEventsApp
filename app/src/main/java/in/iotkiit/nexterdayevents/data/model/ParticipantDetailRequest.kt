@@ -15,6 +15,8 @@ data class ParticipantDetailRequest(
     val phoneNumber: String,
     @SerializedName("whatsappNumber")
     val whatsappNumber: String,
+    @SerializedName("countryCodeWhatsapp")
+    val countryCodeWhatsapp: String,
     @SerializedName("studyYear")
     val studyYear: Int,
     @SerializedName("personalEmail")
