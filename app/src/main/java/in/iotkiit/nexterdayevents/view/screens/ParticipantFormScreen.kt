@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -298,7 +299,7 @@ fun ParticipantFormScreen(
                         label = "Whatsapp Number",
                         modifier = Modifier.weight(2f),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
-                        enabled = !sameAsPhone.value // Optional: disable the field when checkbox is checked
+                        enabled = !sameAsPhone.value
                     )
 
                 }
@@ -307,7 +308,7 @@ fun ParticipantFormScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 12.dp),
-                    horizontalArrangement = Arrangement.Center,
+                    horizontalArrangement = Arrangement.Start,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     RadioButton(
@@ -322,7 +323,7 @@ fun ParticipantFormScreen(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "Same as phone number",
+                        text = "Same as Phone Number",
                         fontFamily = metropolisFamily,
                         fontWeight = FontWeight.SemiBold,
                         style = MaterialTheme.typography.bodyMedium,
@@ -399,7 +400,7 @@ fun ParticipantFormScreen(
                             },
 
                             text = "Save",
-                            shape = MaterialTheme.shapes.medium,
+                            shape = RoundedCornerShape(8.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = Purple,
                                 contentColor = Color.White,

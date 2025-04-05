@@ -7,9 +7,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
+import `in`.iotkiit.nexterdayevents.ui.theme.DarkBlack
 import `in`.iotkiit.nexterdayevents.ui.theme.LightBlack
 
 
@@ -30,14 +32,12 @@ fun TopBar(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-
         },
-        navigationIcon = navigationIcon
-        ,
+        navigationIcon = navigationIcon,
         actions = actions,
         modifier = modifier.fillMaxWidth(),
         colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = LightBlack
+            containerColor = DarkBlack
         )
     )
 }
