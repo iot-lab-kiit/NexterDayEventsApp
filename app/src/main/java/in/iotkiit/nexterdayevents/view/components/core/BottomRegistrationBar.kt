@@ -69,9 +69,9 @@ fun BottomRegistrationBar(
             // Define button text
             val buttonText = when {
                 price == 0.0 -> if (status) "Registered" else "Register"
-                status -> if (paymentStatus == PaymentStatus.UNPAID) "Pay"
-                else if (paymentStatus == PaymentStatus.UNDER_VERIFICATION) "Validating"
-                else "Registered"
+                status -> if (paymentStatus == PaymentStatus.UNPAID) "Payment Due"
+                else if (paymentStatus == PaymentStatus.UNDER_VERIFICATION) "Payment Validating"
+                else "Event Registered"
                 else -> "Register"
             }
 
