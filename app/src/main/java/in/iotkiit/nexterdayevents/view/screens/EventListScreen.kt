@@ -1,8 +1,9 @@
 package `in`.iotkiit.nexterdayevents.view.screens
 
 import android.app.Activity
+import android.util.Log
 import androidx.activity.compose.BackHandler
-import androidx.annotation.Nullable
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -46,21 +47,24 @@ import com.airbnb.lottie.compose.LottieConstants
 import com.airbnb.lottie.compose.rememberLottieComposition
 import com.google.firebase.auth.FirebaseAuth
 import `in`.iotkiit.nexterdayevents.R
-import `in`.iotkiit.nexterdayevents.data.model.Image
 import `in`.iotkiit.nexterdayevents.navigation.Screen
 import `in`.iotkiit.nexterdayevents.state.UiState
 import `in`.iotkiit.nexterdayevents.view.components.core.EventCard
 import `in`.iotkiit.nexterdayevents.view.components.core.Header
+import `in`.iotkiit.nexterdayevents.view.components.core.TagBar
 import `in`.iotkiit.nexterdayevents.view.components.core.TopBar
+import `in`.iotkiit.nexterdayevents.view.components.detail.EventCarouselLoading
+import `in`.iotkiit.nexterdayevents.view.components.detail.PopularEventsShimmer
+import `in`.iotkiit.nexterdayevents.view.components.detail.UpcomingEventsShimmer
 import `in`.iotkiit.nexterdayevents.view.components.home.ImageSlider
 import `in`.iotkiit.nexterdayevents.view.components.home.PopularEvents
 import `in`.iotkiit.nexterdayevents.view.util.parseDate
 import `in`.iotkiit.nexterdayevents.vm.EventsFetchViewModel
 import retrofit2.HttpException
 import java.net.UnknownHostException
-import java.time.Instant
 import java.time.LocalDateTime
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun EventListScreen(
     navController: NavController, viewModel: EventsFetchViewModel = hiltViewModel()
@@ -139,12 +143,8 @@ fun EventListScreen(
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.Center
                             ) {
-                                LottieAnimation(
-                                    composition = loadingLottie,
-                                    modifier = Modifier.size(180.dp),
-                                    contentScale = ContentScale.Fit,
-                                    iterations = LottieConstants.IterateForever
-                                )
+//
+                                EventCarouselLoading()
                             }
                         }
                     }
@@ -152,9 +152,12 @@ fun EventListScreen(
                     is UiState.Success -> {
                         item {
                             val carouselEvents = carouselEventsState.data.data!!.data
+                            Log.d("Carousel Events", "$carouselEvents")
 
                             val filteredEvents = carouselEvents.filter { event ->
-                                !parseDate(event.to).isBefore(currentDate) && !parseDate(event.to).isAfter(sevenDaysFromNow)
+                                !parseDate(event.to).isBefore(currentDate) && !parseDate(event.to).isAfter(
+                                    sevenDaysFromNow
+                                )
                             }
 
                             if (filteredEvents.isNotEmpty()) {
@@ -176,6 +179,7 @@ fun EventListScreen(
                                         contentScale = ContentScale.Fit,
                                         iterations = LottieConstants.IterateForever
                                     )
+
                                 }
                             }
 
@@ -197,6 +201,7 @@ fun EventListScreen(
                                     contentScale = ContentScale.Fit,
                                     iterations = LottieConstants.IterateForever
                                 )
+
                             }
                         }
                     }
@@ -204,7 +209,11 @@ fun EventListScreen(
                     else -> {}
                 }
 
+
+
                 item {
+
+                    Spacer(modifier = Modifier.height(24.dp))
 
                     Header(
                         text = "Popular Events", modifier = Modifier.padding(
@@ -228,12 +237,8 @@ fun EventListScreen(
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.Center
                             ) {
-                                LottieAnimation(
-                                    composition = loadingLottie,
-                                    modifier = Modifier.size(180.dp),
-                                    contentScale = ContentScale.Fit,
-                                    iterations = LottieConstants.IterateForever
-                                )
+
+                                PopularEventsShimmer()
                             }
                         }
                     }
@@ -290,7 +295,7 @@ fun EventListScreen(
 
                 item {
 
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(24.dp))
 
                     Header(
                         text = "Upcoming Events", modifier = Modifier.padding(
@@ -298,6 +303,18 @@ fun EventListScreen(
                             end = 16.dp,
                             top = 16.dp,
                         )
+                    )
+                }
+
+                stickyHeader {
+                    TagBar(
+                        onTagSelected = { tag ->
+
+                            // Tag: "Tech", "Non-Tech", etc., or null if deselected
+                            Log.d("Selected Tag", tag ?: "null")
+                            // TODO: Use tag in the query
+                            // api/events?page=1&field=createdAt&direction=desc&tags=hackathon
+                        }
                     )
                 }
 
@@ -339,12 +356,7 @@ fun EventListScreen(
                                     horizontalAlignment = Alignment.CenterHorizontally,
                                     verticalArrangement = Arrangement.Center
                                 ) {
-                                    LottieAnimation(
-                                        composition = loadingLottie,
-                                        modifier = Modifier.size(180.dp),
-                                        contentScale = ContentScale.Fit,
-                                        iterations = LottieConstants.IterateForever
-                                    )
+                                    UpcomingEventsShimmer()
                                 }
                             }
                         }

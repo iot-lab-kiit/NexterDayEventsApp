@@ -4,7 +4,6 @@ import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.scrollable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -243,7 +242,7 @@ fun PaymentScreen(
                             composition = loadingLottie,
                             modifier = Modifier.size(180.dp),
                             iterations = LottieConstants.IterateForever,
-                            speed = 2f
+                            speed = 1.5f
                         )
                     }
 
