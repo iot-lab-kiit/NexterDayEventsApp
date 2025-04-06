@@ -23,12 +23,12 @@ interface EventApi {
         @Header("Authorization") accessToken: String
     ) :CustomResponse<PaginatedData<Event>>
 
-    @GET("events?page=1&field=participationCount&direction=desc")
+    @GET("events?page=1&field=teamCount&direction=desc")
     suspend fun getAllPopularEvents(
         @Header("Authorization") accessToken: String
     ) : Response<CustomResponse<PaginatedData<Event>>>
 
-    @GET("events?page=1&field=from&direction=asc")
+    @GET("events?page=1&field=participationCount&direction=asc")
     suspend fun getCarousel(
         @Header("Authorization") accessToken: String
     ) : Response<CustomResponse<PaginatedData<Event>>>
