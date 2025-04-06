@@ -38,6 +38,27 @@ class EventsRepo @Inject constructor(
         }
     }
 
+    suspend fun getTagEvents(
+        page: Int,
+        field: String,
+        direction: String,
+        tag: String,
+        accessToken: String
+    ): CustomResponse<PaginatedData<Event>>? {
+        return try {
+            eventApi.getTagEvents(
+                page = page,
+                field = field,
+                tag = tag,
+                direction = direction,
+                accessToken = accessToken
+            )
+        } catch (e: Exception) {
+            e.printStackTrace()
+            null
+        }
+    }
+
     suspend fun getPopularEvents(
         accessToken: String
     ): UiState<CustomResponse<PaginatedData<Event>>> {
@@ -103,7 +124,7 @@ class EventsRepo @Inject constructor(
                     updatePaymentBody = updatePaymentBody,
                     teamId = teamId
                 )
-                if(response.success){
+                if (response.success) {
                     emit(UiState.Success(response))
                 } else {
                     emit(UiState.Failed(response.message ?: "An unexpected error occurred"))
@@ -117,6 +138,7 @@ class EventsRepo @Inject constructor(
             }
         }
     }
+
     suspend fun joinEvent(
         eventId: String,
         accessToken: String,

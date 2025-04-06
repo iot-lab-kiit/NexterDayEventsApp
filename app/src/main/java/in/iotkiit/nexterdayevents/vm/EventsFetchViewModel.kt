@@ -7,6 +7,7 @@ import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
+import androidx.paging.log
 import dagger.hilt.android.lifecycle.HiltViewModel
 import `in`.iotkiit.nexterdayevents.data.model.CreateTeamBody
 import `in`.iotkiit.nexterdayevents.data.model.CustomResponse
@@ -19,6 +20,7 @@ import `in`.iotkiit.nexterdayevents.data.repo.EventsPagingSource
 import `in`.iotkiit.nexterdayevents.data.repo.EventsRepo
 import `in`.iotkiit.nexterdayevents.data.repo.FavoriteEventsPagingSource
 import `in`.iotkiit.nexterdayevents.data.repo.JoinedEventsPagingSource
+import `in`.iotkiit.nexterdayevents.data.repo.TagEventsPagingSource
 import `in`.iotkiit.nexterdayevents.state.UiState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -63,7 +65,7 @@ class EventsFetchViewModel @Inject constructor(
         MutableStateFlow(UiState.Idle)
     val updatePaymentState = _updatePaymentState.asStateFlow()
 
-    fun updatePayment(teamId: String,paymentId: String){
+    fun updatePayment(teamId: String, paymentId: String) {
         _updatePaymentState.value = UiState.Loading
         viewModelScope.launch {
             try {
@@ -76,7 +78,8 @@ class EventsFetchViewModel @Inject constructor(
                     Log.d("Updated Payment", "$response")
                 }
             } catch (e: Exception) {
-                _updatePaymentState.value = UiState.Failed(e.message ?: "Unable to update the payment")
+                _updatePaymentState.value =
+                    UiState.Failed(e.message ?: "Unable to update the payment")
             }
         }
     }
@@ -86,7 +89,7 @@ class EventsFetchViewModel @Inject constructor(
         MutableStateFlow(UiState.Idle)
     val joinEventState = _joinEventState.asStateFlow()
 
-    fun joinEvent(eventId: String, name:String) {
+    fun joinEvent(eventId: String, name: String) {
         _joinEventState.value = UiState.Loading
         viewModelScope.launch {
             try {
@@ -104,6 +107,26 @@ class EventsFetchViewModel @Inject constructor(
             }
         }
     }
+
+    private val _taggedEventsState: MutableStateFlow<PagingData<Event>> =
+        MutableStateFlow(PagingData.empty())
+    val taggedEventsState = _taggedEventsState.asStateFlow()
+
+    fun fetchTaggedEvents(tag: String) {
+        viewModelScope.launch {
+            Pager(
+                PagingConfig(
+                    pageSize = 10,
+                    enablePlaceholders = true
+                )
+            ) {
+                TagEventsPagingSource(eventsRepo, authRepo, tag)
+            }.flow.cachedIn(viewModelScope).collect {
+                _taggedEventsState.value = it
+            }
+        }
+    }
+
 
     private val _popularEvents: MutableStateFlow<UiState<CustomResponse<PaginatedData<Event>>>> =
         MutableStateFlow(UiState.Idle)
@@ -165,12 +188,15 @@ class EventsFetchViewModel @Inject constructor(
                     _eventById.value = response
                     Log.d("Event By Id", "$response")
                 }
-            }catch (e: IOException) {
-                _eventById.value = UiState.Failed("Network error: ${e.message ?: "No internet connection or network error"}")
+            } catch (e: IOException) {
+                _eventById.value =
+                    UiState.Failed("Network error: ${e.message ?: "No internet connection or network error"}")
             } catch (e: HttpException) {
-                _eventById.value = UiState.Failed("HTTP error: ${e.message ?: "Internal Server Error"}")
+                _eventById.value =
+                    UiState.Failed("HTTP error: ${e.message ?: "Internal Server Error"}")
             } catch (e: Exception) {
-                _eventById.value = UiState.Failed("Unexpected error: ${e.message ?: "Unable to Fetch Event By Id"}")
+                _eventById.value =
+                    UiState.Failed("Unexpected error: ${e.message ?: "Unable to Fetch Event By Id"}")
             }
         }
     }
