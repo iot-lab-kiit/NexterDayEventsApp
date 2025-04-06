@@ -27,6 +27,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -70,6 +71,7 @@ fun EventListScreen(
     navController: NavController, viewModel: EventsFetchViewModel = hiltViewModel()
 ) {
 
+    val selectedTag = remember { mutableStateOf<String?>(null) }
     val currentDate = LocalDateTime.now()
     val sevenDaysFromNow = currentDate.plusDays(7)
 
@@ -80,7 +82,7 @@ fun EventListScreen(
     val eventsList = viewModel.eventsResponse.collectAsLazyPagingItems()
     val popularEventsState = viewModel.popularEvents.collectAsState().value
     val carouselEventsState = viewModel.carouselEvents.collectAsState().value
-
+    val taggedEvents by viewModel.taggedEventsState.collectAsState()
     val loadingLottie by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.loading))
     val noInternetLottie by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.internet_error_anim))
     val noEventsLottie by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.no_events_anim))
@@ -153,13 +155,11 @@ fun EventListScreen(
                         item {
                             val carouselEvents = carouselEventsState.data.data!!.data
                             Log.d("Carousel Events", "$carouselEvents")
-
                             val filteredEvents = carouselEvents.filter { event ->
                                 !parseDate(event.to).isBefore(currentDate) && !parseDate(event.to).isAfter(
                                     sevenDaysFromNow
                                 )
                             }
-
                             if (filteredEvents.isNotEmpty()) {
                                 ImageSlider(
                                     filteredEvents,
@@ -179,10 +179,8 @@ fun EventListScreen(
                                         contentScale = ContentScale.Fit,
                                         iterations = LottieConstants.IterateForever
                                     )
-
                                 }
                             }
-
                         }
                     }
 
@@ -201,16 +199,12 @@ fun EventListScreen(
                                     contentScale = ContentScale.Fit,
                                     iterations = LottieConstants.IterateForever
                                 )
-
                             }
                         }
                     }
 
                     else -> {}
                 }
-
-
-
                 item {
 
                     Spacer(modifier = Modifier.height(24.dp))
@@ -220,9 +214,7 @@ fun EventListScreen(
                             start = 16.dp, end = 16.dp, bottom = 4.dp
                         )
                     )
-
                 }
-
                 when (popularEventsState) {
                     is UiState.Idle -> {
                         viewModel.getPopularEventList()
@@ -246,7 +238,6 @@ fun EventListScreen(
                     is UiState.Success -> {
                         item {
                             val popularEvents = popularEventsState.data.data!!.data
-
                             if (popularEvents.isNotEmpty()) {
                                 PopularEvents(
                                     popularEvents, navController = navController
@@ -267,7 +258,6 @@ fun EventListScreen(
                                     )
                                 }
                             }
-
                         }
                     }
 
@@ -292,11 +282,8 @@ fun EventListScreen(
 
                     else -> {}
                 }
-
                 item {
-
                     Spacer(modifier = Modifier.height(24.dp))
-
                     Header(
                         text = "Upcoming Events", modifier = Modifier.padding(
                             start = 16.dp,
@@ -305,19 +292,23 @@ fun EventListScreen(
                         )
                     )
                 }
-
                 stickyHeader {
                     TagBar(
                         onTagSelected = { tag ->
-
-                            // Tag: "Tech", "Non-Tech", etc., or null if deselected
-                            Log.d("Selected Tag", tag ?: "null")
-                            // TODO: Use tag in the query
-                            // api/events?page=1&field=createdAt&direction=desc&tags=hackathon
+                            if (tag == null) {
+                                selectedTag.value = null
+                            } else if (selectedTag.value == tag) {
+                                // Same tag clicked again — clear selection
+                                selectedTag.value = null
+                            } else {
+                                selectedTag.value = tag
+                                viewModel.fetchTaggedEvents(tag)
+                            }
                         }
                     )
-                }
 
+
+                }
                 items(eventsList.itemCount) { index ->
                     val event = eventsList[index]
                     event?.let {
@@ -344,7 +335,6 @@ fun EventListScreen(
 
                     }
                 }
-
                 eventsList.apply {
                     when {
                         loadState.refresh is LoadState.Loading || loadState.append is LoadState.Loading -> {
