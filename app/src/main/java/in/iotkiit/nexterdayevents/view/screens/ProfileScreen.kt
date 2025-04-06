@@ -391,11 +391,9 @@ fun ProfileScreen(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(48.dp))
-
                 Column(
-                    modifier = Modifier.padding(top = 16.dp),
-                    verticalArrangement = Arrangement.Center,
+                    modifier = Modifier.padding(top = 48.dp),
+                    verticalArrangement = Arrangement.Bottom,
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text(
