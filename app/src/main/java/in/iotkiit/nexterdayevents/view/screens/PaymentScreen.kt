@@ -155,7 +155,7 @@ fun PaymentScreen(
 
             is UiState.Loading -> {
                 Column(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.fillMaxSize().background(DarkBlack),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
@@ -163,7 +163,7 @@ fun PaymentScreen(
                         composition = loadingLottie,
                         modifier = Modifier.size(180.dp),
                         iterations = LottieConstants.IterateForever,
-                        speed = 2f
+                        speed = 1.5f
                     )
                 }
             }
