@@ -11,7 +11,7 @@ import `in`.iotkiit.nexterdayevents.view.components.core.ShimmerComponent
 
 @Composable
 fun EventUpcomingLoading(modifier: Modifier = Modifier) {
-    repeat(2) {
+    repeat(5) {
         EventUpcomingLoadingItem(modifier = modifier)
         Spacer(modifier = Modifier.height(16.dp))
     }

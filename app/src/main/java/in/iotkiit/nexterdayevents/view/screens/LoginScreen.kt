@@ -212,7 +212,7 @@ fun LoginScreen(
 
                 if (verifyTokenState is UiState.Loading) {
                     LottieAnimation(
-                        modifier = Modifier.size(180.dp),
+                        modifier = Modifier.size(120.dp),
                         composition = googleLoading,
                         iterations = LottieConstants.IterateForever,
                         contentScale = ContentScale.Fit

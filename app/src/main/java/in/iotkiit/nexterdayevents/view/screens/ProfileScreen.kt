@@ -178,7 +178,8 @@ fun ProfileScreen(
                                             composition = loadingLottie,
                                             modifier = Modifier.size(180.dp),
                                             contentScale = ContentScale.Fit,
-                                            iterations = LottieConstants.IterateForever
+                                            iterations = LottieConstants.IterateForever,
+                                            speed = 1.5f
                                         )
                                     }
                                 }
@@ -245,7 +246,8 @@ fun ProfileScreen(
                                             composition = noEventsLottie,
                                             modifier = Modifier.size(180.dp),
                                             contentScale = ContentScale.Fit,
-                                            iterations = LottieConstants.IterateForever
+                                            iterations = LottieConstants.IterateForever,
+                                            speed = 1.5f
                                         )
                                     }
                                 }
