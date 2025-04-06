@@ -83,6 +83,17 @@ class TeamRepo @Inject constructor(
                 emit(UiState.Failed("Server error please try later! "))
             } catch (e: Exception) {
                 emit(UiState.Failed(e.message.toString()))
+            } catch (e: retrofit2.HttpException) {
+                // Parse error body if available
+                val errorBody = e.response()?.errorBody()?.string()
+                val errorMessage = try {
+                    // Deserialize the error body to get the message
+                    val errorResponse = Gson().fromJson(errorBody, CustomResponse::class.java)
+                    errorResponse.message ?: "An unexpected error occurred"
+                } catch (parseException: Exception) {
+                    "An unexpected error occurred"
+                }
+                emit(UiState.Failed(errorMessage))
             }
         }
     }

@@ -167,12 +167,9 @@ class TeamViewModel @Inject constructor(
                     _joinTeamState.value = UiState.Failed("User not authenticated")
                     return@launch
                 }
-
                 teamRepo.joinTeam(idToken, id).collect { response ->
                     _joinTeamState.value = response
-                    if (response is UiState.Success) {
-                        Log.d("TeamViewModel", "Team fetched successfully: ${response.data}")
-                    }
+                    Log.d("Join Team", "$response")
                 }
             } catch (e: Exception) {
                 Log.e("TeamViewModel", "Error getting team: ${e.message}")
