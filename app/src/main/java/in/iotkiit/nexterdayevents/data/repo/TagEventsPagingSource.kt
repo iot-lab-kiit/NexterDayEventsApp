@@ -6,9 +6,8 @@ import `in`.iotkiit.nexterdayevents.data.model.Event
 import retrofit2.HttpException
 import java.io.IOException
 import java.net.UnknownHostException
-import javax.inject.Inject
 
-class TagEventsPagingSource @Inject constructor(
+class TagEventsPagingSource(
     private val repository: EventsRepo,
     private val authRepo: AuthRepo,
     private val tag: String
@@ -22,7 +21,7 @@ class TagEventsPagingSource @Inject constructor(
             val response = repository.getTagEvents(
                 page = page,
                 field = "from",
-                direction = "asc",
+                direction = "desc",
                 tag = tag,
                 accessToken = authRepo.getIdToken()
             )

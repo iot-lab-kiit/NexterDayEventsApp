@@ -15,12 +15,12 @@ fun EventCarouselLoading(modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
             .padding(20.dp)
-            .width(320.dp)
+            .fillMaxWidth(0.95f)
     ) {
         ShimmerComponent(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(220.dp)
+                .height(280.dp)
                 .clip(RoundedCornerShape(16.dp))
         )
 
