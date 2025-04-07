@@ -1,5 +1,7 @@
 package `in`.iotkiit.nexterdayevents
 
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import android.util.Log
@@ -16,6 +18,9 @@ import `in`.iotkiit.nexterdayevents.ui.theme.NexterDayEventsTheme
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        window.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+
         enableEdgeToEdge()
         setContent {
             NexterDayEventsTheme {

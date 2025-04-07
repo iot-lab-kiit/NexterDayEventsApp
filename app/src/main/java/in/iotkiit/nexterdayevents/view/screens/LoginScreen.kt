@@ -1,7 +1,15 @@
 package `in`.iotkiit.nexterdayevents.view.screens
 
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
 import android.util.Log
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -28,6 +36,7 @@ import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
 import com.airbnb.lottie.compose.LottieAnimation
 import com.airbnb.lottie.compose.LottieCompositionSpec
 import com.airbnb.lottie.compose.LottieConstants
@@ -58,6 +67,37 @@ fun LoginScreen(
     val verifyTokenState = loginViewModel.verifyTokenState.collectAsState().value
     var navigated by remember { mutableStateOf(false) }
 
+
+    //Notification permission for individual device
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        val notificationPermissionLauncher = rememberLauncherForActivityResult(
+            contract = ActivityResultContracts.RequestPermission(),
+            onResult = { isGranted ->
+                if (!isGranted) {
+                    Toast.makeText(
+                        context,
+                        "Please enable notification permissions to receive updates.",
+                        Toast.LENGTH_LONG
+                    ).show()
+                    val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                        data = Uri.fromParts("package", context.packageName, null)
+                    }
+                    context.startActivity(intent)
+                }
+            }
+        )
+
+        LaunchedEffect(Unit) {
+            val permissionCheck = ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.POST_NOTIFICATIONS
+            )
+            if (permissionCheck != PackageManager.PERMISSION_GRANTED) {
+                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
+    }
+
     val googleLoading by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.google_loading))
 
     val launcher = rememberFirebaseAuthLauncher(onAuthComplete = { result ->
@@ -77,7 +117,7 @@ fun LoginScreen(
                                     val fcmToken = task.result
                                     Log.d("FCM", "FCM Token: $fcmToken")
 
-                                    // ✅ Pass both ID Token and FCM Token to backend
+                                    // ✅ both fcm and id token sent to backend
                                     loginViewModel.verifyToken(idToken, fcmToken)
                                 } else {
                                     Log.e("FCM", "Fetching FCM token failed", task.exception)
@@ -172,7 +212,7 @@ fun LoginScreen(
 
                 if (verifyTokenState is UiState.Loading) {
                     LottieAnimation(
-                        modifier = Modifier.size(180.dp),
+                        modifier = Modifier.size(120.dp),
                         composition = googleLoading,
                         iterations = LottieConstants.IterateForever,
                         contentScale = ContentScale.Fit

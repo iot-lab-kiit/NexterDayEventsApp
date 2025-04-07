@@ -48,7 +48,6 @@ import `in`.iotkiit.nexterdayevents.ui.theme.metropolisFamily
 import `in`.iotkiit.nexterdayevents.view.components.core.PrimaryButton
 import `in`.iotkiit.nexterdayevents.view.components.core.TopBar
 import `in`.iotkiit.nexterdayevents.view.components.profile.CustomTextField
-import `in`.iotkiit.nexterdayevents.vm.EventsFetchViewModel
 import `in`.iotkiit.nexterdayevents.vm.TeamViewModel
 
 @Composable
@@ -74,12 +73,19 @@ fun JoinTeamScreen(
             }
 
             is UiState.Failed -> {
-                navController.currentBackStackEntry?.savedStateHandle?.set(
-                    "returnDestination", Screen.EventDetail.route
-                )
-                navController.navigate(Screen.ParticipantForm.route)
-                Toast.makeText(context, "Enter Participant Details", Toast.LENGTH_SHORT).show()
-
+                val message = joinTeamState.message
+                if (message.contains("payment not verified")) {
+                    Toast.makeText(context, "Payment is not verified from leader's end", Toast.LENGTH_SHORT).show()
+                } else if (message.contains("participant details not found")) {
+                    navController.currentBackStackEntry?.savedStateHandle?.set(
+                        "returnDestination", Screen.EventDetail.route
+                    )
+                    navController.navigate(Screen.ParticipantForm.route)
+                    Toast.makeText(context, "Enter participant details", Toast.LENGTH_SHORT).show()
+                    navController.navigate(Screen.ParticipantForm.route)
+                } else {
+                    Toast.makeText(context, joinTeamState.message, Toast.LENGTH_SHORT).show()
+                }
             }
 
             else -> {}

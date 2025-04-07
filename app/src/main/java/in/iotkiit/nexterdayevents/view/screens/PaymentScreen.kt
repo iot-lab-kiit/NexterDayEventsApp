@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -18,6 +19,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ButtonColors
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
@@ -28,9 +30,11 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -55,8 +59,10 @@ import `in`.iotkiit.nexterdayevents.view.components.core.PrimaryButton
 import `in`.iotkiit.nexterdayevents.view.components.core.TopBar
 import `in`.iotkiit.nexterdayevents.view.components.profile.CustomTextField
 import `in`.iotkiit.nexterdayevents.view.util.PaymentStatus
+import `in`.iotkiit.nexterdayevents.view.util.downloadImage
 import `in`.iotkiit.nexterdayevents.vm.EventsFetchViewModel
 import `in`.iotkiit.nexterdayevents.vm.TeamViewModel
+import kotlinx.coroutines.launch
 
 @Composable
 fun PaymentScreen(
@@ -66,6 +72,7 @@ fun PaymentScreen(
     eventsFetchViewModel: EventsFetchViewModel = hiltViewModel(),
     teamViewModel: TeamViewModel = hiltViewModel()
 ) {
+    val coroutineScope = rememberCoroutineScope()
     val paymentState = eventsFetchViewModel.eventById.collectAsState().value
     val updatePaymentState = eventsFetchViewModel.updatePaymentState.collectAsState().value
 
@@ -147,7 +154,7 @@ fun PaymentScreen(
 
             is UiState.Loading -> {
                 Column(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.fillMaxSize().background(DarkBlack),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
@@ -155,7 +162,7 @@ fun PaymentScreen(
                         composition = loadingLottie,
                         modifier = Modifier.size(180.dp),
                         iterations = LottieConstants.IterateForever,
-                        speed = 2f
+                        speed = 1.5f
                     )
                 }
             }
@@ -193,6 +200,23 @@ fun PaymentScreen(
                             contentDescription = "QR Code",
                             modifier = Modifier.size(269.dp),
                             contentScale = ContentScale.Fit
+                        )
+                        PrimaryButton(
+                            onClick = {
+                                coroutineScope.launch {
+                                    downloadImage(paymentQrUrl, context)
+                                    Toast.makeText(context, "Download started...", Toast.LENGTH_SHORT).show()
+                                }
+                            },
+                            text = "Download QR",
+                            shape = RoundedCornerShape(8.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Purple,
+                                contentColor = Color.White
+                            ),
+                            modifier = Modifier
+                                .fillMaxWidth(0.75f)
+                                .padding(8.dp)
                         )
                     }
 

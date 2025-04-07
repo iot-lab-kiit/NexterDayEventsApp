@@ -101,7 +101,6 @@ fun CreateTeamScreen(
 
             is UiState.Failed -> {
                 Log.d("Join Event Log", createTeamState.message)
-
                 navController.currentBackStackEntry?.savedStateHandle?.set(
                     "returnDestination", Screen.EventDetail.route
                 )

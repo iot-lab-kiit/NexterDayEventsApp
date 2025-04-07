@@ -34,8 +34,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import androidx.paging.LoadState
@@ -49,13 +51,14 @@ import com.google.firebase.auth.FirebaseAuth
 import `in`.iotkiit.nexterdayevents.R
 import `in`.iotkiit.nexterdayevents.navigation.Screen
 import `in`.iotkiit.nexterdayevents.state.UiState
+import `in`.iotkiit.nexterdayevents.ui.theme.metropolisFamily
 import `in`.iotkiit.nexterdayevents.view.components.core.EventCard
 import `in`.iotkiit.nexterdayevents.view.components.core.Header
 import `in`.iotkiit.nexterdayevents.view.components.core.TagBar
 import `in`.iotkiit.nexterdayevents.view.components.core.TopBar
-import `in`.iotkiit.nexterdayevents.view.components.detail.EventCarouselLoading
-import `in`.iotkiit.nexterdayevents.view.components.detail.PopularEventsShimmer
-import `in`.iotkiit.nexterdayevents.view.components.detail.UpcomingEventsShimmer
+import `in`.iotkiit.nexterdayevents.view.components.home.EventCarouselLoading
+import `in`.iotkiit.nexterdayevents.view.components.home.EventPopularLoading
+import `in`.iotkiit.nexterdayevents.view.components.home.EventUpcomingLoading
 import `in`.iotkiit.nexterdayevents.view.components.home.ImageSlider
 import `in`.iotkiit.nexterdayevents.view.components.home.PopularEvents
 import `in`.iotkiit.nexterdayevents.view.util.parseDate
@@ -81,7 +84,6 @@ fun EventListScreen(
     val popularEventsState = viewModel.popularEvents.collectAsState().value
     val carouselEventsState = viewModel.carouselEvents.collectAsState().value
 
-    val loadingLottie by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.loading))
     val noInternetLottie by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.internet_error_anim))
     val noEventsLottie by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.no_events_anim))
 
@@ -143,8 +145,8 @@ fun EventListScreen(
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.Center
                             ) {
-//
                                 EventCarouselLoading()
+//                                EventUpcomingLoading()
                             }
                         }
                     }
@@ -165,43 +167,6 @@ fun EventListScreen(
                                     filteredEvents,
                                     navController = navController
                                 )
-                            } else {
-                                Column(
-                                    modifier = Modifier
-                                        .fillMaxHeight()
-                                        .fillMaxWidth(),
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.Center
-                                ) {
-                                    LottieAnimation(
-                                        composition = noEventsLottie,
-                                        modifier = Modifier.size(220.dp),
-                                        contentScale = ContentScale.Fit,
-                                        iterations = LottieConstants.IterateForever
-                                    )
-
-                                }
-                            }
-
-                        }
-                    }
-
-                    is UiState.Failed -> {
-                        item {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxHeight()
-                                    .fillMaxWidth(),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.Center
-                            ) {
-                                LottieAnimation(
-                                    composition = noInternetLottie,
-                                    modifier = Modifier.size(180.dp),
-                                    contentScale = ContentScale.Fit,
-                                    iterations = LottieConstants.IterateForever
-                                )
-
                             }
                         }
                     }
@@ -209,19 +174,6 @@ fun EventListScreen(
                     else -> {}
                 }
 
-
-
-                item {
-
-                    Spacer(modifier = Modifier.height(24.dp))
-
-                    Header(
-                        text = "Popular Events", modifier = Modifier.padding(
-                            start = 16.dp, end = 16.dp, bottom = 4.dp
-                        )
-                    )
-
-                }
 
                 when (popularEventsState) {
                     is UiState.Idle -> {
@@ -237,13 +189,25 @@ fun EventListScreen(
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.Center
                             ) {
-
-                                PopularEventsShimmer()
+                                EventPopularLoading()
                             }
                         }
                     }
 
                     is UiState.Success -> {
+
+                        item {
+
+                            Spacer(modifier = Modifier.height(24.dp))
+
+                            Header(
+                                text = "Popular Events", modifier = Modifier.padding(
+                                    start = 16.dp, end = 16.dp, bottom = 4.dp
+                                )
+                            )
+
+                        }
+
                         item {
                             val popularEvents = popularEventsState.data.data!!.data
 
@@ -268,25 +232,6 @@ fun EventListScreen(
                                 }
                             }
 
-                        }
-                    }
-
-                    is UiState.Failed -> {
-                        item {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxHeight()
-                                    .fillMaxWidth(),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.Center
-                            ) {
-                                LottieAnimation(
-                                    composition = noInternetLottie,
-                                    modifier = Modifier.size(180.dp),
-                                    contentScale = ContentScale.Fit,
-                                    iterations = LottieConstants.IterateForever
-                                )
-                            }
                         }
                     }
 
@@ -356,7 +301,7 @@ fun EventListScreen(
                                     horizontalAlignment = Alignment.CenterHorizontally,
                                     verticalArrangement = Arrangement.Center
                                 ) {
-                                    UpcomingEventsShimmer()
+                                    EventUpcomingLoading()
                                 }
                             }
                         }
@@ -368,15 +313,40 @@ fun EventListScreen(
                                 is HttpException -> "Server error: ${error.code()}"
                                 else -> "Unexpected error: ${error.localizedMessage ?: "Unknown error"}"
                             }
+                            Log.d("Error", errorMessage)
                             item {
-                                Text(
-                                    text = errorMessage,
-                                    color = Color.Red,
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(16.dp),
-                                    textAlign = TextAlign.Center
-                                )
+                                Column(
+                                    modifier = Modifier.fillMaxSize(),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.Center
+                                ) {
+                                    Spacer(modifier = Modifier.height(48.dp))
+
+                                    LottieAnimation(
+                                        composition = noInternetLottie,
+                                        modifier = Modifier
+                                            .size(160.dp),
+                                        contentScale = ContentScale.Fit,
+                                        iterations = LottieConstants.IterateForever
+                                    )
+
+                                    Text(
+                                        text = "No internet connection",
+                                        fontFamily = metropolisFamily,
+                                        fontSize = 17.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = Color.Gray,
+                                        modifier = Modifier.padding(12.dp),
+                                        textAlign = TextAlign.Center
+                                    )
+                                    Text(
+                                        text = "Please check your network",
+                                        fontFamily = metropolisFamily,
+                                        fontSize = 12.sp,
+                                        color = Color.Gray,
+                                        textAlign = TextAlign.Center
+                                    )
+                                }
                             }
                         }
 
@@ -387,6 +357,7 @@ fun EventListScreen(
                                 is HttpException -> "Server error: ${appendError.code()}"
                                 else -> "Unexpected error: ${appendError.localizedMessage ?: "Unknown error"}"
                             }
+                            Log.d("Error", appendErrorMessage)
                             item {
                                 Column(
                                     modifier = Modifier
@@ -394,14 +365,6 @@ fun EventListScreen(
                                         .padding(16.dp),
                                     horizontalAlignment = Alignment.CenterHorizontally
                                 ) {
-                                    Text(
-                                        text = appendErrorMessage,
-                                        color = Color.Red,
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(16.dp),
-                                        textAlign = TextAlign.Center
-                                    )
                                     Button(onClick = { eventsList.retry() }) {
                                         Text("Retry")
                                     }
@@ -429,7 +392,6 @@ fun EventListScreen(
                         }
                     }
                 }
-
             }
         }
     }
