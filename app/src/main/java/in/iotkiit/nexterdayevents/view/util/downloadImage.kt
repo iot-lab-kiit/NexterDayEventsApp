@@ -8,7 +8,7 @@ import java.io.File
 
 suspend fun downloadImage(url: String, context: Context) {
     val folderName = "Nexterday"
-    val fileName = "image_${System.currentTimeMillis()}.jpg"
+    val fileName = "PaymentQrNXD_${System.currentTimeMillis()}.jpg"
 
     val picturesDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES)
     val nexterdayDir = File(picturesDir, folderName)

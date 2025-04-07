@@ -26,7 +26,7 @@ fun FilterChip(
     onClick: () -> Unit,
 ) {
     InputChip(
-        modifier = Modifier.padding(4.dp),
+        modifier = Modifier.padding(horizontal = 4.dp),
         onClick = onClick,
         label = {
             Text(
