@@ -6,8 +6,9 @@ import androidx.lifecycle.viewModelScope
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
+import androidx.paging.PagingSource
+import androidx.paging.PagingState
 import androidx.paging.cachedIn
-import androidx.paging.log
 import dagger.hilt.android.lifecycle.HiltViewModel
 import `in`.iotkiit.nexterdayevents.data.model.CreateTeamBody
 import `in`.iotkiit.nexterdayevents.data.model.CustomResponse
@@ -21,9 +22,11 @@ import `in`.iotkiit.nexterdayevents.data.repo.EventsRepo
 import `in`.iotkiit.nexterdayevents.data.repo.FavoriteEventsPagingSource
 import `in`.iotkiit.nexterdayevents.data.repo.JoinedEventsPagingSource
 import `in`.iotkiit.nexterdayevents.data.repo.TagEventsPagingSource
+import `in`.iotkiit.nexterdayevents.data.repo.TagEventsPagingSourceFactory
 import `in`.iotkiit.nexterdayevents.state.UiState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.launch
 import okio.IOException
 import retrofit2.HttpException
@@ -34,6 +37,8 @@ class EventsFetchViewModel @Inject constructor(
     private val eventsPagingSource: EventsPagingSource,
     private val joinedEventsPagingSource: JoinedEventsPagingSource,
     private val favouriteEventsPagingSource: FavoriteEventsPagingSource,
+    private val repository: EventsRepo,
+    private val tagEventsPagingSourceFactory: TagEventsPagingSourceFactory,
     private val authRepo: AuthRepo,
     private val eventsRepo: EventsRepo
 ) : ViewModel() {
@@ -41,12 +46,7 @@ class EventsFetchViewModel @Inject constructor(
     private val _eventsResponse: MutableStateFlow<PagingData<Event>> =
         MutableStateFlow(PagingData.empty())
     val eventsResponse = _eventsResponse.asStateFlow()
-
-    init {
-        fetchAllEvents()
-    }
-
-    private fun fetchAllEvents() {
+    fun fetchAllEvents() {
         viewModelScope.launch {
             Pager(
                 PagingConfig(
@@ -107,12 +107,35 @@ class EventsFetchViewModel @Inject constructor(
             }
         }
     }
+    private val _currentTag = MutableStateFlow<String?>(null)
+    val tagEvents = _currentTag.flatMapLatest { tag ->
+        if (tag == null) {
+            // Return empty flow or default events when no tag is selected
+            // Implement based on your app's requirements
+            Pager(PagingConfig(pageSize = 10)) {
+                // Return an empty paging source or default events source
+                EmptyPagingSource()
+            }.flow.cachedIn(viewModelScope)
+        } else {
+            Pager(PagingConfig(pageSize = 10)) {
+                tagEventsPagingSourceFactory.create(tag)
+            }.flow.cachedIn(viewModelScope)
+        }
+    }
+    fun setTag(tag: String) {
+        _currentTag.value = tag
+    }
+    private class EmptyPagingSource : PagingSource<Int, Event>() {
+        override fun getRefreshKey(state: PagingState<Int, Event>): Int? = null
+        override suspend fun load(params: LoadParams<Int>): LoadResult<Int, Event> =
+            LoadResult.Page(emptyList(), null, null)
+    }
 
-    private val _taggedEventsState: MutableStateFlow<PagingData<Event>> =
+    private val _tagEventResponse: MutableStateFlow<PagingData<Event>> =
         MutableStateFlow(PagingData.empty())
-    val taggedEventsState = _taggedEventsState.asStateFlow()
-
+    val tagEventResponse = _tagEventResponse.asStateFlow()
     fun fetchTaggedEvents(tag: String) {
+        setTag(tag)  // Use your existing setTag method
         viewModelScope.launch {
             Pager(
                 PagingConfig(
@@ -120,13 +143,12 @@ class EventsFetchViewModel @Inject constructor(
                     enablePlaceholders = true
                 )
             ) {
-                TagEventsPagingSource(eventsRepo, authRepo, tag)
+                tagEventsPagingSourceFactory.create(tag)
             }.flow.cachedIn(viewModelScope).collect {
-                _taggedEventsState.value = it
+                _tagEventResponse.value = it
             }
         }
     }
-
 
     private val _popularEvents: MutableStateFlow<UiState<CustomResponse<PaginatedData<Event>>>> =
         MutableStateFlow(UiState.Idle)

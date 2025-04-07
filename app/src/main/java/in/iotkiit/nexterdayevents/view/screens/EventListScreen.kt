@@ -27,7 +27,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -72,7 +74,6 @@ import java.time.LocalDateTime
 fun EventListScreen(
     navController: NavController, viewModel: EventsFetchViewModel = hiltViewModel()
 ) {
-
     val currentDate = LocalDateTime.now()
     val sevenDaysFromNow = currentDate.plusDays(7)
 
@@ -80,7 +81,16 @@ fun EventListScreen(
     val displayName = user?.displayName ?: "User"
     val profileImageUrl = user?.photoUrl?.toString()
 
-    val eventsList = viewModel.eventsResponse.collectAsLazyPagingItems()
+    // Track selected tag
+    var selectedTag by remember { mutableStateOf<String?>(null) }
+
+    // Get the appropriate event list based on tag selection
+    val eventsList = if (selectedTag == null) {
+        viewModel.eventsResponse.collectAsLazyPagingItems()
+    } else {
+        viewModel.tagEventResponse.collectAsLazyPagingItems()
+    }
+
     val popularEventsState = viewModel.popularEvents.collectAsState().value
     val carouselEventsState = viewModel.carouselEvents.collectAsState().value
 
@@ -122,7 +132,6 @@ fun EventListScreen(
         Surface(
             color = MaterialTheme.colorScheme.surfaceContainerLowest
         ) {
-
             LazyColumn(
                 modifier = Modifier
                     .padding(paddingValues)
@@ -130,7 +139,6 @@ fun EventListScreen(
                     .fillMaxSize(),
                 contentPadding = PaddingValues(bottom = 16.dp),
             ) {
-
                 when (carouselEventsState) {
                     is UiState.Idle -> {
                         viewModel.getCarouselEventList()
@@ -146,7 +154,6 @@ fun EventListScreen(
                                 verticalArrangement = Arrangement.Center
                             ) {
                                 EventCarouselLoading()
-//                                EventUpcomingLoading()
                             }
                         }
                     }
@@ -174,7 +181,6 @@ fun EventListScreen(
                     else -> {}
                 }
 
-
                 when (popularEventsState) {
                     is UiState.Idle -> {
                         viewModel.getPopularEventList()
@@ -195,9 +201,7 @@ fun EventListScreen(
                     }
 
                     is UiState.Success -> {
-
                         item {
-
                             Spacer(modifier = Modifier.height(24.dp))
 
                             Header(
@@ -205,7 +209,6 @@ fun EventListScreen(
                                     start = 16.dp, end = 16.dp, bottom = 4.dp
                                 )
                             )
-
                         }
 
                         item {
@@ -231,7 +234,6 @@ fun EventListScreen(
                                     )
                                 }
                             }
-
                         }
                     }
 
@@ -239,7 +241,6 @@ fun EventListScreen(
                 }
 
                 item {
-
                     Spacer(modifier = Modifier.height(24.dp))
 
                     Header(
@@ -254,16 +255,135 @@ fun EventListScreen(
                 stickyHeader {
                     TagBar(
                         onTagSelected = { tag ->
+                            selectedTag = tag
 
-                            // Tag: "Tech", "Non-Tech", etc., or null if deselected
-                            Log.d("Selected Tag", tag ?: "null")
-                            // TODO: Use tag in the query
-                            // api/events?page=1&field=createdAt&direction=desc&tags=hackathon
+                            // When tag changes, fetch relevant events
+                            if (tag != null) {
+                                viewModel.fetchTaggedEvents(tag)
+                            } else {
+                                // Reset to all events when tag is deselected
+                                viewModel.fetchAllEvents()
+                            }
                         }
                     )
                 }
 
-                items(eventsList.itemCount) { index ->
+                // Display loading/error states for the current list
+                when {
+                    eventsList.loadState.refresh is LoadState.Loading -> {
+                        item {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxSize(),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center
+                            ) {
+                                EventUpcomingLoading()
+                            }
+                        }
+                    }
+
+                    eventsList.loadState.refresh is LoadState.Error -> {
+                        val error = (eventsList.loadState.refresh as LoadState.Error).error
+                        val errorMessage = when (error) {
+                            is UnknownHostException -> "No Internet Connection"
+                            is HttpException -> "Server error: ${error.code()}"
+                            else -> "Unexpected error: ${error.localizedMessage ?: "Unknown error"}"
+                        }
+                        Log.d("Error", errorMessage)
+                        item {
+                            Column(
+                                modifier = Modifier.fillMaxSize(),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center
+                            ) {
+                                Spacer(modifier = Modifier.height(48.dp))
+
+                                LottieAnimation(
+                                    composition = noInternetLottie,
+                                    modifier = Modifier
+                                        .size(160.dp),
+                                    contentScale = ContentScale.Fit,
+                                    iterations = LottieConstants.IterateForever
+                                )
+
+                                Text(
+                                    text = "No internet connection",
+                                    fontFamily = metropolisFamily,
+                                    fontSize = 17.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = Color.Gray,
+                                    modifier = Modifier.padding(12.dp),
+                                    textAlign = TextAlign.Center
+                                )
+                                Text(
+                                    text = "Please check your network",
+                                    fontFamily = metropolisFamily,
+                                    fontSize = 12.sp,
+                                    color = Color.Gray,
+                                    textAlign = TextAlign.Center
+                                )
+                            }
+                        }
+                    }
+
+                    eventsList.loadState.append is LoadState.Loading -> {
+                        item {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxSize(),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                EventUpcomingLoading()
+                            }
+                        }
+                    }
+
+                    eventsList.loadState.append is LoadState.Error -> {
+                        val appendError = (eventsList.loadState.append as LoadState.Error).error
+                        val appendErrorMessage = when (appendError) {
+                            is UnknownHostException -> "No Internet Connection"
+                            is HttpException -> "Server error: ${appendError.code()}"
+                            else -> "Unexpected error: ${appendError.localizedMessage ?: "Unknown error"}"
+                        }
+                        Log.d("Error", appendErrorMessage)
+                        item {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxSize(),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Button(onClick = { eventsList.retry() }) {
+                                    Text("Retry")
+                                }
+                            }
+                        }
+                    }
+
+                    eventsList.loadState.refresh is LoadState.NotLoading && eventsList.itemCount == 0 -> {
+                        item {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxSize(),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center
+                            ) {
+                                LottieAnimation(
+                                    composition = noEventsLottie,
+                                    modifier = Modifier.size(180.dp),
+                                    contentScale = ContentScale.Fit,
+                                    iterations = LottieConstants.IterateForever
+                                )
+                            }
+                        }
+                    }
+                }
+
+                // Display events
+                items(
+                    count = eventsList.itemCount,
+                    key = { index -> eventsList[index]?.id ?: index }
+                ) { index ->
                     val event = eventsList[index]
                     event?.let {
                         val venue = when {
@@ -286,109 +406,34 @@ fun EventListScreen(
                                 horizontal = 20.dp, vertical = 12.dp
                             )
                         )
-
                     }
                 }
+                item {
+                    if ((eventsList.loadState.refresh is LoadState.NotLoading) &&
+                        (eventsList.itemCount == 0)) {
 
-                eventsList.apply {
-                    when {
-                        loadState.refresh is LoadState.Loading || loadState.append is LoadState.Loading -> {
-                            item {
-                                Column(
-                                    modifier = Modifier
-                                        .fillMaxHeight()
-                                        .fillMaxWidth(),
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.Center
-                                ) {
-                                    EventUpcomingLoading()
-                                }
-                            }
-                        }
+                        Column(
+                            modifier = Modifier
+                                .fillMaxSize(),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center
+                        ) {
+                            LottieAnimation(
+                                composition = noEventsLottie,
+                                modifier = Modifier.size(180.dp),
+                                contentScale = ContentScale.Fit,
+                                iterations = LottieConstants.IterateForever
+                            )
 
-                        loadState.refresh is LoadState.Error -> {
-                            val error = (loadState.refresh as LoadState.Error).error
-                            val errorMessage = when (error) {
-                                is UnknownHostException -> "No Internet Connection"
-                                is HttpException -> "Server error: ${error.code()}"
-                                else -> "Unexpected error: ${error.localizedMessage ?: "Unknown error"}"
-                            }
-                            Log.d("Error", errorMessage)
-                            item {
-                                Column(
-                                    modifier = Modifier.fillMaxSize(),
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.Center
-                                ) {
-                                    Spacer(modifier = Modifier.height(48.dp))
-
-                                    LottieAnimation(
-                                        composition = noInternetLottie,
-                                        modifier = Modifier
-                                            .size(160.dp),
-                                        contentScale = ContentScale.Fit,
-                                        iterations = LottieConstants.IterateForever
-                                    )
-
-                                    Text(
-                                        text = "No internet connection",
-                                        fontFamily = metropolisFamily,
-                                        fontSize = 17.sp,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = Color.Gray,
-                                        modifier = Modifier.padding(12.dp),
-                                        textAlign = TextAlign.Center
-                                    )
-                                    Text(
-                                        text = "Please check your network",
-                                        fontFamily = metropolisFamily,
-                                        fontSize = 12.sp,
-                                        color = Color.Gray,
-                                        textAlign = TextAlign.Center
-                                    )
-                                }
-                            }
-                        }
-
-                        loadState.append is LoadState.Error -> {
-                            val appendError = (loadState.append as LoadState.Error).error
-                            val appendErrorMessage = when (appendError) {
-                                is UnknownHostException -> "No Internet Connection"
-                                is HttpException -> "Server error: ${appendError.code()}"
-                                else -> "Unexpected error: ${appendError.localizedMessage ?: "Unknown error"}"
-                            }
-                            Log.d("Error", appendErrorMessage)
-                            item {
-                                Column(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(16.dp),
-                                    horizontalAlignment = Alignment.CenterHorizontally
-                                ) {
-                                    Button(onClick = { eventsList.retry() }) {
-                                        Text("Retry")
-                                    }
-                                }
-                            }
-                        }
-
-                        loadState.refresh is LoadState.NotLoading && eventsList.itemCount == 0 -> {
-                            item {
-                                Column(
-                                    modifier = Modifier
-                                        .fillMaxHeight()
-                                        .fillMaxWidth(),
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.Center
-                                ) {
-                                    LottieAnimation(
-                                        composition = noEventsLottie,
-                                        modifier = Modifier.size(180.dp),
-                                        contentScale = ContentScale.Fit,
-                                        iterations = LottieConstants.IterateForever
-                                    )
-                                }
-                            }
+                            Text(
+                                text = if (selectedTag != null) "No events found for $selectedTag" else "No upcoming events found",
+                                fontFamily = metropolisFamily,
+                                fontSize = 17.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = Color.Gray,
+                                modifier = Modifier.padding(12.dp),
+                                textAlign = TextAlign.Center
+                            )
                         }
                     }
                 }
