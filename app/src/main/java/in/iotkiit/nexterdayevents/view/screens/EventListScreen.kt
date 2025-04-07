@@ -25,6 +25,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -81,14 +82,21 @@ fun EventListScreen(
     val displayName = user?.displayName ?: "User"
     val profileImageUrl = user?.photoUrl?.toString()
 
-    // Track selected tag
-    var selectedTag by remember { mutableStateOf<String?>(null) }
+    // Use the tag from the ViewModel
+    val selectedTag by viewModel.selectedTag.collectAsState()
 
     // Get the appropriate event list based on tag selection
     val eventsList = if (selectedTag == null) {
         viewModel.eventsResponse.collectAsLazyPagingItems()
     } else {
         viewModel.tagEventResponse.collectAsLazyPagingItems()
+    }
+
+    // Initialize the data when the screen loads
+    LaunchedEffect(Unit) {
+        if (selectedTag == null) {
+            viewModel.fetchAllEvents()
+        }
     }
 
     val popularEventsState = viewModel.popularEvents.collectAsState().value
@@ -254,16 +262,9 @@ fun EventListScreen(
 
                 stickyHeader {
                     TagBar(
+                        selectedTag = selectedTag,
                         onTagSelected = { tag ->
-                            selectedTag = tag
-
-                            // When tag changes, fetch relevant events
-                            if (tag != null) {
-                                viewModel.fetchTaggedEvents(tag)
-                            } else {
-                                // Reset to all events when tag is deselected
-                                viewModel.fetchAllEvents()
-                            }
+                            viewModel.setSelectedTag(tag)
                         }
                     )
                 }

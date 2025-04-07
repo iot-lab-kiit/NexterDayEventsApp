@@ -10,8 +10,10 @@ import `in`.iotkiit.nexterdayevents.data.remote.TeamApi
 import `in`.iotkiit.nexterdayevents.data.remote.AuthApi
 import `in`.iotkiit.nexterdayevents.data.remote.EventApi
 import `in`.iotkiit.nexterdayevents.data.remote.ParticipantApi
+import `in`.iotkiit.nexterdayevents.data.repo.AuthRepo
 import `in`.iotkiit.nexterdayevents.data.repo.EventsRepo
 import `in`.iotkiit.nexterdayevents.data.repo.ParticipantRepo
+import `in`.iotkiit.nexterdayevents.data.repo.TagEventsPagingSourceFactory
 import `in`.iotkiit.nexterdayevents.data.repo.TeamRepo
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
@@ -62,6 +64,15 @@ object AppModule {
     @Singleton
     fun provideEventsApi(retrofit: Retrofit): EventApi {
         return retrofit.create(EventApi::class.java)
+    }
+
+    @Singleton
+    @Provides
+    fun provideTagEventsPagingSourceFactory(
+        repository: EventsRepo,
+        authRepo: AuthRepo
+    ): TagEventsPagingSourceFactory {
+        return TagEventsPagingSourceFactory(repository, authRepo)
     }
 
     @Provides

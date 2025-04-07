@@ -122,6 +122,24 @@ class EventsFetchViewModel @Inject constructor(
             }.flow.cachedIn(viewModelScope)
         }
     }
+
+    // Add to EventsFetchViewModel
+    private val _selectedTag = MutableStateFlow<String?>(null)
+    val selectedTag = _selectedTag.asStateFlow()
+
+    fun setSelectedTag(tag: String?) {
+        if (_selectedTag.value != tag) {
+            _selectedTag.value = tag
+
+            if (tag != null) {
+                fetchTaggedEvents(tag)
+            } else {
+                fetchAllEvents()
+            }
+        }
+    }
+
+
     fun setTag(tag: String) {
         _currentTag.value = tag
     }

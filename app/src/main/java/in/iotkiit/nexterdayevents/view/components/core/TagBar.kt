@@ -25,22 +25,29 @@ import `in`.iotkiit.nexterdayevents.view.util.LinkHandler
 
 @Composable
 fun TagBar(
+    selectedTag: String?, // This is the tag from the ViewModel
     modifier: Modifier = Modifier,
-    onTagSelected: (String?) -> Unit // returns tag like "Tech"
+    onTagSelected: (String?) -> Unit // This will update the ViewModel
 ) {
     val allTags = remember { EventTag.values().toList() }
-    var selectedTag by remember { mutableStateOf<EventTag?>(null) }
-    val view = LocalView.current
     val listState = rememberLazyListState()
+    val view = LocalView.current
 
-    val displayTags = remember(selectedTag) {
-        if (selectedTag == null) allTags
-        else listOf(selectedTag!!) + allTags.filter { it != selectedTag }
+    // Convert the String tag to EventTag object
+    val selectedEventTag = remember(selectedTag) {
+        if (selectedTag == null) null
+        else allTags.find { it.label == selectedTag }
     }
 
-    LaunchedEffect(selectedTag) {
+    // Reorganize tags to show selected tag first
+    val displayTags = remember(selectedEventTag) {
+        if (selectedEventTag == null) allTags
+        else listOf(selectedEventTag) + allTags.filter { it != selectedEventTag }
+    }
+
+    // Only scroll to beginning when tag changes
+    LaunchedEffect(selectedEventTag) {
         listState.animateScrollToItem(0)
-        onTagSelected(selectedTag?.label) // String or null
     }
 
     Surface(
@@ -57,10 +64,11 @@ fun TagBar(
             items(displayTags) { tag ->
                 FilterChip(
                     text = tag.label,
-                    selected = selectedTag == tag,
+                    selected = selectedEventTag == tag,
                     onClick = {
                         LinkHandler().performHapticFeedback(view)
-                        selectedTag = if (selectedTag == tag) null else tag
+                        // Update the ViewModel's state
+                        onTagSelected(if (selectedEventTag == tag) null else tag.label)
                     }
                 )
             }
