@@ -375,6 +375,16 @@ fun EventListScreen(
                                     contentScale = ContentScale.Fit,
                                     iterations = LottieConstants.IterateForever
                                 )
+
+                                Text(
+                                    text = if (selectedTag != null) "No events found for $selectedTag" else "No upcoming events found",
+                                    fontFamily = metropolisFamily,
+                                    fontSize = 17.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = Color.Gray,
+                                    modifier = Modifier.padding(12.dp),
+                                    textAlign = TextAlign.Center
+                                )
                             }
                         }
                     }
@@ -407,35 +417,6 @@ fun EventListScreen(
                                 horizontal = 20.dp, vertical = 12.dp
                             )
                         )
-                    }
-                }
-                item {
-                    if ((eventsList.loadState.refresh is LoadState.NotLoading) &&
-                        (eventsList.itemCount == 0)) {
-
-                        Column(
-                            modifier = Modifier
-                                .fillMaxSize(),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center
-                        ) {
-                            LottieAnimation(
-                                composition = noEventsLottie,
-                                modifier = Modifier.size(180.dp),
-                                contentScale = ContentScale.Fit,
-                                iterations = LottieConstants.IterateForever
-                            )
-
-                            Text(
-                                text = if (selectedTag != null) "No events found for $selectedTag" else "No upcoming events found",
-                                fontFamily = metropolisFamily,
-                                fontSize = 17.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = Color.Gray,
-                                modifier = Modifier.padding(12.dp),
-                                textAlign = TextAlign.Center
-                            )
-                        }
                     }
                 }
             }

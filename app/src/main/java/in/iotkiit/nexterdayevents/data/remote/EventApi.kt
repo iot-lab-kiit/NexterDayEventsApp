@@ -32,9 +32,7 @@ interface EventApi {
     @GET("events")
     suspend fun getTagEvents(
         @Query("page") page: Int,
-        @Query("field") field: String,
-        @Query("direction") direction: String,
-        @Query("tags") tag: String,
+        @Query("q") tag: String,
         @Header("Authorization") accessToken: String
     ): CustomResponse<PaginatedData<Event>>
 

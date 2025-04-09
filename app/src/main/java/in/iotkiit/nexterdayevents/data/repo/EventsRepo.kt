@@ -40,17 +40,13 @@ class EventsRepo @Inject constructor(
 
     suspend fun getTagEvents(
         page: Int,
-        field: String,
-        direction: String,
         tag: String,
         accessToken: String
     ): CustomResponse<PaginatedData<Event>>? {
         return try {
             eventApi.getTagEvents(
                 page = page,
-                field = field,
                 tag = tag,
-                direction = direction,
                 accessToken = accessToken
             )
         } catch (e: Exception) {
