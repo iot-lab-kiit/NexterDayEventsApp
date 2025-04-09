@@ -2,9 +2,10 @@ package `in`.iotkiit.nexterdayevents.view.util
 
 enum class EventTag(val label: String) {
     TECH("Tech"),
-    NON_TECH("Non-Tech"),
-    HACKATHON("Hackathon"),
+    FASHION("Fashion"),
+    COMPETITION("Competition"),
     CULTURAL("Cultural"),
-    MUSIC("Music"),
-    FLASH_MOBS("Flash Mobs");
+    SEMINAR("Seminar"),
+    WORKSHOP("Workshop"),
+    OTHERS("Others");
 }
