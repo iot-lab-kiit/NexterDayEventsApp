@@ -62,9 +62,9 @@ fun ShimmerImage(imgUrl: String, modifier: Modifier) {
 fun shimmerBrush(showShimmer: Boolean = true, targetValue: Float = 1000f): Brush {
     return if (showShimmer) {
         val shimmerColors = listOf(
-            Color.White.copy(alpha = 0.3f),
-            Color.LightGray.copy(alpha = 0.2f),
-            Color.White.copy(alpha = 0.3f),
+            Color.White.copy(0.05f),
+            Color.LightGray.copy(0.1f),
+            Color.White.copy(0.05f),
         )
 
         val transition = rememberInfiniteTransition()

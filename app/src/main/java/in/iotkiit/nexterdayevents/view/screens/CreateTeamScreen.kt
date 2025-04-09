@@ -1,5 +1,6 @@
 package `in`.iotkiit.nexterdayevents.view.screens
 
+import android.util.Log
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -53,8 +54,6 @@ import com.airbnb.lottie.compose.LottieCompositionSpec
 import com.airbnb.lottie.compose.LottieConstants
 import com.airbnb.lottie.compose.rememberLottieComposition
 import `in`.iotkiit.nexterdayevents.R
-import `in`.iotkiit.nexterdayevents.data.model.CustomResponse
-import `in`.iotkiit.nexterdayevents.data.model.GetTeamResponse
 import `in`.iotkiit.nexterdayevents.navigation.Screen
 import `in`.iotkiit.nexterdayevents.state.UiState
 import `in`.iotkiit.nexterdayevents.ui.theme.DarkBlack
@@ -84,19 +83,15 @@ fun CreateTeamScreen(
         eventFetchViewModel.getEventById(eventId)
     }
     val eventState = eventFetchViewModel.eventById.collectAsState().value
-    val isLeader = when (eventState) {
-        is UiState.Success -> eventState.data.data?.isLeader == true
-        else -> false
-    }
     val currentTeamSize = 1 + teamMembers.value.size
     val loadingLottie by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.loading))
-    val createTeamState by teamViewModel.createTeamState.collectAsState()
+    val createTeamState = teamViewModel.createTeamState.collectAsState().value
     LaunchedEffect(createTeamState) {
         when (createTeamState) {
             is UiState.Success -> {
                 Toast.makeText(context, "Team created successfully!", Toast.LENGTH_SHORT).show()
                 val teamId =
-                    (createTeamState as UiState.Success<CustomResponse<GetTeamResponse>>).data.data?.id
+                    createTeamState.data.data?.id
                 if (teamId != null) {
                     navController.navigate(Screen.TeamDetail.route + "/$eventId" + "/$teamId")
                 } else {
@@ -105,29 +100,17 @@ fun CreateTeamScreen(
             }
 
             is UiState.Failed -> {
-                Toast.makeText(
-                    context,
-                    "",
-                    Toast.LENGTH_SHORT
-                ).show()
-
-                if ((createTeamState as UiState.Failed).message == "participant details not found") {
-                    navController.currentBackStackEntry?.savedStateHandle?.set(
-                        "returnDestination", Screen.EventDetail.route
-                    )
-                    navController.navigate(Screen.ParticipantForm.route)
-                    Toast.makeText(context, "Enter Participant Details", Toast.LENGTH_SHORT).show()
-                } else Toast.makeText(
-                    context,
-                    (createTeamState as UiState.Failed).message,
-                    Toast.LENGTH_SHORT
-                ).show()
+                Log.d("Join Event Log", createTeamState.message)
+                navController.currentBackStackEntry?.savedStateHandle?.set(
+                    "returnDestination", Screen.EventDetail.route
+                )
+                navController.navigate(Screen.ParticipantForm.route)
+                Toast.makeText(context, "Enter Participant Details", Toast.LENGTH_SHORT).show()
             }
 
-            else -> Unit
+            else -> {}
         }
     }
-
     Scaffold(
         topBar = {
             TopBar(
@@ -256,7 +239,8 @@ fun CreateTeamScreen(
                     LottieAnimation(
                         composition = loadingLottie,
                         modifier = Modifier.size(180.dp),
-                        iterations = LottieConstants.IterateForever
+                        iterations = LottieConstants.IterateForever,
+                        speed = 1.5f
                     )
                 }
             }

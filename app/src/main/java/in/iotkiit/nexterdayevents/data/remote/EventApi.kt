@@ -2,6 +2,7 @@ package `in`.iotkiit.nexterdayevents.data.remote
 
 import `in`.iotkiit.nexterdayevents.data.model.CustomResponse
 import `in`.iotkiit.nexterdayevents.data.model.Event
+import `in`.iotkiit.nexterdayevents.data.model.GetTeamResponse
 import `in`.iotkiit.nexterdayevents.data.model.PaginatedData
 import `in`.iotkiit.nexterdayevents.data.model.UpdatePaymentBody
 import retrofit2.Response
@@ -23,10 +24,17 @@ interface EventApi {
         @Header("Authorization") accessToken: String
     ) :CustomResponse<PaginatedData<Event>>
 
-    @GET("events?page=1&field=participationCount&direction=desc")
+    @GET("events?page=1&field=teamCount&direction=desc")
     suspend fun getAllPopularEvents(
         @Header("Authorization") accessToken: String
     ) : Response<CustomResponse<PaginatedData<Event>>>
+
+    @GET("events")
+    suspend fun getTagEvents(
+        @Query("page") page: Int,
+        @Query("q") tag: String,
+        @Header("Authorization") accessToken: String
+    ): CustomResponse<PaginatedData<Event>>
 
     @GET("events?page=1&field=from&direction=asc")
     suspend fun getCarousel(

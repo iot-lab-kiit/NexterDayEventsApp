@@ -1,6 +1,8 @@
 package `in`.iotkiit.nexterdayevents.navigation
 
 import android.util.Log
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavType
@@ -18,31 +20,70 @@ import `in`.iotkiit.nexterdayevents.view.screens.ProfileScreen
 import `in`.iotkiit.nexterdayevents.view.screens.TeamDetailScreen
 
 fun NavGraphBuilder.mainNavGraph(navController: NavController) {
-
     val auth = FirebaseAuth.getInstance()
 
     navigation(
         startDestination = Screen.EventList.route,
         route = "main"
     ) {
-        composable(Screen.EventList.route) {
+        composable(
+            route = Screen.EventList.route,
+            enterTransition = {
+                fadeIn()
+            },
+            exitTransition = {
+                fadeOut()
+            },
+            popEnterTransition = {
+                fadeIn()
+            },
+            popExitTransition = {
+                fadeOut()
+            }
+        ) {
             EventListScreen(
                 navController = navController
             )
         }
 
-        composable(Screen.ParticipantForm.route) {
+        composable(
+            route = Screen.ParticipantForm.route,
+            enterTransition = {
+                fadeIn()
+            },
+            exitTransition = {
+                fadeOut()
+            },
+            popEnterTransition = {
+                fadeIn()
+            },
+            popExitTransition = {
+                fadeOut()
+            }
+        ) {
             ParticipantFormScreen(navController = navController)
         }
 
         val detailScreen = Screen.EventDetail.route
         composable(
-            "$detailScreen/{eventID}",
+            route = "$detailScreen/{eventID}",
             arguments = listOf(
                 navArgument("eventID") {
                     type = NavType.StringType
                 }
-            )
+            ),
+            enterTransition = {
+                fadeIn()
+            },
+            exitTransition = {
+                fadeOut()
+            },
+            popEnterTransition = {
+                fadeIn()
+            },
+            popExitTransition = {
+                fadeOut()
+            }
         ) { backStackEntry ->
             backStackEntry.arguments?.getString("eventID").let {
                 if (it != null)
@@ -52,20 +93,33 @@ fun NavGraphBuilder.mainNavGraph(navController: NavController) {
                     )
             }
         }
+
         val createScreen = Screen.CreateTeam.route
         composable(
             route = "$createScreen/{eventId}/{maxTeamSize}/{paid}",
             arguments = listOf(
                 navArgument("eventId") { type = NavType.StringType },
                 navArgument("maxTeamSize") { type = NavType.IntType },
-                navArgument ("paid"){ type = NavType.BoolType }
-            )
+                navArgument("paid") { type = NavType.BoolType }
+            ),
+            enterTransition = {
+                fadeIn()
+            },
+            exitTransition = {
+                fadeOut()
+            },
+            popEnterTransition = {
+                fadeIn()
+            },
+            popExitTransition = {
+                fadeOut()
+            }
         ) { backStackEntry ->
             val eventId = backStackEntry.arguments?.getString("eventId")
             val maxTeamSize = backStackEntry.arguments?.getInt("maxTeamSize")
             val paid = backStackEntry.arguments?.getBoolean("paid")
 
-            if (eventId != null && maxTeamSize != null && paid!=null) {
+            if (eventId != null && maxTeamSize != null && paid != null) {
                 CreateTeamScreen(
                     navController = navController,
                     eventId = eventId,
@@ -74,30 +128,56 @@ fun NavGraphBuilder.mainNavGraph(navController: NavController) {
                 )
             }
         }
+
         val joinScreen = Screen.JoinTeam.route
         composable(
             route = "$joinScreen/{eventId}",
             arguments = listOf(
-                navArgument("eventId") { type = NavType.StringType}
-            )
+                navArgument("eventId") { type = NavType.StringType }
+            ),
+            enterTransition = {
+                fadeIn()
+            },
+            exitTransition = {
+                fadeOut()
+            },
+            popEnterTransition = {
+                fadeIn()
+            },
+            popExitTransition = {
+                fadeOut()
+            }
         ) { backStackEntry ->
             val eventId = backStackEntry.arguments?.getString("eventId")
-            if(eventId != null) {
+            if (eventId != null) {
                 JoinTeamScreen(navController = navController, eventId = eventId)
             }
         }
+
         val teamDetail = Screen.TeamDetail.route
         composable(
             route = "$teamDetail/{eventId}/{teamId}",
             arguments = listOf(
-                navArgument ("eventId"){ type = NavType.StringType },
+                navArgument("eventId") { type = NavType.StringType },
                 navArgument("teamId") { type = NavType.StringType }
-            )
+            ),
+            enterTransition = {
+                fadeIn()
+            },
+            exitTransition = {
+                fadeOut()
+            },
+            popEnterTransition = {
+                fadeIn()
+            },
+            popExitTransition = {
+                fadeOut()
+            }
         ) { backStackEntry ->
             val eventId = backStackEntry.arguments?.getString("eventId")
             val teamId = backStackEntry.arguments?.getString("teamId")
 
-            if (teamId != null  && eventId!=null) {
+            if (teamId != null && eventId != null) {
                 TeamDetailScreen(
                     navController = navController,
                     eventId = eventId,
@@ -105,7 +185,22 @@ fun NavGraphBuilder.mainNavGraph(navController: NavController) {
                 )
             }
         }
-        composable(Screen.Profile.route) {
+
+        composable(
+            route = Screen.Profile.route,
+            enterTransition = {
+                fadeIn()
+            },
+            exitTransition = {
+                fadeOut()
+            },
+            popEnterTransition = {
+                fadeIn()
+            },
+            popExitTransition = {
+                fadeOut()
+            }
+        ) {
             ProfileScreen(
                 navController = navController,
                 onBackClick = { navController.popBackStack() },
@@ -121,13 +216,26 @@ fun NavGraphBuilder.mainNavGraph(navController: NavController) {
                 }
             )
         }
+
         val paymentScreen = Screen.PaymentScreen.route
         composable(
             route = "$paymentScreen/{eventId}/{teamId}",
             arguments = listOf(
                 navArgument("eventId") { type = NavType.StringType },
-                navArgument ("teamId"){ type = NavType.StringType }
-            )
+                navArgument("teamId") { type = NavType.StringType }
+            ),
+            enterTransition = {
+                fadeIn()
+            },
+            exitTransition = {
+                fadeOut()
+            },
+            popEnterTransition = {
+                fadeIn()
+            },
+            popExitTransition = {
+                fadeOut()
+            }
         ) { backStackEntry ->
             val eventId = backStackEntry.arguments?.getString("eventId")
             val teamId = backStackEntry.arguments?.getString("teamId")

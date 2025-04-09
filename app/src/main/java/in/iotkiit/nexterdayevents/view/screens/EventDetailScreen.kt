@@ -50,7 +50,6 @@ import `in`.iotkiit.nexterdayevents.view.components.detail.EventDetailLoading
 import `in`.iotkiit.nexterdayevents.view.components.detail.EventRegistrationBottomBarControl
 import `in`.iotkiit.nexterdayevents.view.util.DateTimeUtil
 import `in`.iotkiit.nexterdayevents.view.util.LinkHandler
-import `in`.iotkiit.nexterdayevents.view.util.LinkMethod
 import `in`.iotkiit.nexterdayevents.view.util.shareEvent
 import `in`.iotkiit.nexterdayevents.vm.EventsFetchViewModel
 import `in`.iotkiit.nexterdayevents.vm.TeamViewModel
@@ -79,13 +78,14 @@ fun EventDetailScreen(
     val loadingLottie by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.loading))
     val noInternetLottie by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.internet_error_anim))
 
-    when(teamIdState){
+    when (teamIdState) {
         is UiState.Idle -> {
             teamViewModel.getTeamId(eventId)
         }
         else -> {}
     }
 
+    val teamId = (teamIdState as? UiState.Success)?.data?.data?.teamId
     LaunchedEffect(joinEventState) {
         when (joinEventState) {
 
@@ -102,32 +102,17 @@ fun EventDetailScreen(
                     )
                     navController.navigate(Screen.ParticipantForm.route)
                     Toast.makeText(context, "Enter Participant Details", Toast.LENGTH_SHORT).show()
-                } else Toast.makeText(context, joinEventState.message, Toast.LENGTH_SHORT).show()
+                } else
+                    Toast.makeText(context, joinEventState.message, Toast.LENGTH_SHORT).show()
             }
-
             else -> {}
         }
     }
-
-    val teamId = (teamIdState as? UiState.Success)?.data?.data?.teamId
-    val isLeader =(eventState as? UiState.Success)?.data?.data?.isLeader
-    val paymentStatus = (getTeamState as? UiState.Success)?.data?.data?.paymentStatus
-
-    LaunchedEffect(teamId) {
-        if (teamId != null) {
-            teamViewModel.getTeam(teamId)
-        }
-    }
-
     when (eventState) {
-        is UiState.Idle -> {
-            eventsFetchViewModel.getEventById(eventId)
-        }
-
+        is UiState.Idle -> eventsFetchViewModel.getEventById(eventId)
         is UiState.Success -> {
             val event = (eventState as? UiState.Success)?.data?.data ?: return
-
-
+            val paymentStatus = (eventState as? UiState.Success)?.data?.data?.paymentStatus
             Scaffold(
                 modifier = Modifier
                     .fillMaxSize()
