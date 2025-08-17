@@ -21,7 +21,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import `in`.iotkiit.nexterdayevents.ui.theme.DarkGray
-import `in`.iotkiit.nexterdayevents.ui.theme.Red
 import `in`.iotkiit.nexterdayevents.ui.theme.metropolisFamily
 
 @Composable
@@ -36,7 +35,7 @@ fun TeamMemberCard(
 
     Card(
         modifier = Modifier
-            .padding(16.dp)
+            .padding(start = 16.dp, end = 16.dp, bottom = 8.dp)
             .fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(
