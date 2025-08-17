@@ -281,7 +281,7 @@ fun TeamDetailScreen(
 
                             val buttonText =
                                 if (paymentStatus == PaymentStatus.UNPAID) "Payment Due"
-                                else if (paymentStatus == PaymentStatus.VERIFIED) "Verifying Payment"
+                                else if (paymentStatus == PaymentStatus.UNDER_VERIFICATION) "Under Verification"
                                 else "Registered Successful"
                             val color =
                                 if (paymentStatus == PaymentStatus.UNPAID) Green
@@ -301,7 +301,7 @@ fun TeamDetailScreen(
                                         colors = ButtonColors(
                                             containerColor = color,
                                             contentColor = White,
-                                            disabledContainerColor = Yellow,
+                                            disabledContainerColor = color,
                                             disabledContentColor = White
                                         ),
                                         shape = RoundedCornerShape(8.dp),
