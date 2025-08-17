@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -18,11 +19,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -49,9 +50,11 @@ import com.airbnb.lottie.compose.rememberLottieComposition
 import com.google.firebase.auth.FirebaseAuth
 import `in`.iotkiit.nexterdayevents.R
 import `in`.iotkiit.nexterdayevents.navigation.Screen
+import `in`.iotkiit.nexterdayevents.ui.theme.DarkBlack
 import `in`.iotkiit.nexterdayevents.ui.theme.LightGray
 import `in`.iotkiit.nexterdayevents.ui.theme.Purple
 import `in`.iotkiit.nexterdayevents.ui.theme.White
+import `in`.iotkiit.nexterdayevents.ui.theme.metropolisFamily
 import `in`.iotkiit.nexterdayevents.view.components.core.EventCard
 import `in`.iotkiit.nexterdayevents.view.components.core.Header
 import `in`.iotkiit.nexterdayevents.view.components.core.PrimaryButton
@@ -105,7 +108,7 @@ fun ProfileScreen(
 
         Surface(
             modifier = Modifier.fillMaxSize(),
-            color = MaterialTheme.colorScheme.surfaceContainerLowest
+            color = DarkBlack
         ) {
             Column(
                 modifier = Modifier
@@ -176,7 +179,8 @@ fun ProfileScreen(
                                             composition = loadingLottie,
                                             modifier = Modifier.size(180.dp),
                                             contentScale = ContentScale.Fit,
-                                            iterations = LottieConstants.IterateForever
+                                            iterations = LottieConstants.IterateForever,
+                                            speed = 1.5f
                                         )
                                     }
                                 }
@@ -243,7 +247,8 @@ fun ProfileScreen(
                                             composition = noEventsLottie,
                                             modifier = Modifier.size(180.dp),
                                             contentScale = ContentScale.Fit,
-                                            iterations = LottieConstants.IterateForever
+                                            iterations = LottieConstants.IterateForever,
+                                            speed = 1.5f
                                         )
                                     }
                                 }
@@ -252,11 +257,14 @@ fun ProfileScreen(
                     }
                 }
 
+                Spacer(modifier = Modifier.height(32.dp))
+
                 Header(
                     text = "Favourite Events",
                     modifier = Modifier.padding(
                         start = 16.dp,
                         end = 16.dp,
+                        top = 16.dp
                     )
                 )
 
@@ -306,7 +314,8 @@ fun ProfileScreen(
                                             composition = loadingLottie,
                                             modifier = Modifier.size(180.dp),
                                             contentScale = ContentScale.Fit,
-                                            iterations = LottieConstants.IterateForever
+                                            iterations = LottieConstants.IterateForever,
+                                            speed = 1.5f
                                         )
                                     }
                                 }
@@ -353,8 +362,12 @@ fun ProfileScreen(
                                                 .padding(16.dp),
                                             textAlign = TextAlign.Center
                                         )
-                                        Button(onClick = { favouriteEventsList.retry() }) {
-                                            Text("Retry")
+                                        IconButton(onClick = { favouriteEventsList.retry() }) {
+                                            Icon(
+                                                imageVector = Icons.Default.Refresh,
+                                                contentDescription = "Refresh",
+                                                modifier = Modifier.size(24.dp)
+                                            )
                                         }
                                     }
                                 }
@@ -382,18 +395,18 @@ fun ProfileScreen(
                     }
                 }
 
-                Spacer(modifier = Modifier.weight(1f))
-
                 Column(
-                    modifier = Modifier.padding(top = 16.dp),
-                    verticalArrangement = Arrangement.Center,
+                    modifier = Modifier.padding(top = 48.dp),
+                    verticalArrangement = Arrangement.Bottom,
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text(
                         text = "Coded with ❤\uFE0F and ☕ by IoT Lab",
-                        fontSize = 14.sp,
+                        fontSize = 12.sp,
                         color = LightGray,
-                        fontWeight = FontWeight.SemiBold
+                        fontFamily = metropolisFamily,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.padding(8.dp)
                     )
                     PrimaryButton(
                         onClick = {
@@ -404,13 +417,13 @@ fun ProfileScreen(
                             }
                         },
                         modifier = Modifier
-                            .padding(vertical = 8.dp, horizontal = 20.dp)
+                            .padding(vertical = 20.dp, horizontal = 20.dp)
                             .fillMaxWidth(),
                         text = "Logout",
-                        shape = RoundedCornerShape(16.dp),
+                        shape = RoundedCornerShape(8.dp),
                         colors = ButtonDefaults.buttonColors(
                             contentColor = White,
-                            containerColor = Purple,
+                            containerColor = Color.Red.copy(0.69f),
                             disabledContainerColor = Purple.copy(alpha = 0.5f),
                             disabledContentColor = White.copy(alpha = 0.5f)
                         )

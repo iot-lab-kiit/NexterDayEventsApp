@@ -1,4 +1,4 @@
-package `in`.iotkiit.nexterdayevents.view.screens
+package `in`.iotkiit.nexterdayevents.view.components.profile
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -39,7 +39,7 @@ fun CountryCodePicker(
 
     Box(modifier = modifier) {
         OutlinedTextField(
-            value = "${selectedCountry.isoCode.toFlagEmoji()}${selectedCountry.phoneCode}",
+            value = "${selectedCountry.isoCode.toFlagEmoji()} ${selectedCountry.phoneCode}",
             onValueChange = {},
             readOnly = true,
             modifier = Modifier.fillMaxWidth(),

@@ -47,7 +47,6 @@ import com.google.accompanist.swiperefresh.rememberSwipeRefreshState
 import `in`.iotkiit.nexterdayevents.R
 import `in`.iotkiit.nexterdayevents.navigation.Screen
 import `in`.iotkiit.nexterdayevents.state.UiState
-import `in`.iotkiit.nexterdayevents.ui.theme.DarkBlack
 import `in`.iotkiit.nexterdayevents.ui.theme.Gray
 import `in`.iotkiit.nexterdayevents.ui.theme.Green
 import `in`.iotkiit.nexterdayevents.ui.theme.Purple
@@ -135,62 +134,65 @@ fun TeamDetailScreen(
         }
     }
 
-    when (teamState) {
-        is UiState.Idle -> {
-            teamViewModel.getTeam(teamId)
-        }
-
-        is UiState.Loading -> {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(Color.Black),
-                verticalArrangement = Arrangement.Center,
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                LottieAnimation(
-                    composition = loadingLottie,
-                    modifier = Modifier.size(120.dp),
-                    contentScale = ContentScale.Fit,
-                    iterations = LottieConstants.IterateForever
-                )
-            }
-        }
-
-        is UiState.Success -> {
-            Scaffold(
-                topBar = {
-                    TopBar(
-                        title = "View Team",
-                        modifier = Modifier,
-                        navigationIcon = {
-                            IconButton(onClick = {
-                                navController.navigate("${Screen.EventDetail.route}/${eventId}") {
-                                    popUpTo("${Screen.EventDetail.route}/$eventId") {
-                                        inclusive = true
-                                    }
-                                }
-                            }) {
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                    contentDescription = "Back"
-                                )
+    Scaffold(
+        topBar = {
+            TopBar(
+                title = "View Team",
+                modifier = Modifier,
+                navigationIcon = {
+                    IconButton(onClick = {
+                        navController.navigate("${Screen.EventDetail.route}/${eventId}") {
+                            popUpTo("${Screen.EventDetail.route}/$eventId") {
+                                inclusive = true
                             }
-                        },
-                    )
+                        }
+                    }) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Back"
+                        )
+                    }
                 },
-            ) { innerPadding ->
+            )
+        },
+    ) { innerPadding ->
+
+        when (teamState) {
+            is UiState.Idle -> {
+                teamViewModel.getTeam(teamId)
+            }
+
+            is UiState.Loading -> {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Color.Black),
+                    verticalArrangement = Arrangement.Center,
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    LottieAnimation(
+                        composition = loadingLottie,
+                        modifier = Modifier.size(160.dp),
+                        contentScale = ContentScale.Fit,
+                        iterations = LottieConstants.IterateForever,
+                        speed = 1.5f
+                    )
+                }
+            }
+
+            is UiState.Success -> {
+
                 SwipeRefresh(
                     state = rememberSwipeRefreshState(isRefreshing),
                     onRefresh = { teamViewModel.getTeam(teamId) },
                     modifier = Modifier
                         .fillMaxSize()
+                        .padding(innerPadding)
                 ) {
                     LazyColumn(
                         modifier = Modifier
-                            .padding(innerPadding)
                             .fillMaxSize()
-                            .background(DarkBlack),
+                            .background(Color.Black),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
@@ -220,20 +222,27 @@ fun TeamDetailScreen(
                                         fontSize = 25.sp,
                                         fontWeight = FontWeight.SemiBold,
                                         fontFamily = metropolisFamily,
-                                        color = Color.White
+                                        color = Color.White,
+                                        modifier = Modifier.padding(bottom = 16.dp)
                                     )
 
                                     TeamIdClipboard(teamId = teamId)
                                 }
                             }
-                            val isLeader = (eventById as? UiState.Success)?.data?.data?.isLeader == true
+                            val isLeader =
+                                (eventById as? UiState.Success)?.data?.data?.isLeader == true
                             Text(
                                 text = "Members",
                                 fontSize = 20.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 fontFamily = metropolisFamily,
-                                color = Color.White
+                                color = Color.White,
+                                modifier = Modifier.padding(
+                                    top = 16.dp,
+                                    bottom = 12.dp
+                                )
                             )
+
                             TeamMemberCard(
                                 name = teamState.data.data?.leader!!.leaderDetail.firstname + " " + teamState.data.data.leader.leaderDetail.lastname,
                                 email = teamState.data.data.leader.leaderDetail.personalEmail,
@@ -272,7 +281,7 @@ fun TeamDetailScreen(
 
                             val buttonText =
                                 if (paymentStatus == PaymentStatus.UNPAID) "Payment Due"
-                                else if (paymentStatus == PaymentStatus.VERIFIED) "Verifying Payment"
+                                else if (paymentStatus == PaymentStatus.UNDER_VERIFICATION) "Under Verification"
                                 else "Registered Successful"
                             val color =
                                 if (paymentStatus == PaymentStatus.UNPAID) Green
@@ -280,8 +289,10 @@ fun TeamDetailScreen(
                                 else Gray
                             val enabled = paymentStatus == PaymentStatus.UNPAID
 
-                            Row(horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically) {
+                            Row(
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
                                 if (isLeader && isPaid) {
                                     PrimaryButton(
                                         modifier = Modifier.padding(8.dp),
@@ -290,7 +301,7 @@ fun TeamDetailScreen(
                                         colors = ButtonColors(
                                             containerColor = color,
                                             contentColor = White,
-                                            disabledContainerColor = Yellow,
+                                            disabledContainerColor = color,
                                             disabledContentColor = White
                                         ),
                                         shape = RoundedCornerShape(8.dp),
@@ -306,7 +317,7 @@ fun TeamDetailScreen(
                                             teamViewModel.leaveTeam(teamId = teamId)
                                         },
                                         colors = ButtonColors(
-                                            containerColor = Color.Red.copy(0.69f),
+                                            containerColor = Color.Red.copy(0.5f),
                                             contentColor = White,
                                             disabledContainerColor = Color.Transparent,
                                             disabledContentColor = Red
@@ -324,7 +335,7 @@ fun TeamDetailScreen(
                                             teamViewModel.leaveTeam(teamId = teamId)
                                         },
                                         colors = ButtonColors(
-                                            containerColor = Color.Red.copy(0.69f),
+                                            containerColor = Color.Red.copy(0.5f),
                                             contentColor = White,
                                             disabledContainerColor = Color.Transparent,
                                             disabledContentColor = Red
@@ -337,24 +348,24 @@ fun TeamDetailScreen(
                     }
                 }
             }
-        }
 
-        is UiState.Failed -> {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(Color.Black)
-                    .padding(16.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
-            ) {
-                Text(
-                    text = "Failed to show details: ${teamState.message}",
-                    fontFamily = metropolisFamily
-                )
+            is UiState.Failed -> {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Color.Black)
+                        .padding(16.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Text(
+                        text = "Failed to show details: ${teamState.message}",
+                        fontFamily = metropolisFamily
+                    )
+                }
             }
-        }
 
-        else -> {}
+            else -> {}
+        }
     }
 }

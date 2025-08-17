@@ -9,7 +9,7 @@ data class Event(
     @SerializedName("paid")
     val paid: Boolean,
 
-    @SerializedName("paymentQrUrl")
+    @SerializedName("paymentQr")
     val paymentQrUrl: String?,
 
     @SerializedName("name")
@@ -85,6 +85,9 @@ data class Event(
     val isFavorite: Boolean,
 
     @SerializedName("isLeader")
-    val isLeader: Boolean
+    val isLeader: Boolean,
+
+    @SerializedName("paymentStatus")
+    val paymentStatus : String,
 
 )

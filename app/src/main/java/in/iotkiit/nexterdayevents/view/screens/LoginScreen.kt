@@ -1,10 +1,20 @@
 package `in`.iotkiit.nexterdayevents.view.screens
 
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
 import android.util.Log
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeContentPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -20,10 +30,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
 import com.airbnb.lottie.compose.LottieAnimation
 import com.airbnb.lottie.compose.LottieCompositionSpec
 import com.airbnb.lottie.compose.LottieConstants
@@ -54,6 +67,37 @@ fun LoginScreen(
     val verifyTokenState = loginViewModel.verifyTokenState.collectAsState().value
     var navigated by remember { mutableStateOf(false) }
 
+
+    //Notification permission for individual device
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        val notificationPermissionLauncher = rememberLauncherForActivityResult(
+            contract = ActivityResultContracts.RequestPermission(),
+            onResult = { isGranted ->
+                if (!isGranted) {
+                    Toast.makeText(
+                        context,
+                        "Please enable notification permissions to receive updates.",
+                        Toast.LENGTH_LONG
+                    ).show()
+                    val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                        data = Uri.fromParts("package", context.packageName, null)
+                    }
+                    context.startActivity(intent)
+                }
+            }
+        )
+
+        LaunchedEffect(Unit) {
+            val permissionCheck = ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.POST_NOTIFICATIONS
+            )
+            if (permissionCheck != PackageManager.PERMISSION_GRANTED) {
+                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
+    }
+
     val googleLoading by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.google_loading))
 
     val launcher = rememberFirebaseAuthLauncher(onAuthComplete = { result ->
@@ -73,7 +117,7 @@ fun LoginScreen(
                                     val fcmToken = task.result
                                     Log.d("FCM", "FCM Token: $fcmToken")
 
-                                    // ✅ Pass both ID Token and FCM Token to backend
+                                    // ✅ both fcm and id token sent to backend
                                     loginViewModel.verifyToken(idToken, fcmToken)
                                 } else {
                                     Log.e("FCM", "Fetching FCM token failed", task.exception)
@@ -124,36 +168,32 @@ fun LoginScreen(
         color = MaterialTheme.colorScheme.surfaceContainerLowest
     ) {
         Column(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().safeContentPadding(),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.Bottom,
+                verticalArrangement = Arrangement.SpaceEvenly,
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    text = "Welcome Onboard!",
+                    modifier = Modifier.padding(1.dp),
+                    text = "Welcome to NexterDay",
                     color = White,
                     textAlign = TextAlign.Center,
-                    fontSize = 32.sp,
+                    fontSize = 36.sp,
                     fontWeight = FontWeight.Bold,
-                    fontFamily = metropolisFamily
+                    fontFamily = metropolisFamily,
+                    lineHeight = 36.sp,
                 )
                 LottieAnimation(
-                    modifier = Modifier.size(400.dp),
+                    modifier = Modifier.size(360.dp),
                     composition = composition,
                     iterations = LottieConstants.IterateForever,
                     isPlaying = true,
-                    reverseOnRepeat = true
+                    reverseOnRepeat = false
                 )
-            }
-
-            Column(
-                modifier = Modifier
-                    .weight(0.3f)
-            ) {
                 GoogleOneTapButton {
                     val gso = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
                         .requestIdToken(token)
@@ -172,7 +212,7 @@ fun LoginScreen(
 
                 if (verifyTokenState is UiState.Loading) {
                     LottieAnimation(
-                        modifier = Modifier.size(180.dp),
+                        modifier = Modifier.size(120.dp),
                         composition = googleLoading,
                         iterations = LottieConstants.IterateForever,
                         contentScale = ContentScale.Fit
