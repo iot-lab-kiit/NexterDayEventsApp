@@ -15,9 +15,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import `in`.iotkiit.nexterdayevents.ui.theme.DarkGray
 import `in`.iotkiit.nexterdayevents.ui.theme.Gray
-import `in`.iotkiit.nexterdayevents.ui.theme.LightBlack
 import `in`.iotkiit.nexterdayevents.ui.theme.White
 import `in`.iotkiit.nexterdayevents.ui.theme.metropolisFamily
+import java.util.Locale.getDefault
 
 @Composable
 fun FilterChip(
@@ -30,7 +30,7 @@ fun FilterChip(
         onClick = onClick,
         label = {
             Text(
-                text = text,
+                text = text.replaceFirstChar { if (it.isLowerCase()) it.titlecase(getDefault()) else it.toString() },
                 fontFamily = metropolisFamily,
                 maxLines = 1
             )
