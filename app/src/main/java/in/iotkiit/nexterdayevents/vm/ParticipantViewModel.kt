@@ -140,7 +140,7 @@ class ParticipantViewModel @Inject constructor(
                     Log.d("Update Profile", "$response")
                 }
             } catch (e: Exception) {
-                _updateProfileState.value = UiState.Failed(e.message ?: "Unable to Update Profile")
+                _updateProfileState.value = UiState.Failed("Please check your internet connection." ?: "Unable to Update Profile")
             }
         }
     }
