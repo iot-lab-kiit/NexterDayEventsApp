@@ -56,6 +56,7 @@ import `in`.iotkiit.nexterdayevents.ui.theme.Purple
 import `in`.iotkiit.nexterdayevents.ui.theme.White
 import `in`.iotkiit.nexterdayevents.ui.theme.metropolisFamily
 import `in`.iotkiit.nexterdayevents.view.components.core.PrimaryButton
+import `in`.iotkiit.nexterdayevents.view.components.core.ReloadCard
 import `in`.iotkiit.nexterdayevents.view.components.core.TopBar
 import `in`.iotkiit.nexterdayevents.view.components.profile.CustomTextField
 import `in`.iotkiit.nexterdayevents.view.util.PaymentStatus
@@ -116,7 +117,7 @@ fun PaymentScreen(
             }
 
             is UiState.Failed -> {
-                Toast.makeText(context, updatePaymentState.message, Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, "Something went wrong", Toast.LENGTH_SHORT).show()
             }
 
             else -> {}
@@ -274,36 +275,7 @@ fun PaymentScreen(
             }
 
             is UiState.Failed -> {
-
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center,
-                    modifier = Modifier
-                        .padding(innerPadding)
-                        .fillMaxSize()
-                ) {
-                    Text(
-                        text = "Error: ${paymentState.message}",
-                        fontFamily = metropolisFamily,
-                        modifier = Modifier.padding(16.dp)
-                    )
-
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    PrimaryButton(
-                        text = "Retry",
-                        shape = RoundedCornerShape(8.dp),
-                        colors = ButtonColors(
-                            containerColor = Purple,
-                            contentColor = White,
-                            disabledContainerColor = Gray,
-                            disabledContentColor = White
-                        ),
-                        onClick = {
-                            eventsFetchViewModel.getEventById(eventId)
-                        }
-                    )
-                }
+                ReloadCard(modifier = Modifier.background(Color.Black)) { eventsFetchViewModel.getEventById(eventId) }
             }
 
             else -> {}

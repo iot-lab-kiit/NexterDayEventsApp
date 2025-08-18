@@ -41,7 +41,7 @@ fun shareEvent(context: Context, text: String, imageUrl: String) {
             }
             context.startActivity(Intent.createChooser(shareIntent, "Share Event"))
         } else {
-            Toast.makeText(context, "Failed to download image for sharing.", Toast.LENGTH_SHORT)
+            Toast.makeText(context, "Please check your internet connection", Toast.LENGTH_SHORT)
                 .show()
         }
     }
