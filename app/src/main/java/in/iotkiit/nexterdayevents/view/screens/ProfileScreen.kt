@@ -1,5 +1,6 @@
 package `in`.iotkiit.nexterdayevents.view.screens
 
+import android.util.Log
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -54,11 +55,14 @@ import `in`.iotkiit.nexterdayevents.ui.theme.DarkBlack
 import `in`.iotkiit.nexterdayevents.ui.theme.LightGray
 import `in`.iotkiit.nexterdayevents.ui.theme.Purple
 import `in`.iotkiit.nexterdayevents.ui.theme.White
+import `in`.iotkiit.nexterdayevents.ui.theme.Yellow
 import `in`.iotkiit.nexterdayevents.ui.theme.metropolisFamily
 import `in`.iotkiit.nexterdayevents.view.components.core.EventCard
 import `in`.iotkiit.nexterdayevents.view.components.core.Header
 import `in`.iotkiit.nexterdayevents.view.components.core.PrimaryButton
+import `in`.iotkiit.nexterdayevents.view.components.core.ReloadCard
 import `in`.iotkiit.nexterdayevents.view.components.core.TopBar
+import `in`.iotkiit.nexterdayevents.view.components.core.shimmerEffect
 import `in`.iotkiit.nexterdayevents.view.components.profile.ProfileCardWithShimmer
 import `in`.iotkiit.nexterdayevents.vm.EventsFetchViewModel
 import retrofit2.HttpException
@@ -133,11 +137,13 @@ fun ProfileScreen(
                     )
                 )
 
+                //joined events row
                 LazyRow(
                     modifier = Modifier
                         .padding(horizontal = 16.dp)
                         .background(Color.Transparent)
                         .fillMaxWidth(),
+                    horizontalArrangement = Arrangement.Center,
                     contentPadding = PaddingValues(bottom = 16.dp)
                 ) {
                     items(joinedEventsList.itemCount) { index ->
@@ -194,15 +200,14 @@ fun ProfileScreen(
                                     else -> "Unexpected error: ${error.localizedMessage ?: "Unknown error"}"
                                 }
                                 item {
-                                    Text(
-                                        text = errorMessage,
-                                        color = Color.Red,
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(16.dp),
-                                        textAlign = TextAlign.Center
-                                    )
-                                }
+                                    Log.d("Error", errorMessage)
+                                        ReloadCard(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .weight(1f),
+                                            tint = Color.Yellow
+                                        ) { joinedEventsList.retry() }
+                                    }
                             }
 
                             loadState.append is LoadState.Error -> {
@@ -213,24 +218,10 @@ fun ProfileScreen(
                                     else -> "Unexpected error: ${appendError.localizedMessage ?: "Unknown error"}"
                                 }
                                 item {
-                                    Column(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(16.dp),
-                                        horizontalAlignment = Alignment.CenterHorizontally
-                                    ) {
-                                        Text(
-                                            text = appendErrorMessage,
-                                            color = Color.Red,
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .padding(16.dp),
-                                            textAlign = TextAlign.Center
-                                        )
-                                        Button(onClick = { joinedEventsList.retry() }) {
-                                            Text("Retry")
-                                        }
-                                    }
+                                    Log.d("Error", appendErrorMessage)
+                                    ReloadCard(
+                                        modifier = Modifier.weight(1f)
+                                    ) { joinedEventsList.retry() }
                                 }
                             }
 
@@ -268,11 +259,13 @@ fun ProfileScreen(
                     )
                 )
 
+                //favorite row
                 LazyRow(
                     modifier = Modifier
                         .padding(horizontal = 16.dp)
                         .background(Color.Transparent)
                         .fillMaxWidth(),
+                    horizontalArrangement = Arrangement.Center,
                     contentPadding = PaddingValues(bottom = 16.dp)
                 ) {
                     items(favouriteEventsList.itemCount) { index ->
@@ -328,15 +321,12 @@ fun ProfileScreen(
                                     is HttpException -> "Server error: ${error.code()}"
                                     else -> "Unexpected error: ${error.localizedMessage ?: "Unknown error"}"
                                 }
+                                Log.d("Error", errorMessage)
                                 item {
-                                    Text(
-                                        text = errorMessage,
-                                        color = Color.Red,
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(16.dp),
-                                        textAlign = TextAlign.Center
-                                    )
+                                    ReloadCard(
+                                        tint = Color.Yellow,
+                                        modifier = Modifier.weight(1f)
+                                    ) { favouriteEventsList.retry() }
                                 }
                             }
 
@@ -347,29 +337,11 @@ fun ProfileScreen(
                                     is HttpException -> "Server error: ${appendError.code()}"
                                     else -> "Unexpected error: ${appendError.localizedMessage ?: "Unknown error"}"
                                 }
+                                Log.d("Error", appendErrorMessage)
                                 item {
-                                    Column(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(16.dp),
-                                        horizontalAlignment = Alignment.CenterHorizontally
-                                    ) {
-                                        Text(
-                                            text = appendErrorMessage,
-                                            color = Color.Red,
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .padding(16.dp),
-                                            textAlign = TextAlign.Center
-                                        )
-                                        IconButton(onClick = { favouriteEventsList.retry() }) {
-                                            Icon(
-                                                imageVector = Icons.Default.Refresh,
-                                                contentDescription = "Refresh",
-                                                modifier = Modifier.size(24.dp)
-                                            )
-                                        }
-                                    }
+                                    ReloadCard(
+                                        modifier = Modifier.weight(1f)
+                                    ) { favouriteEventsList.retry() }
                                 }
                             }
 

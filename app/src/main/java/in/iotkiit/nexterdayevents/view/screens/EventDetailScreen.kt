@@ -3,13 +3,8 @@ package `in`.iotkiit.nexterdayevents.view.screens
 import android.util.Log
 import android.widget.Toast
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Favorite
@@ -20,7 +15,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -28,23 +22,20 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
-import com.airbnb.lottie.compose.LottieAnimation
 import com.airbnb.lottie.compose.LottieCompositionSpec
-import com.airbnb.lottie.compose.LottieConstants
 import com.airbnb.lottie.compose.rememberLottieComposition
 import com.google.firebase.auth.FirebaseAuth
 import `in`.iotkiit.nexterdayevents.R
 import `in`.iotkiit.nexterdayevents.navigation.Screen
 import `in`.iotkiit.nexterdayevents.state.UiState
 import `in`.iotkiit.nexterdayevents.ui.theme.DarkBlack
+import `in`.iotkiit.nexterdayevents.view.components.core.ReloadCard
 import `in`.iotkiit.nexterdayevents.view.components.core.TopBar
 import `in`.iotkiit.nexterdayevents.view.components.detail.EventDetailLoading
 import `in`.iotkiit.nexterdayevents.view.components.detail.EventRegistrationBottomBarControl
@@ -75,13 +66,11 @@ fun EventDetailScreen(
     val user = remember { FirebaseAuth.getInstance().currentUser }
     val displayName = user?.displayName ?: "User"
 
-    val loadingLottie by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.loading))
-    val noInternetLottie by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.internet_error_anim))
-
     when (teamIdState) {
         is UiState.Idle -> {
             teamViewModel.getTeamId(eventId)
         }
+
         else -> {}
     }
 
@@ -103,8 +92,9 @@ fun EventDetailScreen(
                     navController.navigate(Screen.ParticipantForm.route)
                     Toast.makeText(context, "Enter Participant Details", Toast.LENGTH_SHORT).show()
                 } else
-                    Toast.makeText(context, joinEventState.message, Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, "Please check your internet connection.", Toast.LENGTH_SHORT).show()
             }
+
             else -> {}
         }
     }
@@ -242,27 +232,9 @@ fun EventDetailScreen(
         }
 
         is UiState.Failed -> {
-            Column(
-                modifier = Modifier
-                    .fillMaxHeight()
-                    .fillMaxWidth()
-                    .background(MaterialTheme.colorScheme.background),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
-            ) {
-                LottieAnimation(
-                    composition = noInternetLottie,
-                    modifier = Modifier.size(180.dp),
-                    contentScale = ContentScale.Fit,
-                    iterations = LottieConstants.IterateForever
-                )
-                Text(
-                    text = eventState.message,
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodyLarge
-                )
-            }
+            ReloadCard { eventsFetchViewModel.getEventById(eventId) }
         }
+
 
         else -> {}
     }

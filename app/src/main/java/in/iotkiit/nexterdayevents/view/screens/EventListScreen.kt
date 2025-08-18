@@ -59,6 +59,7 @@ import `in`.iotkiit.nexterdayevents.ui.theme.White
 import `in`.iotkiit.nexterdayevents.ui.theme.metropolisFamily
 import `in`.iotkiit.nexterdayevents.view.components.core.EventCard
 import `in`.iotkiit.nexterdayevents.view.components.core.Header
+import `in`.iotkiit.nexterdayevents.view.components.core.ReloadCard
 import `in`.iotkiit.nexterdayevents.view.components.core.TagBar
 import `in`.iotkiit.nexterdayevents.view.components.core.TopBar
 import `in`.iotkiit.nexterdayevents.view.components.home.EventCarouselLoading
@@ -295,37 +296,8 @@ fun EventListScreen(
                         }
                         Log.d("Error", errorMessage)
                         item {
-                            Column(
-                                modifier = Modifier.fillMaxSize(),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.Center
-                            ) {
-                                Spacer(modifier = Modifier.height(48.dp))
-
-                                LottieAnimation(
-                                    composition = noInternetLottie,
-                                    modifier = Modifier
-                                        .size(160.dp),
-                                    contentScale = ContentScale.Fit,
-                                    iterations = LottieConstants.IterateForever
-                                )
-
-                                Text(
-                                    text = "No internet connection",
-                                    fontFamily = metropolisFamily,
-                                    fontSize = 17.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = Color.Gray,
-                                    modifier = Modifier.padding(12.dp),
-                                    textAlign = TextAlign.Center
-                                )
-                                Text(
-                                    text = "Please check your network",
-                                    fontFamily = metropolisFamily,
-                                    fontSize = 12.sp,
-                                    color = Color.Gray,
-                                    textAlign = TextAlign.Center
-                                )
+                            ReloadCard(modifier = Modifier.padding(16.dp)) {
+                                eventsList.retry()
                             }
                         }
                     }
@@ -351,39 +323,7 @@ fun EventListScreen(
                         }
                         Log.d("Error", appendErrorMessage)
                         item {
-                            Column(
-                                modifier = Modifier
-                                    .padding(bottom = 16.dp)
-                                    .fillMaxSize(),
-                                horizontalAlignment = Alignment.CenterHorizontally
-                            ) {
-                                IconButton(onClick = { eventsList.retry() }) {
-                                    Icon(
-                                        imageVector = Icons.Default.Refresh,
-                                        contentDescription = "Refresh",
-                                        modifier = Modifier.size(24.dp)
-                                    )
-                                }
-
-                                Text(
-                                    text = "Something went wrong",
-                                    fontFamily = metropolisFamily,
-                                    color = White,
-                                    fontWeight = FontWeight.SemiBold,
-                                    fontSize = 17.sp,
-                                    textAlign = TextAlign.Center
-                                )
-
-                                Text(
-                                    text = "Tap to retry",
-                                    fontFamily = metropolisFamily,
-                                    color = LightGray,
-                                    fontWeight = FontWeight.Normal,
-                                    fontSize = 13.sp,
-                                    textAlign = TextAlign.Center
-                                )
-
-                            }
+                            ReloadCard { eventsList.retry() }
                         }
                     }
 
