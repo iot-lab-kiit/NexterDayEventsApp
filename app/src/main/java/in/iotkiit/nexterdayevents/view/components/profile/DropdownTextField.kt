@@ -16,6 +16,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import `in`.iotkiit.nexterdayevents.ui.theme.metropolisFamily
 
 @Composable
 fun DropdownTextField(
@@ -56,7 +57,12 @@ fun DropdownTextField(
         ) {
             options.forEach { option ->
                 DropdownMenuItem(
-                    text = { Text(option) },
+                    text = {
+                        Text(
+                            text = option,
+                            fontFamily = metropolisFamily
+                        )
+                    },
                     onClick = {
                         onOptionSelected(option)
                         expanded = false

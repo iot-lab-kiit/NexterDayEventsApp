@@ -55,6 +55,7 @@ import `in`.iotkiit.nexterdayevents.ui.theme.White
 import `in`.iotkiit.nexterdayevents.ui.theme.Yellow
 import `in`.iotkiit.nexterdayevents.ui.theme.metropolisFamily
 import `in`.iotkiit.nexterdayevents.view.components.core.PrimaryButton
+import `in`.iotkiit.nexterdayevents.view.components.core.ReloadCard
 import `in`.iotkiit.nexterdayevents.view.components.core.TopBar
 import `in`.iotkiit.nexterdayevents.view.components.team.TeamIdClipboard
 import `in`.iotkiit.nexterdayevents.view.components.team.TeamMemberCard
@@ -123,7 +124,7 @@ fun TeamDetailScreen(
             is UiState.Failed -> {
                 Toast.makeText(
                     context,
-                    "Action Failed: ${leaveTeamState.message}",
+                    "Something went wrong",
                     Toast.LENGTH_SHORT
                 ).show()
                 isRemovingMember.value = false
@@ -350,18 +351,11 @@ fun TeamDetailScreen(
             }
 
             is UiState.Failed -> {
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(Color.Black)
-                        .padding(16.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center
+                ReloadCard(
+                    modifier = Modifier.background(Color.Black)
                 ) {
-                    Text(
-                        text = "Failed to show details: ${teamState.message}",
-                        fontFamily = metropolisFamily
-                    )
+                    eventViewModel.getEventById(eventId)
+                    teamViewModel.getTeam(teamId)
                 }
             }
 
