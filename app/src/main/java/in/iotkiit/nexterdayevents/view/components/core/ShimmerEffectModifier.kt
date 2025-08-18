@@ -33,9 +33,9 @@ fun Modifier.shimmerEffect(): Modifier = composed {
     background(
         brush = Brush.linearGradient(
             colors = listOf(
-                Color.White.copy(0.06f),
-                Color.LightGray.copy(0.1f),
-                Color.White.copy(0.06f),
+                Color.White.copy(0.09f),
+                Color.LightGray.copy(0.15f),
+                Color.White.copy(0.09f),
             ),
             start = Offset(startOffsetX, 0f),
             end = Offset(startOffsetX + size.width.toFloat(), 0f)

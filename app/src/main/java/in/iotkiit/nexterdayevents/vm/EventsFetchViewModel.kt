@@ -46,6 +46,9 @@ class EventsFetchViewModel @Inject constructor(
     private val _eventsResponse: MutableStateFlow<PagingData<Event>> =
         MutableStateFlow(PagingData.empty())
     val eventsResponse = _eventsResponse.asStateFlow()
+    init{
+        fetchAllEvents()
+    }
     fun fetchAllEvents() {
         viewModelScope.launch {
             Pager(

@@ -19,6 +19,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -361,8 +362,12 @@ fun ProfileScreen(
                                                 .padding(16.dp),
                                             textAlign = TextAlign.Center
                                         )
-                                        Button(onClick = { favouriteEventsList.retry() }) {
-                                            Text("Retry")
+                                        IconButton(onClick = { favouriteEventsList.retry() }) {
+                                            Icon(
+                                                imageVector = Icons.Default.Refresh,
+                                                contentDescription = "Refresh",
+                                                modifier = Modifier.size(24.dp)
+                                            )
                                         }
                                     }
                                 }

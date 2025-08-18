@@ -20,8 +20,6 @@ class TagEventsPagingSource(
         return try {
             val response = repository.getTagEvents(
                 page = page,
-                field = "from",
-                direction = "desc",
                 tag = tag,
                 accessToken = authRepo.getIdToken()
             )

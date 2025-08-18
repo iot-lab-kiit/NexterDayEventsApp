@@ -18,7 +18,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Button
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -28,9 +30,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -54,6 +54,8 @@ import com.google.firebase.auth.FirebaseAuth
 import `in`.iotkiit.nexterdayevents.R
 import `in`.iotkiit.nexterdayevents.navigation.Screen
 import `in`.iotkiit.nexterdayevents.state.UiState
+import `in`.iotkiit.nexterdayevents.ui.theme.LightGray
+import `in`.iotkiit.nexterdayevents.ui.theme.White
 import `in`.iotkiit.nexterdayevents.ui.theme.metropolisFamily
 import `in`.iotkiit.nexterdayevents.view.components.core.EventCard
 import `in`.iotkiit.nexterdayevents.view.components.core.Header
@@ -351,12 +353,36 @@ fun EventListScreen(
                         item {
                             Column(
                                 modifier = Modifier
+                                    .padding(bottom = 16.dp)
                                     .fillMaxSize(),
                                 horizontalAlignment = Alignment.CenterHorizontally
                             ) {
-                                Button(onClick = { eventsList.retry() }) {
-                                    Text("Retry")
+                                IconButton(onClick = { eventsList.retry() }) {
+                                    Icon(
+                                        imageVector = Icons.Default.Refresh,
+                                        contentDescription = "Refresh",
+                                        modifier = Modifier.size(24.dp)
+                                    )
                                 }
+
+                                Text(
+                                    text = "Something went wrong",
+                                    fontFamily = metropolisFamily,
+                                    color = White,
+                                    fontWeight = FontWeight.SemiBold,
+                                    fontSize = 17.sp,
+                                    textAlign = TextAlign.Center
+                                )
+
+                                Text(
+                                    text = "Tap to retry",
+                                    fontFamily = metropolisFamily,
+                                    color = LightGray,
+                                    fontWeight = FontWeight.Normal,
+                                    fontSize = 13.sp,
+                                    textAlign = TextAlign.Center
+                                )
+
                             }
                         }
                     }
@@ -374,6 +400,16 @@ fun EventListScreen(
                                     modifier = Modifier.size(180.dp),
                                     contentScale = ContentScale.Fit,
                                     iterations = LottieConstants.IterateForever
+                                )
+
+                                Text(
+                                    text = if (selectedTag != null) "No events found for $selectedTag" else "No upcoming events found",
+                                    fontFamily = metropolisFamily,
+                                    fontSize = 17.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = Color.Gray,
+                                    modifier = Modifier.padding(12.dp),
+                                    textAlign = TextAlign.Center
                                 )
                             }
                         }
@@ -407,35 +443,6 @@ fun EventListScreen(
                                 horizontal = 20.dp, vertical = 12.dp
                             )
                         )
-                    }
-                }
-                item {
-                    if ((eventsList.loadState.refresh is LoadState.NotLoading) &&
-                        (eventsList.itemCount == 0)) {
-
-                        Column(
-                            modifier = Modifier
-                                .fillMaxSize(),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center
-                        ) {
-                            LottieAnimation(
-                                composition = noEventsLottie,
-                                modifier = Modifier.size(180.dp),
-                                contentScale = ContentScale.Fit,
-                                iterations = LottieConstants.IterateForever
-                            )
-
-                            Text(
-                                text = if (selectedTag != null) "No events found for $selectedTag" else "No upcoming events found",
-                                fontFamily = metropolisFamily,
-                                fontSize = 17.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = Color.Gray,
-                                modifier = Modifier.padding(12.dp),
-                                textAlign = TextAlign.Center
-                            )
-                        }
                     }
                 }
             }

@@ -22,6 +22,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -311,13 +312,15 @@ fun ParticipantFormScreen(
                     horizontalArrangement = Arrangement.Start,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    RadioButton(
-                        selected = sameAsPhone.value,
-                        onClick = {
-                            sameAsPhone.value = !sameAsPhone.value
-                            if (sameAsPhone.value) {
-                                viewModel.updateField("whatsappNumber", participant.phoneNumber)
-                                viewModel.updateWpCountry(viewModel.selectedCountry)
+                    Checkbox(
+                        checked = sameAsPhone.value,
+                        onCheckedChange = { isChecked ->
+                            if (isChecked != null) {
+                                sameAsPhone.value = isChecked
+                                if (isChecked) {
+                                    viewModel.updateField("whatsappNumber", participant.phoneNumber)
+                                    viewModel.updateWpCountry(viewModel.selectedCountry)
+                                }
                             }
                         }
                     )

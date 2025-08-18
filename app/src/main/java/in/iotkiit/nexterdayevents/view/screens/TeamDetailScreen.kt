@@ -47,7 +47,6 @@ import com.google.accompanist.swiperefresh.rememberSwipeRefreshState
 import `in`.iotkiit.nexterdayevents.R
 import `in`.iotkiit.nexterdayevents.navigation.Screen
 import `in`.iotkiit.nexterdayevents.state.UiState
-import `in`.iotkiit.nexterdayevents.ui.theme.DarkBlack
 import `in`.iotkiit.nexterdayevents.ui.theme.Gray
 import `in`.iotkiit.nexterdayevents.ui.theme.Green
 import `in`.iotkiit.nexterdayevents.ui.theme.Purple
@@ -188,12 +187,12 @@ fun TeamDetailScreen(
                     onRefresh = { teamViewModel.getTeam(teamId) },
                     modifier = Modifier
                         .fillMaxSize()
+                        .padding(innerPadding)
                 ) {
                     LazyColumn(
                         modifier = Modifier
-                            .padding(innerPadding)
                             .fillMaxSize()
-                            .background(DarkBlack),
+                            .background(Color.Black),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
@@ -223,7 +222,8 @@ fun TeamDetailScreen(
                                         fontSize = 25.sp,
                                         fontWeight = FontWeight.SemiBold,
                                         fontFamily = metropolisFamily,
-                                        color = Color.White
+                                        color = Color.White,
+                                        modifier = Modifier.padding(bottom = 16.dp)
                                     )
 
                                     TeamIdClipboard(teamId = teamId)
@@ -236,8 +236,13 @@ fun TeamDetailScreen(
                                 fontSize = 20.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 fontFamily = metropolisFamily,
-                                color = Color.White
+                                color = Color.White,
+                                modifier = Modifier.padding(
+                                    top = 16.dp,
+                                    bottom = 12.dp
+                                )
                             )
+
                             TeamMemberCard(
                                 name = teamState.data.data?.leader!!.leaderDetail.firstname + " " + teamState.data.data.leader.leaderDetail.lastname,
                                 email = teamState.data.data.leader.leaderDetail.personalEmail,
@@ -276,7 +281,7 @@ fun TeamDetailScreen(
 
                             val buttonText =
                                 if (paymentStatus == PaymentStatus.UNPAID) "Payment Due"
-                                else if (paymentStatus == PaymentStatus.VERIFIED) "Verifying Payment"
+                                else if (paymentStatus == PaymentStatus.UNDER_VERIFICATION) "Under Verification"
                                 else "Registered Successful"
                             val color =
                                 if (paymentStatus == PaymentStatus.UNPAID) Green
@@ -296,7 +301,7 @@ fun TeamDetailScreen(
                                         colors = ButtonColors(
                                             containerColor = color,
                                             contentColor = White,
-                                            disabledContainerColor = Yellow,
+                                            disabledContainerColor = color,
                                             disabledContentColor = White
                                         ),
                                         shape = RoundedCornerShape(8.dp),
