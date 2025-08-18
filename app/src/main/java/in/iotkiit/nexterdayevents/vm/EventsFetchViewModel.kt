@@ -64,6 +64,9 @@ class EventsFetchViewModel @Inject constructor(
         }
     }
 
+    private val _isRefreshing = MutableStateFlow(false)
+    val isRefreshing = _isRefreshing.asStateFlow()
+
     private val _updatePaymentState: MutableStateFlow<UiState<CustomResponse<Unit>>> =
         MutableStateFlow(UiState.Idle)
     val updatePaymentState = _updatePaymentState.asStateFlow()

@@ -50,6 +50,8 @@ import com.airbnb.lottie.compose.LottieAnimation
 import com.airbnb.lottie.compose.LottieCompositionSpec
 import com.airbnb.lottie.compose.LottieConstants
 import com.airbnb.lottie.compose.rememberLottieComposition
+import com.google.accompanist.swiperefresh.SwipeRefresh
+import com.google.accompanist.swiperefresh.rememberSwipeRefreshState
 import com.google.firebase.auth.FirebaseAuth
 import `in`.iotkiit.nexterdayevents.R
 import `in`.iotkiit.nexterdayevents.navigation.Screen
@@ -104,6 +106,7 @@ fun EventListScreen(
 
     val popularEventsState = viewModel.popularEvents.collectAsState().value
     val carouselEventsState = viewModel.carouselEvents.collectAsState().value
+    val isRefreshing = viewModel.isRefreshing.collectAsState().value
 
     val noInternetLottie by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.internet_error_anim))
     val noEventsLottie by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.no_events_anim))
@@ -143,93 +146,29 @@ fun EventListScreen(
         Surface(
             color = MaterialTheme.colorScheme.surfaceContainerLowest
         ) {
-            LazyColumn(
+            SwipeRefresh(
+                state = rememberSwipeRefreshState(isRefreshing),
+                onRefresh = {
+                    viewModel.getCarouselEventList()
+                    viewModel.getPopularEventList()
+                },
                 modifier = Modifier
+                    .fillMaxSize()
                     .padding(paddingValues)
-                    .background(Color.Transparent)
-                    .fillMaxSize(),
-                contentPadding = PaddingValues(bottom = 16.dp),
             ) {
-                when (carouselEventsState) {
-                    is UiState.Idle -> {
-                        viewModel.getCarouselEventList()
-                    }
-
-                    is UiState.Loading -> {
-                        item {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxHeight()
-                                    .fillMaxWidth(),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.Center
-                            ) {
-                                EventCarouselLoading()
-                            }
-                        }
-                    }
-
-                    is UiState.Success -> {
-                        item {
-                            val carouselEvents = carouselEventsState.data.data!!.data
-                            Log.d("Carousel Events", "$carouselEvents")
-
-                            val filteredEvents = carouselEvents.filter { event ->
-                                !parseDate(event.to).isBefore(currentDate) && !parseDate(event.to).isAfter(
-                                    sevenDaysFromNow
-                                )
-                            }
-
-                            if (filteredEvents.isNotEmpty()) {
-                                ImageSlider(
-                                    filteredEvents,
-                                    navController = navController
-                                )
-                            }
-                        }
-                    }
-
-                    else -> {}
-                }
-
-                when (popularEventsState) {
-                    is UiState.Idle -> {
-                        viewModel.getPopularEventList()
-                    }
-
-                    is UiState.Loading -> {
-                        item {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxHeight()
-                                    .fillMaxWidth(),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.Center
-                            ) {
-                                EventPopularLoading()
-                            }
-                        }
-                    }
-
-                    is UiState.Success -> {
-                        item {
-                            Spacer(modifier = Modifier.height(24.dp))
-
-                            Header(
-                                text = "Popular Events", modifier = Modifier.padding(
-                                    start = 16.dp, end = 16.dp, bottom = 4.dp
-                                )
-                            )
+                LazyColumn(
+                    modifier = Modifier
+                        .background(Color.Transparent)
+                        .fillMaxSize(),
+                    contentPadding = PaddingValues(bottom = 16.dp),
+                ) {
+                    when (carouselEventsState) {
+                        is UiState.Idle -> {
+                            viewModel.getCarouselEventList()
                         }
 
-                        item {
-                            val popularEvents = popularEventsState.data.data!!.data
-
-                            if (popularEvents.isNotEmpty()) {
-                                PopularEvents(
-                                    popularEvents, navController = navController
-                                )
-                            } else {
+                        is UiState.Loading -> {
+                            item {
                                 Column(
                                     modifier = Modifier
                                         .fillMaxHeight()
@@ -237,155 +176,230 @@ fun EventListScreen(
                                     horizontalAlignment = Alignment.CenterHorizontally,
                                     verticalArrangement = Arrangement.Center
                                 ) {
+                                    EventCarouselLoading()
+                                }
+                            }
+                        }
+
+                        is UiState.Success -> {
+                            item {
+                                val carouselEvents = carouselEventsState.data.data!!.data
+                                Log.d("Carousel Events", "$carouselEvents")
+
+                                val filteredEvents = carouselEvents.filter { event ->
+                                    !parseDate(event.to).isBefore(currentDate) && !parseDate(event.to).isAfter(
+                                        sevenDaysFromNow
+                                    )
+                                }
+
+                                if (filteredEvents.isNotEmpty()) {
+                                    ImageSlider(
+                                        filteredEvents,
+                                        navController = navController
+                                    )
+                                }
+                            }
+                        }
+
+                        else -> {}
+                    }
+
+                    when (popularEventsState) {
+                        is UiState.Idle -> {
+                            viewModel.getPopularEventList()
+                        }
+
+                        is UiState.Loading -> {
+                            item {
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxHeight()
+                                        .fillMaxWidth(),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.Center
+                                ) {
+                                    EventPopularLoading()
+                                }
+                            }
+                        }
+
+                        is UiState.Success -> {
+                            item {
+                                Spacer(modifier = Modifier.height(24.dp))
+
+                                Header(
+                                    text = "Popular Events", modifier = Modifier.padding(
+                                        start = 16.dp, end = 16.dp, bottom = 4.dp
+                                    )
+                                )
+                            }
+
+                            item {
+                                val popularEvents = popularEventsState.data.data!!.data
+
+                                if (popularEvents.isNotEmpty()) {
+                                    PopularEvents(
+                                        popularEvents, navController = navController
+                                    )
+                                } else {
+                                    Column(
+                                        modifier = Modifier
+                                            .fillMaxHeight()
+                                            .fillMaxWidth(),
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.Center
+                                    ) {
+                                        LottieAnimation(
+                                            composition = noEventsLottie,
+                                            modifier = Modifier.size(220.dp),
+                                            contentScale = ContentScale.Fit,
+                                            iterations = LottieConstants.IterateForever
+                                        )
+                                    }
+                                }
+                            }
+                        }
+
+                        else -> {}
+                    }
+
+                    item {
+                        Spacer(modifier = Modifier.height(24.dp))
+
+                        Header(
+                            text = "Upcoming Events", modifier = Modifier.padding(
+                                start = 16.dp,
+                                end = 16.dp,
+                                top = 16.dp,
+                            )
+                        )
+                    }
+
+                    stickyHeader {
+                        TagBar(
+                            selectedTag = selectedTag,
+                            onTagSelected = { tag ->
+                                viewModel.setSelectedTag(tag)
+                            }
+                        )
+                    }
+
+                    // Display loading/error states for the current list
+                    when {
+                        eventsList.loadState.refresh is LoadState.Loading -> {
+                            item {
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxSize(),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.Center
+                                ) {
+                                    EventUpcomingLoading()
+                                }
+                            }
+                        }
+
+                        eventsList.loadState.refresh is LoadState.Error -> {
+                            val error = (eventsList.loadState.refresh as LoadState.Error).error
+                            val errorMessage = when (error) {
+                                is UnknownHostException -> "No Internet Connection"
+                                is HttpException -> "Server error: ${error.code()}"
+                                else -> "Unexpected error: ${error.localizedMessage ?: "Unknown error"}"
+                            }
+                            Log.d("Error", errorMessage)
+                            item {
+                                ReloadCard(modifier = Modifier.padding(16.dp)) {
+                                    eventsList.retry()
+                                }
+                            }
+                        }
+
+                        eventsList.loadState.append is LoadState.Loading -> {
+                            item {
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxSize(),
+                                    horizontalAlignment = Alignment.CenterHorizontally
+                                ) {
+                                    EventUpcomingLoading()
+                                }
+                            }
+                        }
+
+                        eventsList.loadState.append is LoadState.Error -> {
+                            val appendError = (eventsList.loadState.append as LoadState.Error).error
+                            val appendErrorMessage = when (appendError) {
+                                is UnknownHostException -> "No Internet Connection"
+                                is HttpException -> "Server error: ${appendError.code()}"
+                                else -> "Unexpected error: ${appendError.localizedMessage ?: "Unknown error"}"
+                            }
+                            Log.d("Error", appendErrorMessage)
+                            item {
+                                ReloadCard { eventsList.retry() }
+                            }
+                        }
+
+                        eventsList.loadState.refresh is LoadState.NotLoading && eventsList.itemCount == 0 -> {
+                            item {
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxSize(),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.Center
+                                ) {
                                     LottieAnimation(
                                         composition = noEventsLottie,
-                                        modifier = Modifier.size(220.dp),
+                                        modifier = Modifier.size(180.dp),
                                         contentScale = ContentScale.Fit,
                                         iterations = LottieConstants.IterateForever
+                                    )
+
+                                    Text(
+                                        text = if (selectedTag != null) "No events found for $selectedTag" else "No upcoming events found",
+                                        fontFamily = metropolisFamily,
+                                        fontSize = 17.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = Color.Gray,
+                                        modifier = Modifier.padding(12.dp),
+                                        textAlign = TextAlign.Center
                                     )
                                 }
                             }
                         }
                     }
 
-                    else -> {}
-                }
-
-                item {
-                    Spacer(modifier = Modifier.height(24.dp))
-
-                    Header(
-                        text = "Upcoming Events", modifier = Modifier.padding(
-                            start = 16.dp,
-                            end = 16.dp,
-                            top = 16.dp,
-                        )
-                    )
-                }
-
-                stickyHeader {
-                    TagBar(
-                        selectedTag = selectedTag,
-                        onTagSelected = { tag ->
-                            viewModel.setSelectedTag(tag)
-                        }
-                    )
-                }
-
-                // Display loading/error states for the current list
-                when {
-                    eventsList.loadState.refresh is LoadState.Loading -> {
-                        item {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxSize(),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.Center
-                            ) {
-                                EventUpcomingLoading()
+                    // Display events
+                    items(
+                        count = eventsList.itemCount,
+                        key = { index -> eventsList[index]?.id ?: index }
+                    ) { index ->
+                        val event = eventsList[index]
+                        event?.let {
+                            val venue = when {
+                                event.details.size > 1 -> "Multiple Venue"
+                                event.details.isNotEmpty() && event.details[0].venue != null -> event.details[0].venue!!.name
+                                else -> "Online Event"
                             }
-                        }
-                    }
-
-                    eventsList.loadState.refresh is LoadState.Error -> {
-                        val error = (eventsList.loadState.refresh as LoadState.Error).error
-                        val errorMessage = when (error) {
-                            is UnknownHostException -> "No Internet Connection"
-                            is HttpException -> "Server error: ${error.code()}"
-                            else -> "Unexpected error: ${error.localizedMessage ?: "Unknown error"}"
-                        }
-                        Log.d("Error", errorMessage)
-                        item {
-                            ReloadCard(modifier = Modifier.padding(16.dp)) {
-                                eventsList.retry()
-                            }
-                        }
-                    }
-
-                    eventsList.loadState.append is LoadState.Loading -> {
-                        item {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxSize(),
-                                horizontalAlignment = Alignment.CenterHorizontally
-                            ) {
-                                EventUpcomingLoading()
-                            }
-                        }
-                    }
-
-                    eventsList.loadState.append is LoadState.Error -> {
-                        val appendError = (eventsList.loadState.append as LoadState.Error).error
-                        val appendErrorMessage = when (appendError) {
-                            is UnknownHostException -> "No Internet Connection"
-                            is HttpException -> "Server error: ${appendError.code()}"
-                            else -> "Unexpected error: ${appendError.localizedMessage ?: "Unknown error"}"
-                        }
-                        Log.d("Error", appendErrorMessage)
-                        item {
-                            ReloadCard { eventsList.retry() }
-                        }
-                    }
-
-                    eventsList.loadState.refresh is LoadState.NotLoading && eventsList.itemCount == 0 -> {
-                        item {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxSize(),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.Center
-                            ) {
-                                LottieAnimation(
-                                    composition = noEventsLottie,
-                                    modifier = Modifier.size(180.dp),
-                                    contentScale = ContentScale.Fit,
-                                    iterations = LottieConstants.IterateForever
+                            EventCard(
+                                eventName = event.name,
+                                eventDate = event.from,
+                                societyName = event.society.name,
+                                imageUrl = event.images[0].url,
+                                venue = venue,
+                                onClick = {
+                                    navController.navigate(Screen.EventDetail.route + "/${event.id}") {
+                                        launchSingleTop = true
+                                    }
+                                },
+                                modifier = Modifier.padding(
+                                    horizontal = 20.dp, vertical = 12.dp
                                 )
-
-                                Text(
-                                    text = if (selectedTag != null) "No events found for $selectedTag" else "No upcoming events found",
-                                    fontFamily = metropolisFamily,
-                                    fontSize = 17.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = Color.Gray,
-                                    modifier = Modifier.padding(12.dp),
-                                    textAlign = TextAlign.Center
-                                )
-                            }
-                        }
-                    }
-                }
-
-                // Display events
-                items(
-                    count = eventsList.itemCount,
-                    key = { index -> eventsList[index]?.id ?: index }
-                ) { index ->
-                    val event = eventsList[index]
-                    event?.let {
-                        val venue = when {
-                            event.details.size > 1 -> "Multiple Venue"
-                            event.details.isNotEmpty() && event.details[0].venue != null -> event.details[0].venue!!.name
-                            else -> "Online Event"
-                        }
-                        EventCard(
-                            eventName = event.name,
-                            eventDate = event.from,
-                            societyName = event.society.name,
-                            imageUrl = event.images[0].url,
-                            venue = venue,
-                            onClick = {
-                                navController.navigate(Screen.EventDetail.route + "/${event.id}") {
-                                    launchSingleTop = true
-                                }
-                            },
-                            modifier = Modifier.padding(
-                                horizontal = 20.dp, vertical = 12.dp
                             )
-                        )
+                        }
                     }
                 }
             }
+
         }
     }
 }
