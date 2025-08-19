@@ -18,9 +18,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -56,8 +53,6 @@ import com.google.firebase.auth.FirebaseAuth
 import `in`.iotkiit.nexterdayevents.R
 import `in`.iotkiit.nexterdayevents.navigation.Screen
 import `in`.iotkiit.nexterdayevents.state.UiState
-import `in`.iotkiit.nexterdayevents.ui.theme.LightGray
-import `in`.iotkiit.nexterdayevents.ui.theme.White
 import `in`.iotkiit.nexterdayevents.ui.theme.metropolisFamily
 import `in`.iotkiit.nexterdayevents.view.components.core.EventCard
 import `in`.iotkiit.nexterdayevents.view.components.core.Header
@@ -108,7 +103,6 @@ fun EventListScreen(
     val carouselEventsState = viewModel.carouselEvents.collectAsState().value
     val isRefreshing = viewModel.isRefreshing.collectAsState().value
 
-    val noInternetLottie by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.internet_error_anim))
     val noEventsLottie by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.no_events_anim))
 
     val activity = (LocalContext.current as? Activity)
@@ -382,7 +376,8 @@ fun EventListScreen(
                             }
                             EventCard(
                                 eventName = event.name,
-                                eventDate = event.from,
+                                eventStartDate = event.from,    // pass event.from (start datetime)
+                                eventEndDate = event.to,        // pass event.to (end datetime)
                                 societyName = event.society.name,
                                 imageUrl = event.images[0].url,
                                 venue = venue,

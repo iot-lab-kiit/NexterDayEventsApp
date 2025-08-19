@@ -211,17 +211,20 @@ fun CreateTeamScreen(
                     }
                 }
 
-                items(teamMembers.value) { email ->
+                items(teamMembers.value.size) { index ->
+                    val email = teamMembers.value[index]
                     TeamMemberItem(
                         email = email,
                         onEmailChange = { newEmail ->
                             val updated = teamMembers.value.toMutableList().apply {
-                                set(indexOf(email), newEmail)
+                                set(index, newEmail)
                             }
                             teamMembers.value = updated
                         },
                         onDelete = {
-                            val updated = teamMembers.value.toMutableList().apply { remove(email) }
+                            val updated = teamMembers.value.toMutableList().apply {
+                                removeAt(index)
+                            }
                             teamMembers.value = updated
                         }
                     )

@@ -119,7 +119,7 @@ fun ParticipantFormScreen(
             is UiState.Failed -> {
                 Toast.makeText(
                     context,
-                    (updateProfileState as UiState.Failed).message,
+                    "Something went wrong.",
                     Toast.LENGTH_SHORT
                 ).show()
             }
