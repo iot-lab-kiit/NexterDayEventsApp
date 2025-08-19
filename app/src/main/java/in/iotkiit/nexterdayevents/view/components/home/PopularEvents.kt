@@ -44,7 +44,8 @@ fun PopularEvents(
                         .padding(end = 16.dp)
                         .width(240.dp),
                     eventName = popularEvent.name,
-                    eventDate = popularEvent.from,
+                    eventStartDate = popularEvent.from,
+                    eventEndDate = popularEvent.to,
                     societyName = popularEvent.society.name,
                     imageUrl = popularEvent.images[0].url,
                     onClick = {
