@@ -20,8 +20,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -37,7 +35,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -55,14 +52,12 @@ import `in`.iotkiit.nexterdayevents.ui.theme.DarkBlack
 import `in`.iotkiit.nexterdayevents.ui.theme.LightGray
 import `in`.iotkiit.nexterdayevents.ui.theme.Purple
 import `in`.iotkiit.nexterdayevents.ui.theme.White
-import `in`.iotkiit.nexterdayevents.ui.theme.Yellow
 import `in`.iotkiit.nexterdayevents.ui.theme.metropolisFamily
 import `in`.iotkiit.nexterdayevents.view.components.core.EventCard
 import `in`.iotkiit.nexterdayevents.view.components.core.Header
 import `in`.iotkiit.nexterdayevents.view.components.core.PrimaryButton
 import `in`.iotkiit.nexterdayevents.view.components.core.ReloadCard
 import `in`.iotkiit.nexterdayevents.view.components.core.TopBar
-import `in`.iotkiit.nexterdayevents.view.components.core.shimmerEffect
 import `in`.iotkiit.nexterdayevents.view.components.profile.ProfileCardWithShimmer
 import `in`.iotkiit.nexterdayevents.vm.EventsFetchViewModel
 import retrofit2.HttpException
@@ -70,7 +65,9 @@ import java.net.UnknownHostException
 
 @Composable
 fun ProfileScreen(
-    navController: NavController, onBackClick: () -> Unit, onLogOutClick: () -> Unit = {},
+    navController: NavController,
+    onBackClick: () -> Unit,
+    onLogOutClick: () -> Unit = {},
     eventsViewModel: EventsFetchViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
@@ -85,7 +82,6 @@ fun ProfileScreen(
     val favouriteEventsList = eventsViewModel.fetchFavoriteEventsState.collectAsLazyPagingItems()
 
     val loadingLottie by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.loading))
-    val noInternetLottie by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.internet_error_anim))
     val noEventsLottie by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.no_events_anim))
 
     LaunchedEffect(Unit) {
@@ -159,7 +155,8 @@ fun ProfileScreen(
                                     .padding(end = 16.dp)
                                     .width(240.dp),
                                 eventName = event.name,
-                                eventDate = event.from,
+                                eventStartDate = event.from,
+                                eventEndDate = event.to,
                                 societyName = event.society.name,
                                 imageUrl = event.images[0].url,
                                 onClick = {
@@ -281,7 +278,8 @@ fun ProfileScreen(
                                     .padding(end = 16.dp)
                                     .width(240.dp),
                                 eventName = event.name,
-                                eventDate = event.from,
+                                eventStartDate = event.from,
+                                eventEndDate = event.to,
                                 societyName = event.society.name,
                                 imageUrl = event.images[0].url,
                                 onClick = {
