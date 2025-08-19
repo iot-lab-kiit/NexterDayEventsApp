@@ -261,7 +261,7 @@ fun EventListScreen(
                         Spacer(modifier = Modifier.height(24.dp))
 
                         Header(
-                            text = "Upcoming Events", modifier = Modifier.padding(
+                            text = "All Events", modifier = Modifier.padding(
                                 start = 16.dp,
                                 end = 16.dp,
                                 top = 16.dp,
