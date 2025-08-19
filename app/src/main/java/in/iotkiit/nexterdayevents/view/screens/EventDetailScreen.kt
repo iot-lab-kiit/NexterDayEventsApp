@@ -102,6 +102,7 @@ fun EventDetailScreen(
         is UiState.Idle -> eventsFetchViewModel.getEventById(eventId)
         is UiState.Success -> {
             val event = (eventState as? UiState.Success)?.data?.data ?: return
+            val isDeadlinePassed = DateTimeUtil.isDeadlinePassed(event.deadline)
             val paymentStatus = (eventState as? UiState.Success)?.data?.data?.paymentStatus
             Scaffold(
                 modifier = Modifier
@@ -192,6 +193,7 @@ fun EventDetailScreen(
                         teamId = teamId,
                         event = event,
                         paymentStatus = paymentStatus,
+                        isDeadlinePassed = isDeadlinePassed,
                         onCreateTeamClick = {
                             navController.navigate("${Screen.CreateTeam.route}/$eventId/${event.maxTeamSize}/${event.paid}")
                         },
