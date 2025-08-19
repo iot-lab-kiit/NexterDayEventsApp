@@ -84,7 +84,7 @@ fun JoinTeamScreen(
                     Toast.makeText(context, "Enter participant details", Toast.LENGTH_SHORT).show()
                     navController.navigate(Screen.ParticipantForm.route)
                 } else {
-                    Toast.makeText(context, joinTeamState.message, Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, "Team not found", Toast.LENGTH_SHORT).show()
                 }
             }
 

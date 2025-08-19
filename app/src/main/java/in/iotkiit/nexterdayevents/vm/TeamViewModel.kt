@@ -67,12 +67,12 @@ class TeamViewModel @Inject constructor(
                 teamRepo.leaveTeam(idToken, teamId, LeaveTeamBody(memberId)).collect { response ->
                     _leaveTeamState.value = response
                     if (response is UiState.Success) {
-                        Log.d("TeamViewModel", " leave team successfully: ${response.data}")
+                        Log.d("TeamViewModel", " team left successfully: ${response.data}")
                     }
                 }
             } catch (e: Exception) {
-                Log.e("TeamViewModel", "Error getting team: ${e.message}")
-                _leaveTeamState.value = UiState.Failed("Error fetching team details")
+                Log.e("TeamViewModel", "Unable to leave team: ${e.message}")
+                _leaveTeamState.value = UiState.Failed("Please check your internet connection.")
             }
         }
     }
@@ -172,8 +172,8 @@ class TeamViewModel @Inject constructor(
                     Log.d("Join Team", "$response")
                 }
             } catch (e: Exception) {
-                Log.e("TeamViewModel", "Error getting team: ${e.message}")
-                _joinTeamState.value = UiState.Failed("Error fetching team details")
+                Log.e("TeamViewModel", "Unable to join team: ${e.message}")
+                _joinTeamState.value = UiState.Failed("Please check your internet connection.")
             }
         }
 
