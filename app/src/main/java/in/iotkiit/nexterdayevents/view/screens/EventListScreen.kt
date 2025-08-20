@@ -145,6 +145,7 @@ fun EventListScreen(
                 onRefresh = {
                     viewModel.getCarouselEventList()
                     viewModel.getPopularEventList()
+                    viewModel.refreshEvents()
                 },
                 modifier = Modifier
                     .fillMaxSize()

@@ -113,6 +113,14 @@ class EventsFetchViewModel @Inject constructor(
             }
         }
     }
+    fun refreshEvents() {
+        if (_selectedTag.value != null) {
+            fetchTaggedEvents(_selectedTag.value!!)
+        } else {
+            fetchAllEvents()
+        }
+    }
+
     private val _currentTag = MutableStateFlow<String?>(null)
     val tagEvents = _currentTag.flatMapLatest { tag ->
         if (tag == null) {
