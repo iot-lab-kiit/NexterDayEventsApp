@@ -2,6 +2,7 @@ package `in`.iotkiit.nexterdayevents.fcm
 
 import android.content.Context
 import android.util.Log
+import `in`.iotkiit.nexterdayevents.BuildConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.*
@@ -9,8 +10,8 @@ import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import org.json.JSONObject
 
 object FCMHelper {
-    private const val BACKEND_VERIFY_URL = "https://nx-api.mrflyncodes.xyz/api/auth/verify"
-    private const val BACKEND_NOTIFICATION_URL = "https://nx-api.mrflyncodes.xyz/api/notifications/send"
+    private const val BACKEND_VERIFY_URL = BuildConfig.BACKEND_VERIFY_URL
+    private const val BACKEND_NOTIFICATION_URL = BuildConfig.BACKEND_NOTIFICATION_URL
 
 
     suspend fun sendFCMTokenToBackend(context: Context, token: String): Boolean {

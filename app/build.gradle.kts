@@ -26,6 +26,8 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "FIREBASE_TOKEN", getToken())
         buildConfigField("String", "BASE_URL", getBaseUrlInCIEnvironment())
+        buildConfigField("String","BACKEND_VERIFY_URL",getBaseVerifyUrlInCIEnvironment())
+        buildConfigField("String","BACKEND_NOTIFICATION_URL",getBaseNotificationUrlInCIEnvironment())
     }
 
     buildTypes {
@@ -155,4 +157,17 @@ fun getBaseUrlInCIEnvironment(): String {
     val properties = Properties()
     properties.load(FileInputStream(propFile))
     return properties.getProperty("BASE_URL")
+}
+
+fun getBaseVerifyUrlInCIEnvironment():String{
+    val propFile = rootProject.file("local.properties")
+    val properties = Properties()
+    properties.load(FileInputStream(propFile))
+    return properties.getProperty("BACKEND_VERIFY_URL")
+}
+fun getBaseNotificationUrlInCIEnvironment():String{
+    val propFile = rootProject.file("local.properties")
+    val properties = Properties()
+    properties.load(FileInputStream(propFile))
+    return properties.getProperty("BACKEND_NOTIFICATION_URL")
 }
