@@ -1,9 +1,11 @@
 package `in`.iotkiit.nexterdayevents.vm
 
+import android.content.Context
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import `in`.iotkiit.nexterdayevents.data.model.CreateTeamBody
 import `in`.iotkiit.nexterdayevents.data.model.CustomResponse
 import `in`.iotkiit.nexterdayevents.data.model.GetTeamIdResponse
@@ -12,6 +14,7 @@ import `in`.iotkiit.nexterdayevents.data.model.LeaveTeamBody
 import `in`.iotkiit.nexterdayevents.data.repo.AuthRepo
 import `in`.iotkiit.nexterdayevents.data.repo.TeamRepo
 import `in`.iotkiit.nexterdayevents.state.UiState
+import `in`.iotkiit.nexterdayevents.view.util.NetworkUtils
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -19,6 +22,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class TeamViewModel @Inject constructor(
+    @ApplicationContext private val context: Context,
     private val teamRepo: TeamRepo,
     private val authRepo: AuthRepo
 ) : ViewModel() {
@@ -58,6 +62,10 @@ class TeamViewModel @Inject constructor(
         _leaveTeamState.value = UiState.Loading
         viewModelScope.launch {
             try {
+                if (!NetworkUtils.isInternetAvailable(context)) {
+                    _leaveTeamState.value = UiState.InternetError
+                    return@launch
+                }
                 val idToken = authRepo.getIdToken()
                 if (idToken == "No Token Found") {
                     Log.e("TeamViewModel", "User not authenticated")
@@ -81,6 +89,10 @@ class TeamViewModel @Inject constructor(
         _getTeamIdState.value = UiState.Loading
         viewModelScope.launch {
             try {
+                if (!NetworkUtils.isInternetAvailable(context)) {
+                    _getTeamIdState.value = UiState.InternetError
+                    return@launch
+                }
                 val idToken = authRepo.getIdToken()
                 if (idToken == "No Token Found") {
                     Log.e("TeamViewModel", "User not authenticated")
@@ -105,6 +117,10 @@ class TeamViewModel @Inject constructor(
         _createTeamState.value = UiState.Loading
         viewModelScope.launch {
             try {
+                if (!NetworkUtils.isInternetAvailable(context)) {
+                    _createTeamState.value = UiState.InternetError
+                    return@launch
+                }
                 val idToken = authRepo.getIdToken()
                 if (idToken == "No Token Found") {
                     Log.e("TeamViewModel", "User not authenticated")
@@ -137,6 +153,10 @@ class TeamViewModel @Inject constructor(
         _getTeamState.value = UiState.Loading
         viewModelScope.launch {
             try {
+                if (!NetworkUtils.isInternetAvailable(context)) {
+                    _getTeamState.value = UiState.InternetError
+                    return@launch
+                }
                 val idToken = authRepo.getIdToken()
                 if (idToken == "No Token Found") {
                     Log.e("TeamViewModel", "User not authenticated")
@@ -161,6 +181,10 @@ class TeamViewModel @Inject constructor(
         _joinTeamState.value = UiState.Loading
         viewModelScope.launch {
             try {
+                if (!NetworkUtils.isInternetAvailable(context)) {
+                    _joinTeamState.value = UiState.InternetError
+                    return@launch
+                }
                 val idToken = authRepo.getIdToken()
                 if (idToken == "No Token Found") {
                     Log.e("TeamViewModel", "User not authenticated")

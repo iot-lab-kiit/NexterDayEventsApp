@@ -87,6 +87,9 @@ fun JoinTeamScreen(
                     Toast.makeText(context, "Team not found", Toast.LENGTH_SHORT).show()
                 }
             }
+            is UiState.InternetError ->{
+                Toast.makeText(context, "Please check your internet", Toast.LENGTH_SHORT).show()
+            }
 
             else -> {}
         }

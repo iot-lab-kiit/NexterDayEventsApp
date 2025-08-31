@@ -107,7 +107,9 @@ fun CreateTeamScreen(
                 navController.navigate(Screen.ParticipantForm.route)
                 Toast.makeText(context, "Enter Participant Details", Toast.LENGTH_SHORT).show()
             }
-
+            is UiState.InternetError ->{
+                Toast.makeText(context, "Please check your internet", Toast.LENGTH_SHORT).show()
+            }
             else -> {}
         }
     }
