@@ -64,6 +64,9 @@ class EventsFetchViewModel @Inject constructor(
         }
     }
 
+    private val _isRefreshing = MutableStateFlow(false)
+    val isRefreshing = _isRefreshing.asStateFlow()
+
     private val _updatePaymentState: MutableStateFlow<UiState<CustomResponse<Unit>>> =
         MutableStateFlow(UiState.Idle)
     val updatePaymentState = _updatePaymentState.asStateFlow()
@@ -110,6 +113,14 @@ class EventsFetchViewModel @Inject constructor(
             }
         }
     }
+    fun refreshEvents() {
+        if (_selectedTag.value != null) {
+            fetchTaggedEvents(_selectedTag.value!!)
+        } else {
+            fetchAllEvents()
+        }
+    }
+
     private val _currentTag = MutableStateFlow<String?>(null)
     val tagEvents = _currentTag.flatMapLatest { tag ->
         if (tag == null) {

@@ -3,6 +3,7 @@ package `in`.iotkiit.nexterdayevents.view.components.core
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
@@ -29,7 +30,8 @@ import `in`.iotkiit.nexterdayevents.ui.theme.metropolisFamily
 fun EventCard(
     modifier: Modifier = Modifier,
     eventName: String?,
-    eventDate: String?,
+    eventStartDate: String?,
+    eventEndDate: String?,
     societyName: String?,
     imageUrl: String,
     venue: String?,
@@ -43,7 +45,20 @@ fun EventCard(
             .clickable { onClick() }
     ) {
 
-        EventImage(imageUrl)
+        Box {
+            EventImage(imageUrl)
+
+            // Status badge
+            if (eventStartDate != null && eventEndDate != null) {
+                EventStatusBadge(
+                    fromDateTime = eventStartDate,
+                    toDateTime = eventEndDate,
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(12.dp)
+                )
+            }
+        }
 
         Row(
             modifier = Modifier
@@ -53,7 +68,7 @@ fun EventCard(
             horizontalArrangement = Arrangement.Start
         ) {
 
-            eventDate?.let { date ->
+            eventStartDate?.let { date ->
                 DateCard(
                     isoDateTime = date,
                     modifier = Modifier.padding(16.dp)

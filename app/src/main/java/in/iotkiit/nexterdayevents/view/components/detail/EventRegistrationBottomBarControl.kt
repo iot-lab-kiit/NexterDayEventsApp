@@ -10,6 +10,7 @@ fun EventRegistrationBottomBarControl(
     event: Event,
     teamId: String?,
     paymentStatus: String?,
+    isDeadlinePassed: Boolean,
     onCreateTeamClick: () -> Unit,
     onJoinTeamClick: () -> Unit,
     onViewTeamClick: (String, Boolean) -> Unit,
@@ -30,6 +31,7 @@ fun EventRegistrationBottomBarControl(
 
 
     BottomRegistrationBar(
+        isDeadlinePassed = isDeadlinePassed,
         price = price,
         status = isRegistered,
         maxTeamSize = event.maxTeamSize,
