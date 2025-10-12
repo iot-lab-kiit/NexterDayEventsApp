@@ -13,13 +13,14 @@ import com.google.firebase.messaging.FirebaseMessaging
 import dagger.hilt.android.AndroidEntryPoint
 import `in`.iotkiit.nexterdayevents.navigation.AppNavigation
 import `in`.iotkiit.nexterdayevents.ui.theme.NexterDayEventsTheme
+import androidx.core.graphics.drawable.toDrawable
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        window.setBackgroundDrawable(ColorDrawable(Color.BLACK))
+        window.setBackgroundDrawable(Color.BLACK.toDrawable())
         window.statusBarColor = android.graphics.Color.BLACK
 
         enableEdgeToEdge()
