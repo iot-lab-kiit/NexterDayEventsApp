@@ -1,5 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Theme.NexterDayEvents" parent="android:Theme.Material.Light.NoActionBar" />
+    <!-- Main App Theme -->
+    <style name="Theme.NexterDayEvents" parent="android:Theme.Material.Light.NoActionBar">
+        <!-- Your main theme customizations go here -->
+    </style>
+
+    <!-- Splash Screen Theme -->
+    <style name="Theme.App.Starting" parent="Theme.SplashScreen">
+        <!-- Set splash screen background to black -->
+        <item name="windowSplashScreenBackground">@android:color/black</item>
+
+        <!-- Your app icon -->
+        <item name="windowSplashScreenAnimatedIcon">@drawable/nexterdaylogo</item>
+
+        <!-- Theme to use after splash - Reference YOUR existing theme -->
+        <item name="postSplashScreenTheme">@style/Theme.NexterDayEvents</item>
+    </style>
+
 </resources>

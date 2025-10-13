@@ -26,8 +26,12 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "FIREBASE_TOKEN", getToken())
         buildConfigField("String", "BASE_URL", getBaseUrlInCIEnvironment())
-        buildConfigField("String","BACKEND_VERIFY_URL",getBaseVerifyUrlInCIEnvironment())
-        buildConfigField("String","BACKEND_NOTIFICATION_URL",getBaseNotificationUrlInCIEnvironment())
+        buildConfigField("String", "BACKEND_VERIFY_URL", getBaseVerifyUrlInCIEnvironment())
+        buildConfigField(
+            "String",
+            "BACKEND_NOTIFICATION_URL",
+            getBaseNotificationUrlInCIEnvironment()
+        )
     }
 
     buildTypes {
@@ -61,7 +65,7 @@ android {
 }
 
 dependencies {
-    implementation ("com.google.accompanist:accompanist-swiperefresh:0.30.1")
+    implementation("com.google.accompanist:accompanist-swiperefresh:0.30.1")
     implementation(libs.androidx.core.ktx)
     implementation(libs.google.auth.library.oauth2.http)
     implementation(libs.androidx.lifecycle.runtime.ktx)
@@ -79,12 +83,12 @@ dependencies {
     androidTestImplementation(libs.androidx.ui.test.junit4)
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
-    implementation ("androidx.navigation:navigation-compose:2.7.7") // Use the latest version
-    implementation ("androidx.compose.animation:animation:1.6.3")
+    implementation("androidx.navigation:navigation-compose:2.7.7") // Use the latest version
+    implementation("androidx.compose.animation:animation:1.6.3")
     implementation("com.google.firebase:firebase-messaging-ktx:24.1.1")
 
     implementation(platform("com.google.firebase:firebase-bom:33.7.0"))
-    implementation ("com.google.android.gms:play-services-auth:20.6.0")
+    implementation("com.google.android.gms:play-services-auth:20.6.0")
 
     // Add the dependency for the Firebase Authentication library
     implementation("com.google.firebase:firebase-auth-ktx")
@@ -141,11 +145,15 @@ dependencies {
     // Coil
     implementation("io.coil-kt:coil-compose:2.5.0")
 
-    implementation ("io.coil-kt:coil-svg:2.4.0")
+    implementation("io.coil-kt:coil-svg:2.4.0")
+
+
+    implementation("androidx.core:core-splashscreen:1.0.1")
+
 
 }
 
-fun getToken(): String{
+fun getToken(): String {
     val propFile = rootProject.file("local.properties")
     val properties = Properties()
     properties.load(FileInputStream(propFile))
@@ -159,13 +167,14 @@ fun getBaseUrlInCIEnvironment(): String {
     return properties.getProperty("BASE_URL")
 }
 
-fun getBaseVerifyUrlInCIEnvironment():String{
+fun getBaseVerifyUrlInCIEnvironment(): String {
     val propFile = rootProject.file("local.properties")
     val properties = Properties()
     properties.load(FileInputStream(propFile))
     return properties.getProperty("BACKEND_VERIFY_URL")
 }
-fun getBaseNotificationUrlInCIEnvironment():String{
+
+fun getBaseNotificationUrlInCIEnvironment(): String {
     val propFile = rootProject.file("local.properties")
     val properties = Properties()
     properties.load(FileInputStream(propFile))

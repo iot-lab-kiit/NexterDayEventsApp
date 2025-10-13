@@ -38,7 +38,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -69,6 +68,7 @@ import `in`.iotkiit.nexterdayevents.view.components.team.TeamMemberCard
 import `in`.iotkiit.nexterdayevents.view.util.PaymentStatus
 import `in`.iotkiit.nexterdayevents.vm.EventsFetchViewModel
 import `in`.iotkiit.nexterdayevents.vm.TeamViewModel
+
 @Composable
 fun TeamDetailScreen(
     navController: NavController,
@@ -138,6 +138,7 @@ fun TeamDetailScreen(
 
     // Show Dialog conditionally
     if (isDialogBoxOpen) {
+        val currentTeamName = (teamState as? UiState.Success)?.data?.data?.name ?: ""
         DialogBox(
             onDismissRequest = {
                 isDialogBoxOpen = false
@@ -155,7 +156,9 @@ fun TeamDetailScreen(
             dismissText = "Cancel",
             textValue = dialogTextValue,
             onTextValueChange = { dialogTextValue = it },
-            validator = { it.isNotBlank()}
+            validator = { newName ->
+                newName.isNotBlank() && newName.trim() != currentTeamName.trim()
+            }
         )
     }
 
@@ -196,6 +199,7 @@ fun TeamDetailScreen(
                 ) {
                     // Show payment button only if leader and event is paid
                     if (isLeader && isPaid && paymentStatus != null) {
+                        Log.d("TeamDetailScreen", "✅ RENDERING PAYMENT BUTTON")
                         val buttonText = when (paymentStatus) {
                             PaymentStatus.UNPAID -> "Payment Due"
                             PaymentStatus.UNDER_VERIFICATION -> "Under Verification"
@@ -306,7 +310,8 @@ fun TeamDetailScreen(
                     ) {
                         // Team Info Card
                         item {
-                            val isLeader = (eventById as? UiState.Success)?.data?.data?.isLeader ?: false
+                            val isLeader =
+                                (eventById as? UiState.Success)?.data?.data?.isLeader ?: false
 
                             Card(
                                 modifier = Modifier
@@ -385,7 +390,8 @@ fun TeamDetailScreen(
                         // Team Members
                         teamData.members?.let { membersList ->
                             items(membersList.sortedBy { it.createdAt }) { member ->
-                                val isLeader = (eventById as? UiState.Success)?.data?.data?.isLeader ?: false
+                                val isLeader =
+                                    (eventById as? UiState.Success)?.data?.data?.isLeader ?: false
                                 val memberDetail = member.participant?.detail
 
                                 if (memberDetail != null) {

@@ -14,10 +14,12 @@ import dagger.hilt.android.AndroidEntryPoint
 import `in`.iotkiit.nexterdayevents.navigation.AppNavigation
 import `in`.iotkiit.nexterdayevents.ui.theme.NexterDayEventsTheme
 import androidx.core.graphics.drawable.toDrawable
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
+        installSplashScreen()
         super.onCreate(savedInstanceState)
 
         window.setBackgroundDrawable(Color.BLACK.toDrawable())
