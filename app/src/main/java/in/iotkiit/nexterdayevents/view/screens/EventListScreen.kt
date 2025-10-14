@@ -182,9 +182,8 @@ fun EventListScreen(
                                 Log.d("Carousel Events", "$carouselEvents")
 
                                 val filteredEvents = carouselEvents.filter { event ->
-                                    !parseDate(event.to).isBefore(currentDate) && !parseDate(event.to).isAfter(
-                                        sevenDaysFromNow
-                                    )
+                                    !parseDate(event.to).isBefore(currentDate) &&
+                                            !parseDate(event.to).isAfter(currentDate.plusDays(30))
                                 }
 
                                 if (filteredEvents.isNotEmpty()) {

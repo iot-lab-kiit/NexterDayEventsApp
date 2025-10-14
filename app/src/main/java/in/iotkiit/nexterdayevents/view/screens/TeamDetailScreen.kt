@@ -138,7 +138,6 @@ fun TeamDetailScreen(
 
     // Show Dialog conditionally
     if (isDialogBoxOpen) {
-        val currentTeamName = (teamState as? UiState.Success)?.data?.data?.name ?: ""
         DialogBox(
             onDismissRequest = {
                 isDialogBoxOpen = false
@@ -156,9 +155,7 @@ fun TeamDetailScreen(
             dismissText = "Cancel",
             textValue = dialogTextValue,
             onTextValueChange = { dialogTextValue = it },
-            validator = { newName ->
-                newName.isNotBlank() && newName.trim() != currentTeamName.trim()
-            }
+            validator = { it.isNotBlank() }
         )
     }
 
@@ -199,7 +196,6 @@ fun TeamDetailScreen(
                 ) {
                     // Show payment button only if leader and event is paid
                     if (isLeader && isPaid && paymentStatus != null) {
-                        Log.d("TeamDetailScreen", "✅ RENDERING PAYMENT BUTTON")
                         val buttonText = when (paymentStatus) {
                             PaymentStatus.UNPAID -> "Payment Due"
                             PaymentStatus.UNDER_VERIFICATION -> "Under Verification"

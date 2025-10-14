@@ -30,7 +30,7 @@ fun PopularEvents(
         modifier = Modifier
             .fillMaxWidth(),
     ) {
-        items(min(5, popularEvents.size)) { index ->
+        items( popularEvents.size) { index ->
             val popularEvent = popularEvents[index]
             popularEvent.let {
                 Log.d("ImageURL", popularEvent.images[0].url)
