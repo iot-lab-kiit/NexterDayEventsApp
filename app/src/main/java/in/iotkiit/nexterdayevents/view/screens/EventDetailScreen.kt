@@ -66,12 +66,9 @@ fun EventDetailScreen(
     val user = remember { FirebaseAuth.getInstance().currentUser }
     val displayName = user?.displayName ?: "User"
 
-    when (teamIdState) {
-        is UiState.Idle -> {
-            teamViewModel.getTeamId(eventId)
-        }
-
-        else -> {}
+    LaunchedEffect(eventId) {
+        teamViewModel.getTeamId(eventId)
+        eventsFetchViewModel.getEventById(eventId)
     }
 
     val teamId = (teamIdState as? UiState.Success)?.data?.data?.teamId
@@ -99,7 +96,6 @@ fun EventDetailScreen(
         }
     }
     when (eventState) {
-        is UiState.Idle -> eventsFetchViewModel.getEventById(eventId)
         is UiState.Success -> {
             val event = (eventState as? UiState.Success)?.data?.data ?: return
             val isDeadlinePassed = DateTimeUtil.isDeadlinePassed(event.deadline)
@@ -234,7 +230,10 @@ fun EventDetailScreen(
         }
 
         is UiState.Failed -> {
-            ReloadCard { eventsFetchViewModel.getEventById(eventId) }
+            ReloadCard {
+                eventsFetchViewModel.getEventById(eventId)
+                teamViewModel.getTeamId(eventId)
+            }
         }
 
 

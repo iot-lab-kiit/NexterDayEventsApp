@@ -38,6 +38,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -82,6 +83,7 @@ fun TeamDetailScreen(
 
     val teamState = teamViewModel.getTeamState.collectAsState().value
     val leaveTeamState = teamViewModel.leaveTeamState.collectAsState().value
+    val updateTeamNameState = teamViewModel.updateTeamNameState.collectAsState().value
     val eventById = eventViewModel.eventById.collectAsState().value
     val isRefreshing = teamViewModel.isRefreshing.collectAsState().value
 
@@ -108,6 +110,7 @@ fun TeamDetailScreen(
         }
     }
 
+    // Handle leave team state
     LaunchedEffect(leaveTeamState) {
         when (leaveTeamState) {
             is UiState.Success -> {
@@ -136,6 +139,27 @@ fun TeamDetailScreen(
         }
     }
 
+    // Handle update team name state
+    LaunchedEffect(updateTeamNameState) {
+        when (updateTeamNameState) {
+            is UiState.Success -> {
+                Toast.makeText(context, "Team name updated successfully", Toast.LENGTH_SHORT).show()
+                // Refresh team data after successful update
+                teamViewModel.getTeam(teamId)
+                // Reset the update state to prevent repeated execution
+                teamViewModel.resetUpdateTeamNameState()
+            }
+
+            is UiState.Failed -> {
+                Toast.makeText(context, "Failed to update team name", Toast.LENGTH_SHORT).show()
+                // Reset the update state
+                teamViewModel.resetUpdateTeamNameState()
+            }
+
+            else -> {}
+        }
+    }
+
     // Show Dialog conditionally
     if (isDialogBoxOpen) {
         DialogBox(
@@ -144,8 +168,8 @@ fun TeamDetailScreen(
                 dialogTextValue = "" // Clear on dismiss
             },
             onConfirm = { newTeamName ->
+                // Only call updateTeamName, don't call getTeam here
                 teamViewModel.updateTeamName(newTeamName, teamId)
-                teamViewModel.getTeam(teamId)
                 isDialogBoxOpen = false
                 dialogTextValue = "" // Clear after confirm
             },
@@ -306,8 +330,7 @@ fun TeamDetailScreen(
                     ) {
                         // Team Info Card
                         item {
-                            val isLeader =
-                                (eventById as? UiState.Success)?.data?.data?.isLeader ?: false
+                            val isLeader = (eventById as? UiState.Success)?.data?.data?.isLeader ?: false
 
                             Card(
                                 modifier = Modifier
@@ -386,8 +409,7 @@ fun TeamDetailScreen(
                         // Team Members
                         teamData.members?.let { membersList ->
                             items(membersList.sortedBy { it.createdAt }) { member ->
-                                val isLeader =
-                                    (eventById as? UiState.Success)?.data?.data?.isLeader ?: false
+                                val isLeader = (eventById as? UiState.Success)?.data?.data?.isLeader ?: false
                                 val memberDetail = member.participant?.detail
 
                                 if (memberDetail != null) {
