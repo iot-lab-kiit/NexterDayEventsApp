@@ -38,9 +38,10 @@ fun DialogBox(
     placeholder: String = "",
     confirmText: String = "Save",
     dismissText: String = "Cancel",
-    textValue: String,                              // Hoisted state parameter
-    onTextValueChange: (String) -> Unit,            // Hoisted state change callback
-    validator: (String) -> Boolean = { it.isNotBlank() }
+    textValue: String,
+    onTextValueChange: (String) -> Unit,
+    validator: (String) -> Boolean = { it.isNotBlank() },
+    showTextField: Boolean = true  // New parameter to control TextField visibility
 ) {
 
     Dialog(onDismissRequest = onDismissRequest) {
@@ -67,12 +68,24 @@ fun DialogBox(
                     style = MaterialTheme.typography.titleLarge,
                 )
 
-                CustomTextField(
-                    value = textValue,
-                    onValueChange = onTextValueChange,    // Use hoisted callback
-                    label = placeholder,
-                    keyboardOptions = KeyboardOptions.Default
-                )
+                // Show TextField only if showTextField is true, otherwise show confirmation text
+                if (showTextField) {
+                    CustomTextField(
+                        value = textValue,
+                        onValueChange = onTextValueChange,
+                        label = placeholder,
+                        keyboardOptions = KeyboardOptions.Default
+                    )
+                } else {
+                    Text(
+                        text = textValue,
+                        fontFamily = metropolisFamily,
+                        fontWeight = FontWeight.Normal,
+                        color = White,
+                        style = MaterialTheme.typography.bodyLarge,
+                        modifier = Modifier.padding(vertical = 8.dp)
+                    )
+                }
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),

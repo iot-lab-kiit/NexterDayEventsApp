@@ -5,6 +5,7 @@ import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Favorite
@@ -177,7 +178,8 @@ fun EventDetailScreen(
                             }) {
                                 Icon(
                                     imageVector = Icons.Default.IosShare,
-                                    contentDescription = "Share"
+                                    contentDescription = "Share",
+                                    modifier = Modifier.padding(bottom = 2.5.dp)
                                 )
                             }
 
