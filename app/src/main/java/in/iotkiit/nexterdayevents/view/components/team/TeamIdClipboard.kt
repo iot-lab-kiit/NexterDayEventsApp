@@ -36,7 +36,7 @@ fun TeamIdClipboard(teamId: String) {
     ) {
         Text(
             text = teamId,
-            maxLines = 2,
+            maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             fontSize = 13.sp,
             color = Color.LightGray,

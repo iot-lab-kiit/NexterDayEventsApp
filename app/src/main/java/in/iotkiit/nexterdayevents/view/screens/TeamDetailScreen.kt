@@ -49,6 +49,9 @@ import com.airbnb.lottie.compose.LottieConstants
 import com.airbnb.lottie.compose.rememberLottieComposition
 import com.google.accompanist.swiperefresh.SwipeRefresh
 import com.google.accompanist.swiperefresh.rememberSwipeRefreshState
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.ktx.auth
+import com.google.firebase.ktx.Firebase
 import `in`.iotkiit.nexterdayevents.R
 import `in`.iotkiit.nexterdayevents.navigation.Screen
 import `in`.iotkiit.nexterdayevents.state.UiState
@@ -79,6 +82,7 @@ fun TeamDetailScreen(
 ) {
 
     Log.d("TeamDetailScreen", "Received teamId: $teamId")
+    val currentUser = Firebase.auth.currentUser;
 
     val teamState = teamViewModel.getTeamState.collectAsState().value
     val leaveTeamState = teamViewModel.leaveTeamState.collectAsState().value
@@ -465,11 +469,12 @@ fun TeamDetailScreen(
 
                 // Leader Card
                 item {
-                    val leaderDetail = teamData.leader?.leaderDetail
+                    val leader = teamData.leader
+                    val leaderDetail = leader?.leaderDetail
                     if (leaderDetail != null) {
                         TeamMemberCard(
                             name = "${leaderDetail.firstname ?: ""} ${leaderDetail.lastname ?: ""}".trim(),
-                            email = leaderDetail.personalEmail ?: "No Email",
+                            email = leader.universityEmail?: "No Email",
                             isLeader = false,
                             color = Purple.copy(0.5f)
                         )
@@ -485,7 +490,7 @@ fun TeamDetailScreen(
                         if (memberDetail != null) {
                             TeamMemberCard(
                                 name = "${memberDetail.firstname ?: ""} ${memberDetail.lastname ?: ""}".trim(),
-                                email = memberDetail.personalEmail ?: "No Email",
+                                email = member.participant.universityEmail?:"No Email",
                                 isLeader = isLeader,
                                 onRemoveMember = {
                                     isRemovingMember.value = true
