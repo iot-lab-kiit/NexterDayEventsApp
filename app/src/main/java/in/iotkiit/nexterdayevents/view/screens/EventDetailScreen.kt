@@ -73,6 +73,7 @@ fun EventDetailScreen(
     }
 
     val teamId = (teamIdState as? UiState.Success)?.data?.data?.teamId
+    val websiteUrl = (eventState as? UiState.Success)?.data?.data?.websiteUrl
     LaunchedEffect(joinEventState) {
         when (joinEventState) {
 
@@ -188,6 +189,8 @@ fun EventDetailScreen(
                 },
                 bottomBar = {
                     EventRegistrationBottomBarControl(
+                        context=context,
+                        webSiteUrl = websiteUrl,
                         teamId = teamId,
                         event = event,
                         paymentStatus = paymentStatus,

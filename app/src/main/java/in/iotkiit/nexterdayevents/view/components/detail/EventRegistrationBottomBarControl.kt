@@ -1,12 +1,19 @@
 package `in`.iotkiit.nexterdayevents.view.components.detail
 
+import android.R.attr.description
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.runtime.Composable
 import `in`.iotkiit.nexterdayevents.data.model.Event
 import `in`.iotkiit.nexterdayevents.view.components.core.BottomRegistrationBar
+import `in`.iotkiit.nexterdayevents.view.util.LinkHandler
 import `in`.iotkiit.nexterdayevents.view.util.PaymentStatus
 
 @Composable
 fun EventRegistrationBottomBarControl(
+    context: Context,
+    webSiteUrl:String?,
     event: Event,
     teamId: String?,
     paymentStatus: String?,
@@ -37,21 +44,8 @@ fun EventRegistrationBottomBarControl(
         maxTeamSize = event.maxTeamSize,
         paymentStatus = paymentStatus,
         onClick = {
-            when {
-                // Team event with a team already created/joined
-                (isTeamEvent && teamId != null) ->
-                    onViewTeamClick(teamId, event.isLeader)
-                // Solo paid event registered but not paid
-                (!isTeamEvent && isPaidEvent && teamId != null && paymentStatus == PaymentStatus.UNPAID && isRegistered) ->
-                    onPaymentClick(teamId)
-                //Solo Paid event but not registered
-                (!isTeamEvent && isPaidEvent && !isRegistered) ->
-                    onRegisterEventClick()
-                // Solo free event
-                (!isTeamEvent && !isPaidEvent && !isRegistered) ->
-                    onRegisterEventClick()
-                else -> { }
-            }
+            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(webSiteUrl))
+            context.startActivity(intent)
         },
         onCreateTeamClick = { onCreateTeamClick() },
         onJoinTeamClick = { onJoinTeamClick() }
