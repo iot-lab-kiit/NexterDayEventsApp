@@ -1,9 +1,13 @@
 package `in`.iotkiit.nexterdayevents.view.components.detail
 
+import android.widget.Toast
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import `in`.iotkiit.nexterdayevents.data.model.Event
 import `in`.iotkiit.nexterdayevents.view.components.core.BottomRegistrationBar
-import `in`.iotkiit.nexterdayevents.view.util.PaymentStatus
+import `in`.iotkiit.nexterdayevents.view.util.LinkHandler
+import `in`.iotkiit.nexterdayevents.view.util.LinkMethod
 
 @Composable
 fun EventRegistrationBottomBarControl(
@@ -17,43 +21,40 @@ fun EventRegistrationBottomBarControl(
     onRegisterEventClick: () -> Unit,
     onPaymentClick: (String) -> Unit
 ) {
-    // Team or Solo event
-    val isTeamEvent = event.maxTeamSize > 1
+    val context = LocalContext.current
+    val view = LocalView.current
 
-    // Registered or not
-    val isRegistered = event.joined
+    // Extract raw URL: registrationUrl (preferred) or websiteUrl (fallback)
+    val rawUrl = event.registrationUrl?.takeIf { it.isNotBlank() } ?: event.websiteUrl
 
-    // Paid or Free
-    val isPaidEvent = event.paid
+    // Validate using Patterns.WEB_URL
+    val isUrlValid = !rawUrl.isNullOrBlank() && android.util.Patterns.WEB_URL.matcher(rawUrl).matches()
 
-    // Price
-    val price = if (isPaidEvent) event.price else 0.0
+    // Format URL with a scheme if it doesn't have one
+    val formattedUrl = rawUrl?.let { url ->
+        if (isUrlValid) {
+            if (url.startsWith("http://") || url.startsWith("https://")) url else "https://$url"
+        } else {
+            null
+        }
+    }
 
+    val buttonText = if (isUrlValid) "Register" else "Website Unavailable"
 
     BottomRegistrationBar(
-        isDeadlinePassed = isDeadlinePassed,
-        price = price,
-        status = isRegistered,
+        price = if (event.paid) event.price else 0.0,
+        status = event.joined,
         maxTeamSize = event.maxTeamSize,
+        isDeadlinePassed = isDeadlinePassed,
         paymentStatus = paymentStatus,
+        customButtonText = buttonText,
+        customEnabled = isUrlValid,
         onClick = {
-            when {
-                // Team event with a team already created/joined
-                (isTeamEvent && teamId != null) ->
-                    onViewTeamClick(teamId, event.isLeader)
-                // Solo paid event registered but not paid
-                (!isTeamEvent && isPaidEvent && teamId != null && paymentStatus == PaymentStatus.UNPAID && isRegistered) ->
-                    onPaymentClick(teamId)
-                //Solo Paid event but not registered
-                (!isTeamEvent && isPaidEvent && !isRegistered) ->
-                    onRegisterEventClick()
-                // Solo free event
-                (!isTeamEvent && !isPaidEvent && !isRegistered) ->
-                    onRegisterEventClick()
-                else -> { }
+            if (isUrlValid && formattedUrl != null) {
+                LinkHandler().handleAction(LinkMethod.WEBSITE, formattedUrl, context, view)
+            } else {
+                Toast.makeText(context, "Registration website is currently unavailable.", Toast.LENGTH_SHORT).show()
             }
-        },
-        onCreateTeamClick = { onCreateTeamClick() },
-        onJoinTeamClick = { onJoinTeamClick() }
+        }
     )
 }

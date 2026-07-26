@@ -28,6 +28,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -80,6 +81,7 @@ fun ProfileScreen(
 
     val joinedEventsList = eventsViewModel.joinedEventsState.collectAsLazyPagingItems()
     val favouriteEventsList = eventsViewModel.fetchFavoriteEventsState.collectAsLazyPagingItems()
+    val viewedEventsList by eventsViewModel.viewedEvents.collectAsState()
 
     val loadingLottie by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.loading))
     val noEventsLottie by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.no_events_anim))
@@ -124,6 +126,7 @@ fun ProfileScreen(
                     navController = navController
                 )
 
+                /*
                 Header(
                     text = "Joined Events",
                     modifier = Modifier.padding(
@@ -241,6 +244,78 @@ fun ProfileScreen(
                                     }
                                 }
                             }
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(32.dp))
+                */
+
+                Header(
+                    text = "Recently Viewed",
+                    modifier = Modifier.padding(
+                        top = 16.dp,
+                        start = 16.dp,
+                        end = 16.dp
+                    )
+                )
+
+                // Recently Viewed events row
+                LazyRow(
+                    modifier = Modifier
+                        .padding(horizontal = 16.dp)
+                        .background(Color.Transparent)
+                        .fillMaxWidth(),
+                    horizontalArrangement = if (viewedEventsList.isEmpty()) Arrangement.Center else Arrangement.Start,
+                    contentPadding = PaddingValues(bottom = 16.dp)
+                ) {
+                    if (viewedEventsList.isEmpty()) {
+                        item {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxHeight()
+                                    .fillMaxWidth(),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center
+                            ) {
+                                LottieAnimation(
+                                    composition = noEventsLottie,
+                                    modifier = Modifier.size(180.dp),
+                                    contentScale = ContentScale.Fit,
+                                    iterations = LottieConstants.IterateForever,
+                                    speed = 1.5f
+                                )
+                                Text(
+                                    text = "No viewed events yet.",
+                                    color = Color.Gray,
+                                    fontFamily = metropolisFamily,
+                                    fontSize = 14.sp,
+                                    modifier = Modifier.padding(top = 8.dp)
+                                )
+                            }
+                        }
+                    } else {
+                        items(viewedEventsList.size) { index ->
+                            val event = viewedEventsList[index]
+                            val venue = when {
+                                (event.details?.size ?: 0) > 1 -> "Multiple Venue"
+                                !event.details.isNullOrEmpty() && event.details[0].venue != null -> event.details[0].venue!!.name
+                                else -> "Online Event"
+                            }
+                            EventCard(
+                                modifier = Modifier
+                                    .padding(end = 16.dp)
+                                    .width(240.dp),
+                                eventName = event.name,
+                                eventStartDate = event.from,
+                                eventEndDate = event.to,
+                                societyName = event.society?.name ?: "Unknown",
+                                imageUrl = event.images?.getOrNull(0)?.url ?: "",
+                                onClick = {
+                                    navController.navigate(Screen.EventDetail.route + "/${event.id}")
+                                },
+                                venue = venue
+                            )
                         }
                     }
                 }

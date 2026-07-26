@@ -31,9 +31,20 @@ fun rememberFirebaseAuthLauncher(
             val account = task.getResult(ApiException::class.java) !!
             Log.d("Google Auth","Account : $account")
             val credential = GoogleAuthProvider.getCredential(account.idToken!!, null)
+            Log.d("Firebase", "Project ID: ${Firebase.auth.app.options.projectId}")
+            Log.d("Firebase", "App ID: ${Firebase.auth.app.options.applicationId}")
+            Log.d("Firebase", "Google ID: ${account.id}")
+            Log.d("Firebase", "Email: ${account.email}")
+            Log.d("Firebase", "Has ID Token: ${account.idToken != null}")
+
             scope.launch {
-                val authResult = Firebase.auth.signInWithCredential(credential).await()
-                onAuthComplete(authResult)
+                try {
+                    val authResult = Firebase.auth.signInWithCredential(credential).await()
+                    Log.d("Firebase", "Firebase Sign-In SUCCESS")
+                    onAuthComplete(authResult)
+                } catch (e: Exception) {
+                    Log.e("Firebase", "Firebase Sign-In FAILED", e)
+                }
             }
         }catch (e: ApiException) {
             Log.d("Google Auth", e.toString())

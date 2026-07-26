@@ -1,5 +1,6 @@
 package `in`.iotkiit.nexterdayevents.view.screens
 
+import android.R.attr.name
 import android.util.Log
 import android.widget.Toast
 import androidx.compose.foundation.background
@@ -46,6 +47,7 @@ import `in`.iotkiit.nexterdayevents.view.util.shareEvent
 import `in`.iotkiit.nexterdayevents.vm.EventsFetchViewModel
 import `in`.iotkiit.nexterdayevents.vm.TeamViewModel
 import kotlinx.coroutines.launch
+import java.lang.ProcessBuilder.Redirect.to
 
 
 @Composable
@@ -140,13 +142,13 @@ fun EventDetailScreen(
                                 )
                             }
                             IconButton(onClick = {
-                                val event = eventState.data.data!!
+                                val event = (eventState as? UiState.Success)?.data?.data ?: return@IconButton
                                 val society = event.society
                                 val shareText = """
                                 🌟 Event Name: ${event.name}
                                 🏛 Organized by: ${society.name}
-                                📧 Contact Email: ${event.emails.joinToString(", ")}
-                                📞 Phone: ${event.phoneNumbers.joinToString(", ")}
+                                📧 Contact Email: ${event.emails?.joinToString(", ") ?: "N/A"}
+                                📞 Phone: ${event.phoneNumbers?.joinToString(", ") ?: "N/A"}
                                 🗓 Event Date: 
                                 ⌚ From: ${DateTimeUtil.getFormattedDate(event.from)} at ${
                                     DateTimeUtil.getFormattedTime(
@@ -242,3 +244,13 @@ fun EventDetailScreen(
         else -> {}
     }
 }
+
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true)
+@androidx.compose.runtime.Composable
+fun EventDetailPreview() {
+    `in`.iotkiit.nexterdayevents.ui.theme.NexterDayEventsTheme {
+        EventDetailBody(event = `in`.iotkiit.nexterdayevents.view.util.MockData.mockEvent)
+    }
+}
+
+

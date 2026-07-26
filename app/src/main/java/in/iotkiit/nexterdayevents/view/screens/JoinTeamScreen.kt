@@ -187,3 +187,22 @@ fun JoinTeamScreen(
         }
     }
 }
+
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true)
+@androidx.compose.runtime.Composable
+fun JoinTeamPreview() {
+    `in`.iotkiit.nexterdayevents.ui.theme.NexterDayEventsTheme {
+        Scaffold(
+            topBar = { TopBar(title = "Join Team", modifier = Modifier, navigationIcon = { IconButton(onClick = {}) { Icon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null) } }) }
+        ) { innerPadding ->
+            Box(modifier = Modifier.padding(innerPadding).fillMaxSize().background(DarkBlack)) {
+                Column(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(text = "Join a Team", fontFamily = metropolisFamily, fontSize = 24.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 24.dp, bottom = 8.dp))
+                    Text(text = "Paste the Team ID below to find and join your team.", fontFamily = metropolisFamily, fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 24.dp))
+                    CustomTextField(value = "", onValueChange = {}, label = "Enter Team ID", keyboardOptions = KeyboardOptions.Default, modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp))
+                    PrimaryButton(onClick = {}, text = "Join Team", shape = RoundedCornerShape(8.dp), colors = ButtonDefaults.buttonColors(containerColor = Purple, contentColor = Color.White), modifier = Modifier.fillMaxWidth(0.75f).padding(8.dp))
+                }
+            }
+        }
+    }
+}

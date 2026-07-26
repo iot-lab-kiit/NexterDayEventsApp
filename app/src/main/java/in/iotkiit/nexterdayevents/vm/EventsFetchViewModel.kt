@@ -23,6 +23,7 @@ import `in`.iotkiit.nexterdayevents.data.repo.FavoriteEventsPagingSource
 import `in`.iotkiit.nexterdayevents.data.repo.JoinedEventsPagingSource
 import `in`.iotkiit.nexterdayevents.data.repo.TagEventsPagingSource
 import `in`.iotkiit.nexterdayevents.data.repo.TagEventsPagingSourceFactory
+import `in`.iotkiit.nexterdayevents.data.repo.ViewedEventsRepository
 import `in`.iotkiit.nexterdayevents.state.UiState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -40,8 +41,11 @@ class EventsFetchViewModel @Inject constructor(
     private val repository: EventsRepo,
     private val tagEventsPagingSourceFactory: TagEventsPagingSourceFactory,
     private val authRepo: AuthRepo,
-    private val eventsRepo: EventsRepo
+    private val eventsRepo: EventsRepo,
+    private val viewedEventsRepository: ViewedEventsRepository
 ) : ViewModel() {
+
+    val viewedEvents = viewedEventsRepository.viewedEventsFlow
 
     private val _eventsResponse: MutableStateFlow<PagingData<Event>> =
         MutableStateFlow(PagingData.empty())
@@ -241,6 +245,11 @@ class EventsFetchViewModel @Inject constructor(
                 ).collect { response ->
                     _eventById.value = response
                     Log.d("Event By Id", "$response")
+                    if (response is UiState.Success) {
+                        response.data.data?.let { event ->
+                            viewedEventsRepository.addViewedEvent(event)
+                        }
+                    }
                 }
             } catch (e: IOException) {
                 _eventById.value =

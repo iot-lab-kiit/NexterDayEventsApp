@@ -7,7 +7,7 @@ import retrofit2.http.Query
 
 interface AuthApi {
 
-    @GET("auth/verify")
+    @GET("/api/auth/verify")
     suspend fun verifyToken(
         @Header("Authorization") accessToken: String,
         @Query("fcmToken")

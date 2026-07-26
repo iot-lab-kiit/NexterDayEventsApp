@@ -23,6 +23,7 @@
         android:roundIcon="@mipmap/nexterday_logo_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.App.Starting"
+        android:usesCleartextTraffic="true"
         tools:targetApi="31">
 
         <activity
