@@ -17,31 +17,38 @@ NexterDay Events is a centralized event discovery and exploration platform desig
 
 ---
 
+## 🎥 Demo
+
+Watch a short walkthrough of NexterDay Events showcasing authentication, event browsing, event details, profile management, and registration flow.
+
+▶️ **[Watch Demo](assets/demo/NexterDayEventsDemo.mp4)**
+
+<div align="center">
+  <video src="assets/demo/NexterDayEventsDemo.mp4" width="480" controls></video>
+</div>
+
+---
+
 ## Screenshots
 
 <table align="center">
   <tr>
     <td align="center" valign="top">
-      <img src="assets/screenshots/Nexterday_26_07_2026.png" width="240"/><br/>
-      <sub><b>Login</b></sub>
+      <img src="assets/screenshots/Nexterday_26_07_2026.png" width="240"/>
     </td>
     <td align="center" valign="top">
-      <img src="assets/screenshots/Picture1.png" width="240"/><br/>
-      <sub><b>Home</b></sub>
+      <img src="assets/screenshots/Picture1.png" width="240"/>
     </td>
     <td align="center" valign="top">
-      <img src="assets/screenshots/Picture3.png" width="240"/><br/>
-      <sub><b>Event Details</b></sub>
+      <img src="assets/screenshots/Picture3.png" width="240"/>
     </td>
   </tr>
   <tr>
     <td align="center" valign="top">
-      <img src="assets/screenshots/Picture2.png" width="240"/><br/>
-      <sub><b>Profile</b></sub>
+      <img src="assets/screenshots/Picture2.png" width="240"/>
     </td>
     <td align="center" valign="top">
-      <img src="assets/screenshots/Picture4.png" width="240"/><br/>
-      <sub><b>Registration</b></sub>
+      <img src="assets/screenshots/Picture4.png" width="240"/>
     </td>
     <td align="center" valign="top">
       <!-- Empty cell for alignment -->

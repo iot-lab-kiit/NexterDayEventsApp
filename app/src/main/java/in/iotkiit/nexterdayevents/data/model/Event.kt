@@ -25,13 +25,13 @@ data class Event(
     val websiteUrl: String?,
 
     @SerializedName("emails")
-    val emails: List<String>,
+    val emails: List<String>? = null,
 
     @SerializedName("guidlines")
-    val guidelines: List<String>,
+    val guidelines: List<String>? = null,
 
     @SerializedName("phoneNumbers")
-    val phoneNumbers: List<String>,
+    val phoneNumbers: List<String>? = null,
 
     @SerializedName("registrationUrl")
     val registrationUrl: String?,

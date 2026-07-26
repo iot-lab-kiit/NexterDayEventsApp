@@ -398,3 +398,29 @@ fun EventListScreen(
         }
     }
 }
+
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true)
+@androidx.compose.runtime.Composable
+fun EventListPreview() {
+    val mockEvent = `in`.iotkiit.nexterdayevents.view.util.MockData.mockEvent
+    `in`.iotkiit.nexterdayevents.ui.theme.NexterDayEventsTheme {
+        androidx.compose.foundation.layout.Column(
+            modifier = androidx.compose.ui.Modifier
+                .background(androidx.compose.material3.MaterialTheme.colorScheme.background)
+                .padding(16.dp)
+        ) {
+            `in`.iotkiit.nexterdayevents.view.components.core.Header(text = "Event Card Preview")
+            EventCard(
+                eventName = mockEvent.name,
+                eventStartDate = mockEvent.from,
+                eventEndDate = mockEvent.to,
+                societyName = mockEvent.society.name,
+                imageUrl = mockEvent.images[0].url,
+                venue = "Campus 6 Auditorium",
+                onClick = {},
+                modifier = androidx.compose.ui.Modifier.padding(vertical = 12.dp)
+            )
+        }
+    }
+}
+

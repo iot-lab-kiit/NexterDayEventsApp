@@ -122,35 +122,37 @@ fun EventDetailBody(
             }
 
             // Email
-            item {
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                EventDescriptionCard(
-                    icon = Icons.Outlined.AlternateEmail,
-                    iconColor = LightGray,
-                    shape = RoundedCornerShape(16.dp),
-                    backgroundColor = Gray,
-                    label = "Email",
-                    descriptions = event.emails,
-                    linkMethod = LinkMethod.EMAIL
-                )
+            val emailList = event.emails
+            if (!emailList.isNullOrEmpty()) {
+                item {
+                    Spacer(modifier = Modifier.height(12.dp))
+                    EventDescriptionCard(
+                        icon = Icons.Outlined.AlternateEmail,
+                        iconColor = LightGray,
+                        shape = RoundedCornerShape(16.dp),
+                        backgroundColor = Gray,
+                        label = "Email",
+                        descriptions = emailList,
+                        linkMethod = LinkMethod.EMAIL
+                    )
+                }
             }
 
             // Call
-            item {
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                EventDescriptionCard(
-                    icon = Icons.Outlined.Phone,
-                    iconColor = LightGray,
-                    shape = RoundedCornerShape(16.dp),
-                    backgroundColor = Gray,
-                    label = "Call us",
-                    descriptions = event.phoneNumbers,
-                    linkMethod = LinkMethod.PHONE
-                )
+            val phoneList = event.phoneNumbers
+            if (!phoneList.isNullOrEmpty()) {
+                item {
+                    Spacer(modifier = Modifier.height(12.dp))
+                    EventDescriptionCard(
+                        icon = Icons.Outlined.Phone,
+                        iconColor = LightGray,
+                        shape = RoundedCornerShape(16.dp),
+                        backgroundColor = Gray,
+                        label = "Call us",
+                        descriptions = phoneList,
+                        linkMethod = LinkMethod.PHONE
+                    )
+                }
             }
 
             // Deadline
@@ -187,7 +189,8 @@ fun EventDetailBody(
 
 
             // Guidelines
-            if (event.guidelines.isNotEmpty()) {
+            val guidelinesList = event.guidelines
+            if (!guidelinesList.isNullOrEmpty()) {
                 item {
                     Spacer(modifier = Modifier.height(40.dp))
                     Header(
@@ -195,10 +198,19 @@ fun EventDetailBody(
                         modifier = Modifier.padding(end = 16.dp, top = 16.dp)
                     )
                 }
-                items(event.guidelines.size) { index ->
-                    TextBody("${index + 1}. ${event.guidelines[index]}")
+                items(guidelinesList.size) { index ->
+                    TextBody("${index + 1}. ${guidelinesList[index]}")
                 }
             }
         }
     }
 }
+
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true)
+@androidx.compose.runtime.Composable
+fun EventDetailBodyPreview() {
+    `in`.iotkiit.nexterdayevents.ui.theme.NexterDayEventsTheme {
+        EventDetailBody(event = `in`.iotkiit.nexterdayevents.view.util.MockData.mockEvent)
+    }
+}
+

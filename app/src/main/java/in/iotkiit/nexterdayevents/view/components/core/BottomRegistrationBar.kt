@@ -37,7 +37,9 @@ fun BottomRegistrationBar(
     paymentStatus: String?,
     onClick: () -> Unit = {},
     onCreateTeamClick: () -> Unit = {},
-    onJoinTeamClick: () -> Unit = {}
+    onJoinTeamClick: () -> Unit = {},
+    customButtonText: String? = null,
+    customEnabled: Boolean? = null
 ) {
     Surface(
         modifier = modifier
@@ -68,59 +70,54 @@ fun BottomRegistrationBar(
                 companionText = "Ticket Price"
             )
 
-            // Define button text
-            val buttonText = when {
-                price == 0.0 -> if (status) "Registered" else "Register"
-                status -> if (paymentStatus == PaymentStatus.UNPAID) "Payment is Due"
-                else if (paymentStatus == PaymentStatus.UNDER_VERIFICATION) "Payment Under Verification"
-                else "Registered"
-                else -> "Register"
-            }
-
-            // Solo Events
-            if (maxTeamSize == 1) {
+            if (customButtonText != null) {
                 PrimaryButton(
                     modifier = Modifier,
-                    text = buttonText,
+                    text = customButtonText,
                     shape = RoundedCornerShape(8.dp),
                     colors = ButtonColors(
-                        containerColor = if(paymentStatus == PaymentStatus.UNPAID) Green else Purple,
+                        containerColor = Purple,
                         contentColor = White,
-                        disabledContainerColor =if(paymentStatus == PaymentStatus.UNDER_VERIFICATION) Yellow else Color.Gray,
+                        disabledContainerColor = Color.Gray,
                         disabledContentColor = White
-
                     ),
-                    enabled = !isDeadlinePassed && !((status && price == 0.0) || (status && paymentStatus != PaymentStatus.UNPAID)), // Disable only if registered for a free event
+                    enabled = customEnabled ?: true,
                     onClick = onClick
                 )
-            }
-            // Team Events
-            else {
-                if (status) {
-                    // User is already in a team
+            } else {
+                // Define button text
+                val buttonText = when {
+                    price == 0.0 -> if (status) "Registered" else "Register"
+                    status -> if (paymentStatus == PaymentStatus.UNPAID) "Payment is Due"
+                    else if (paymentStatus == PaymentStatus.UNDER_VERIFICATION) "Payment Under Verification"
+                    else "Registered"
+                    else -> "Register"
+                }
+
+                // Solo Events
+                if (maxTeamSize == 1) {
                     PrimaryButton(
                         modifier = Modifier,
-                        text = "View Team",
+                        text = buttonText,
                         shape = RoundedCornerShape(8.dp),
                         colors = ButtonColors(
-                            containerColor = Purple,
+                            containerColor = if(paymentStatus == PaymentStatus.UNPAID) Green else Purple,
                             contentColor = White,
-                            disabledContainerColor = Color.Gray,
+                            disabledContainerColor =if(paymentStatus == PaymentStatus.UNDER_VERIFICATION) Yellow else Color.Gray,
                             disabledContentColor = White
+
                         ),
+                        enabled = !isDeadlinePassed && !((status && price == 0.0) || (status && paymentStatus != PaymentStatus.UNPAID)), // Disable only if registered for a free event
                         onClick = onClick
                     )
-                } else {
-                    // User is not in a team, show create/join buttons
-                    Row(
-                        modifier = Modifier.weight(2.5f)
-                    ) {
+                }
+                // Team Events
+                else {
+                    if (status) {
+                        // User is already in a team
                         PrimaryButton(
-                            enabled = !isDeadlinePassed,
-                            modifier = Modifier
-                                .weight(1f)
-                                .padding(4.dp),
-                            text = "Create Team",
+                            modifier = Modifier,
+                            text = "View Team",
                             shape = RoundedCornerShape(8.dp),
                             colors = ButtonColors(
                                 containerColor = Purple,
@@ -128,24 +125,45 @@ fun BottomRegistrationBar(
                                 disabledContainerColor = Color.Gray,
                                 disabledContentColor = White
                             ),
-                            onClick = onCreateTeamClick
+                            onClick = onClick
                         )
+                    } else {
+                        // User is not in a team, show create/join buttons
+                        Row(
+                            modifier = Modifier.weight(2.5f)
+                        ) {
+                            PrimaryButton(
+                                enabled = !isDeadlinePassed,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .padding(4.dp),
+                                text = "Create Team",
+                                shape = RoundedCornerShape(8.dp),
+                                colors = ButtonColors(
+                                    containerColor = Purple,
+                                    contentColor = White,
+                                    disabledContainerColor = Color.Gray,
+                                    disabledContentColor = White
+                                ),
+                                onClick = onCreateTeamClick
+                            )
 
-                        PrimaryButton(
-                            enabled = !isDeadlinePassed,
-                            modifier = Modifier
-                                .weight(1f)
-                                .padding(4.dp),
-                            text = "Join Team",
-                            shape = RoundedCornerShape(8.dp),
-                            colors = ButtonColors(
-                                containerColor = Purple,
-                                contentColor = White,
-                                disabledContainerColor = Color.Gray,
-                                disabledContentColor = White
-                            ),
-                            onClick = onJoinTeamClick
-                        )
+                            PrimaryButton(
+                                enabled = !isDeadlinePassed,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .padding(4.dp),
+                                text = "Join Team",
+                                shape = RoundedCornerShape(8.dp),
+                                colors = ButtonColors(
+                                    containerColor = Purple,
+                                    contentColor = White,
+                                    disabledContainerColor = Color.Gray,
+                                    disabledContentColor = White
+                                ),
+                                onClick = onJoinTeamClick
+                            )
+                        }
                     }
                 }
             }
