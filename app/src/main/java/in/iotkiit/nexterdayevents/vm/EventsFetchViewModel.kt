@@ -28,6 +28,9 @@ import `in`.iotkiit.nexterdayevents.state.UiState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.launch
 import okio.IOException
 import retrofit2.HttpException
@@ -45,7 +48,16 @@ class EventsFetchViewModel @Inject constructor(
     private val viewedEventsRepository: ViewedEventsRepository
 ) : ViewModel() {
 
-    val viewedEvents = viewedEventsRepository.viewedEventsFlow
+    val viewedEvents = combine(
+        viewedEventsRepository.viewedEventIdsFlow,
+        eventsRepo.eventCache
+    ) { ids, cache ->
+        ids.mapNotNull { id -> cache[id] }
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = emptyList()
+    )
 
     private val _eventsResponse: MutableStateFlow<PagingData<Event>> =
         MutableStateFlow(PagingData.empty())
@@ -118,6 +130,7 @@ class EventsFetchViewModel @Inject constructor(
         }
     }
     fun refreshEvents() {
+        eventsRepo.lastRefreshTime = System.currentTimeMillis()
         if (_selectedTag.value != null) {
             fetchTaggedEvents(_selectedTag.value!!)
         } else {
@@ -247,7 +260,7 @@ class EventsFetchViewModel @Inject constructor(
                     Log.d("Event By Id", "$response")
                     if (response is UiState.Success) {
                         response.data.data?.let { event ->
-                            viewedEventsRepository.addViewedEvent(event)
+                            viewedEventsRepository.addViewedEvent(event.id)
                         }
                     }
                 }
@@ -262,6 +275,10 @@ class EventsFetchViewModel @Inject constructor(
                     UiState.Failed("Unexpected error: ${e.message ?: "Unable to Fetch Event By Id"}")
             }
         }
+    }
+
+    fun clearViewedEvents() {
+        viewedEventsRepository.clearViewedEvents()
     }
 
     private val _favoriteEventState: MutableStateFlow<UiState<CustomResponse<Unit>>> =

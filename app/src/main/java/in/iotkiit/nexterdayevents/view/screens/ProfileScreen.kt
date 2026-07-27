@@ -266,7 +266,7 @@ fun ProfileScreen(
                         .padding(horizontal = 16.dp)
                         .background(Color.Transparent)
                         .fillMaxWidth(),
-                    horizontalArrangement = if (viewedEventsList.isEmpty()) Arrangement.Center else Arrangement.Start,
+                    horizontalArrangement = if (viewedEventsList.size <= 1) Arrangement.Center else Arrangement.Start,
                     contentPadding = PaddingValues(bottom = 16.dp)
                 ) {
                     if (viewedEventsList.isEmpty()) {
@@ -456,6 +456,7 @@ fun ProfileScreen(
                     PrimaryButton(
                         onClick = {
                             try {
+                                eventsViewModel.clearViewedEvents()
                                 onLogOutClick()
                             } catch (e: Exception) {
                                 Toast.makeText(context, "Logout Failed", Toast.LENGTH_SHORT).show()
