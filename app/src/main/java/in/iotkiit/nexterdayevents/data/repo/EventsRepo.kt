@@ -12,6 +12,8 @@ import `in`.iotkiit.nexterdayevents.data.remote.TeamApi
 import `in`.iotkiit.nexterdayevents.state.UiState
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import okio.IOException
 import retrofit2.HttpException
 import javax.inject.Inject
@@ -19,6 +21,47 @@ import javax.inject.Inject
 class EventsRepo @Inject constructor(
     private val eventApi: EventApi, private val teamApi: TeamApi
 ) {
+    private val _eventCache = MutableStateFlow<Map<String, Event>>(emptyMap())
+    val eventCache = _eventCache.asStateFlow()
+
+    private val eventCacheTimestamps = java.util.concurrent.ConcurrentHashMap<String, Long>()
+    var lastRefreshTime: Long = 0L
+
+    fun cacheEvent(event: Event) {
+        synchronized(this) {
+            _eventCache.value = _eventCache.value + (event.id to event)
+            eventCacheTimestamps[event.id] = System.currentTimeMillis()
+        }
+    }
+
+    fun cacheEvents(events: List<Event>) {
+        synchronized(this) {
+            _eventCache.value = _eventCache.value + events.associateBy { it.id }
+            val now = System.currentTimeMillis()
+            events.forEach { eventCacheTimestamps[it.id] = now }
+        }
+    }
+
+    fun pruneCache(refreshStartTime: Long) {
+        synchronized(this) {
+            val currentCache = _eventCache.value.toMutableMap()
+            val iterator = currentCache.iterator()
+            var modified = false
+            while (iterator.hasNext()) {
+                val entry = iterator.next()
+                val timestamp = eventCacheTimestamps[entry.key] ?: 0L
+                if (timestamp < refreshStartTime) {
+                    iterator.remove()
+                    eventCacheTimestamps.remove(entry.key)
+                    modified = true
+                }
+            }
+            if (modified) {
+                _eventCache.value = currentCache
+            }
+        }
+    }
+
     suspend fun fetchAllEvents(
         page: Int,
         field: String,
@@ -26,12 +69,19 @@ class EventsRepo @Inject constructor(
         accessToken: String
     ): CustomResponse<PaginatedData<Event>>? {
         return try {
-            eventApi.getAllEvents(
+            val response = eventApi.getAllEvents(
                 page = page,
                 field = field,
                 direction = direction,
                 accessToken = accessToken
             )
+            response.data?.data?.let {
+                cacheEvents(it)
+                if (page == 1 && lastRefreshTime > 0) {
+                    pruneCache(lastRefreshTime)
+                }
+            }
+            response
         } catch (e: Exception) {
             e.printStackTrace()
             null
@@ -44,11 +94,18 @@ class EventsRepo @Inject constructor(
         accessToken: String
     ): CustomResponse<PaginatedData<Event>>? {
         return try {
-            eventApi.getTagEvents(
+            val response = eventApi.getTagEvents(
                 page = page,
                 tag = tag,
                 accessToken = accessToken
             )
+            response.data?.data?.let {
+                cacheEvents(it)
+                if (page == 1 && lastRefreshTime > 0) {
+                    pruneCache(lastRefreshTime)
+                }
+            }
+            response
         } catch (e: Exception) {
             e.printStackTrace()
             null
@@ -61,9 +118,11 @@ class EventsRepo @Inject constructor(
         val response = eventApi.getAllPopularEvents(
             accessToken = accessToken
         )
-        if (response.isSuccessful)
-            return UiState.Success(response.body()!!)
-        else
+        if (response.isSuccessful) {
+            val body = response.body()!!
+            body.data?.data?.let { cacheEvents(it) }
+            return UiState.Success(body)
+        } else
             return UiState.Failed(response.message())
     }
 
@@ -73,9 +132,11 @@ class EventsRepo @Inject constructor(
         val response = eventApi.getCarousel(
             accessToken = accessToken
         )
-        return if (response.isSuccessful)
-            UiState.Success(response.body()!!)
-        else
+        return if (response.isSuccessful) {
+            val body = response.body()!!
+            body.data?.data?.let { cacheEvents(it) }
+            UiState.Success(body)
+        } else
             UiState.Failed(response.message())
     }
 
@@ -93,6 +154,7 @@ class EventsRepo @Inject constructor(
                 )
 
                 if (response.success) {
+                    response.data?.let { cacheEvent(it) }
                     emit(UiState.Success(response))
                 } else {
                     emit(UiState.Failed(response.message ?: "An unexpected error occurred"))
@@ -180,12 +242,14 @@ class EventsRepo @Inject constructor(
         accessToken: String
     ): CustomResponse<PaginatedData<Event>>? {
         return try {
-            eventApi.getAllJoinedEvents(
+            val response = eventApi.getAllJoinedEvents(
                 page = page,
                 field = field,
                 direction = direction,
                 accessToken = accessToken
             )
+            response.data?.data?.let { cacheEvents(it) }
+            response
         } catch (e: Exception) {
             e.printStackTrace()
             null
@@ -199,12 +263,14 @@ class EventsRepo @Inject constructor(
         accessToken: String
     ): CustomResponse<PaginatedData<Event>> {
         return try {
-            eventApi.getAllFavoriteEvents(
+            val response = eventApi.getAllFavoriteEvents(
                 page = page,
                 field = field,
                 direction = direction,
                 accessToken = accessToken
             )
+            response.data?.data?.let { cacheEvents(it) }
+            response
         } catch (e: Exception) {
             e.printStackTrace()
             CustomResponse(

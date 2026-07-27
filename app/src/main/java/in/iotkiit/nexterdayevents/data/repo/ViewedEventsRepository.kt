@@ -22,52 +22,76 @@ class ViewedEventsRepository @Inject constructor(
     private val gson = Gson()
     private val maxHistorySize = 20
 
-    private val _viewedEventsFlow = MutableStateFlow<List<Event>>(emptyList())
-    val viewedEventsFlow: StateFlow<List<Event>> = _viewedEventsFlow.asStateFlow()
+    private val _viewedEventIdsFlow = MutableStateFlow<List<String>>(emptyList())
+    val viewedEventIdsFlow: StateFlow<List<String>> = _viewedEventIdsFlow.asStateFlow()
 
     init {
-        loadViewedEvents()
+        loadViewedEventIds()
     }
 
-    private fun loadViewedEvents() {
-        val json = sharedPreferences.getString("viewed_events_list", null)
-        if (!json.isNullOrEmpty()) {
+    private fun loadViewedEventIds() {
+        val idsJson = sharedPreferences.getString("viewed_events_ids", null)
+        if (!idsJson.isNullOrEmpty()) {
             try {
-                val type = object : TypeToken<List<Event>>() {}.type
-                val list: List<Event> = gson.fromJson(json, type)
-                _viewedEventsFlow.value = list
+                val type = object : TypeToken<List<String>>() {}.type
+                val list: List<String> = gson.fromJson(idsJson, type)
+                _viewedEventIdsFlow.value = list
             } catch (e: Exception) {
                 e.printStackTrace()
-                _viewedEventsFlow.value = emptyList()
+                _viewedEventIdsFlow.value = emptyList()
+            }
+        } else {
+            // Migration: if there is old viewed_events_list, extract their IDs
+            val listJson = sharedPreferences.getString("viewed_events_list", null)
+            if (!listJson.isNullOrEmpty()) {
+                try {
+                    val type = object : TypeToken<List<Event>>() {}.type
+                    val list: List<Event> = gson.fromJson(listJson, type)
+                    val ids = list.map { it.id }
+                    _viewedEventIdsFlow.value = ids
+                    saveViewedEventIds(ids)
+                    // Clear the old list JSON
+                    sharedPreferences.edit().remove("viewed_events_list").apply()
+                } catch (e: Exception) {
+                    e.printStackTrace()
+                    _viewedEventIdsFlow.value = emptyList()
+                }
+            } else {
+                _viewedEventIdsFlow.value = emptyList()
             }
         }
     }
 
-    @Synchronized
-    fun addViewedEvent(event: Event) {
-        val currentList = _viewedEventsFlow.value.toMutableList()
-        
-        // Remove existing duplicate (if any) to move it to the front
-        currentList.removeAll { it.id == event.id }
-        
-        // Add to the front (index 0)
-        currentList.add(0, event)
-        
-        // Limit history size to last 20 viewed events
-        val limitedList = if (currentList.size > maxHistorySize) {
-            currentList.take(maxHistorySize)
-        } else {
-            currentList
-        }
-        
-        _viewedEventsFlow.value = limitedList
-        
-        // Persist to SharedPreferences
-        val json = gson.toJson(limitedList)
-        sharedPreferences.edit().putString("viewed_events_list", json).apply()
+    private fun saveViewedEventIds(ids: List<String>) {
+        val json = gson.toJson(ids)
+        sharedPreferences.edit().putString("viewed_events_ids", json).apply()
     }
 
-    fun getViewedEvents(): List<Event> {
-        return _viewedEventsFlow.value
+    @Synchronized
+    fun addViewedEvent(eventId: String) {
+        val currentIds = _viewedEventIdsFlow.value.toMutableList()
+        
+        // Remove existing duplicate (if any) to move it to the front
+        currentIds.remove(eventId)
+        
+        // Add to the front (index 0)
+        currentIds.add(0, eventId)
+        
+        // Limit history size to last 20 viewed events
+        val limitedIds = if (currentIds.size > maxHistorySize) {
+            currentIds.take(maxHistorySize)
+        } else {
+            currentIds
+        }
+        
+        _viewedEventIdsFlow.value = limitedIds
+        saveViewedEventIds(limitedIds)
+    }
+
+    fun clearViewedEvents() {
+        _viewedEventIdsFlow.value = emptyList()
+        sharedPreferences.edit().remove("viewed_events_ids").apply()
+        // Also remove old key if it existed
+        sharedPreferences.edit().remove("viewed_events_list").apply()
     }
 }
