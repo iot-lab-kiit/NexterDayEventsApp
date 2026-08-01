@@ -101,11 +101,19 @@ fun CreateTeamScreen(
 
             is UiState.Failed -> {
                 Log.d("Join Event Log", createTeamState.message)
-                navController.currentBackStackEntry?.savedStateHandle?.set(
-                    "returnDestination", Screen.EventDetail.route
-                )
-                navController.navigate(Screen.ParticipantForm.route)
-                Toast.makeText(context, "Enter Participant Details", Toast.LENGTH_SHORT).show()
+                if (createTeamState.message.contains("participant details not found", ignoreCase = true)) {
+                    navController.currentBackStackEntry?.savedStateHandle?.set(
+                        "returnDestination", Screen.EventDetail.route
+                    )
+                    navController.navigate(Screen.ParticipantForm.route)
+                    Toast.makeText(context, "Enter Participant Details", Toast.LENGTH_SHORT).show()
+                } else {
+                    Toast.makeText(
+                        context,
+                        "Failed to create team: ${createTeamState.message}",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
             }
             is UiState.InternetError ->{
                 Toast.makeText(context, "Please check your internet", Toast.LENGTH_SHORT).show()
