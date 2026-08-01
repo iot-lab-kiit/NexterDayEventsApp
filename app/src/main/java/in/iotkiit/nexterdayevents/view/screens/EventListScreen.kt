@@ -68,15 +68,16 @@ import `in`.iotkiit.nexterdayevents.view.util.parseDate
 import `in`.iotkiit.nexterdayevents.vm.EventsFetchViewModel
 import retrofit2.HttpException
 import java.net.UnknownHostException
-import java.time.LocalDateTime
+import java.time.Duration
+import java.time.Instant
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun EventListScreen(
     navController: NavController, viewModel: EventsFetchViewModel = hiltViewModel()
 ) {
-    val currentDate = LocalDateTime.now()
-    val sevenDaysFromNow = currentDate.plusDays(7)
+    val currentDate = Instant.now()
+    val thirtyDaysFromNow = currentDate.plus(Duration.ofDays(30))
 
     val user = remember { FirebaseAuth.getInstance().currentUser }
     val displayName = user?.displayName ?: "User"
@@ -182,8 +183,9 @@ fun EventListScreen(
                                 Log.d("Carousel Events", "$carouselEvents")
 
                                 val filteredEvents = carouselEvents.filter { event ->
-                                    !parseDate(event.to).isBefore(currentDate) &&
-                                            !parseDate(event.to).isAfter(currentDate.plusDays(30))
+                                    val eventEnd = parseDate(event.to)
+                                    !eventEnd.isBefore(currentDate) &&
+                                            !eventEnd.isAfter(thirtyDaysFromNow)
                                 }
 
                                 if (filteredEvents.isNotEmpty()) {
@@ -379,7 +381,7 @@ fun EventListScreen(
                                 eventStartDate = event.from,    // pass event.from (start datetime)
                                 eventEndDate = event.to,        // pass event.to (end datetime)
                                 societyName = event.society.name,
-                                imageUrl = event.images[0].url,
+                                imageUrl = event.images.firstOrNull()?.url ?: R.drawable.nexterdaylogo,
                                 venue = venue,
                                 onClick = {
                                     navController.navigate(Screen.EventDetail.route + "/${event.id}") {
