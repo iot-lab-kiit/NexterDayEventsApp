@@ -1,5 +1,3 @@
-package `in`.iotkiit.nexterdayevents.view.components.core
-
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -23,7 +21,6 @@ import `in`.iotkiit.nexterdayevents.ui.theme.Purple
 import `in`.iotkiit.nexterdayevents.ui.theme.White
 import `in`.iotkiit.nexterdayevents.ui.theme.Yellow
 import `in`.iotkiit.nexterdayevents.view.components.detail.TicketPrice
-import `in`.iotkiit.nexterdayevents.view.util.DateTimeUtil.isDeadlinePassed
 import `in`.iotkiit.nexterdayevents.view.util.PaymentStatus
 import `in`.iotkiit.nexterdayevents.view.util.toCurrencyStringWithRupee
 
@@ -35,9 +32,13 @@ fun BottomRegistrationBar(
     maxTeamSize: Int,
     isDeadlinePassed: Boolean,
     paymentStatus: String?,
+    teamId: String? = null,
     onClick: () -> Unit = {},
     onCreateTeamClick: () -> Unit = {},
     onJoinTeamClick: () -> Unit = {},
+    onRegisterEventClick: () -> Unit = {},
+    onViewTeamClick: (String) -> Unit = {},
+    onPaymentClick: (String) -> Unit = {},
     customButtonText: String? = null,
     customEnabled: Boolean? = null
 ) {
@@ -71,6 +72,9 @@ fun BottomRegistrationBar(
             )
 
             if (customButtonText != null) {
+                // External-registration override: caller (typically
+                // EventRegistrationBottomBarControl) decides what the single
+                // button does via onClick.
                 PrimaryButton(
                     modifier = Modifier,
                     text = customButtonText,
@@ -85,12 +89,15 @@ fun BottomRegistrationBar(
                     onClick = onClick
                 )
             } else {
-                // Define button text
+                // In-app flow: state machine over solo/team x free/paid x
+                // joined/not-joined x payment-status.
                 val buttonText = when {
                     price == 0.0 -> if (status) "Registered" else "Register"
-                    status -> if (paymentStatus == PaymentStatus.UNPAID) "Payment is Due"
-                    else if (paymentStatus == PaymentStatus.UNDER_VERIFICATION) "Payment Under Verification"
-                    else "Registered"
+                    status -> when (paymentStatus) {
+                        PaymentStatus.UNPAID -> "Payment is Due"
+                        PaymentStatus.UNDER_VERIFICATION -> "Payment Under Verification"
+                        else -> "Registered"
+                    }
                     else -> "Register"
                 }
 
@@ -101,31 +108,53 @@ fun BottomRegistrationBar(
                         text = buttonText,
                         shape = RoundedCornerShape(8.dp),
                         colors = ButtonColors(
-                            containerColor = if(paymentStatus == PaymentStatus.UNPAID) Green else Purple,
+                            containerColor = if (paymentStatus == PaymentStatus.UNPAID) Green else Purple,
                             contentColor = White,
-                            disabledContainerColor =if(paymentStatus == PaymentStatus.UNDER_VERIFICATION) Yellow else Color.Gray,
+                            disabledContainerColor = if (paymentStatus == PaymentStatus.UNDER_VERIFICATION) Yellow else Color.Gray,
                             disabledContentColor = White
-
                         ),
-                        enabled = !isDeadlinePassed && !((status && price == 0.0) || (status && paymentStatus != PaymentStatus.UNPAID)), // Disable only if registered for a free event
-                        onClick = onClick
+                        enabled = !isDeadlinePassed && !((status && price == 0.0) || (status && paymentStatus != PaymentStatus.UNPAID)),
+                        onClick = {
+                            if (price > 0.0 && status && paymentStatus == PaymentStatus.UNPAID && teamId != null) {
+                                onPaymentClick(teamId)
+                            } else {
+                                onRegisterEventClick()
+                            }
+                        }
                     )
                 }
                 // Team Events
                 else {
                     if (status) {
-                        // User is already in a team
+                        // User is already in a team. Show the team-status
+                        // button (View Team / Payment is Due / Under
+                        // Verification / Registered), matching the solo
+                        // branch's payment-state handling.
+                        val teamButtonColor = when (paymentStatus) {
+                            PaymentStatus.UNPAID -> Green
+                            PaymentStatus.UNDER_VERIFICATION -> Yellow
+                            else -> if (price == 0.0) Purple else Color.Gray
+                        }
+                        val teamButtonEnabled =
+                            !isDeadlinePassed && (price == 0.0 || paymentStatus == PaymentStatus.UNPAID)
                         PrimaryButton(
                             modifier = Modifier,
-                            text = "View Team",
+                            text = buttonText,
                             shape = RoundedCornerShape(8.dp),
                             colors = ButtonColors(
-                                containerColor = Purple,
+                                containerColor = teamButtonColor,
                                 contentColor = White,
-                                disabledContainerColor = Color.Gray,
+                                disabledContainerColor = if (paymentStatus == PaymentStatus.UNDER_VERIFICATION) Yellow else Color.Gray,
                                 disabledContentColor = White
                             ),
-                            onClick = onClick
+                            enabled = teamButtonEnabled,
+                            onClick = {
+                                when {
+                                    price > 0.0 && paymentStatus == PaymentStatus.UNPAID && teamId != null ->
+                                        onPaymentClick(teamId)
+                                    teamId != null -> onViewTeamClick(teamId)
+                                }
+                            }
                         )
                     } else {
                         // User is not in a team, show create/join buttons
