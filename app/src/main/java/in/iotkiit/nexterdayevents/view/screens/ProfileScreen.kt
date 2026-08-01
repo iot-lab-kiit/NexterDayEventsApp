@@ -161,7 +161,7 @@ fun ProfileScreen(
                                 eventStartDate = event.from,
                                 eventEndDate = event.to,
                                 societyName = event.society.name,
-                                imageUrl = event.images[0].url,
+                                imageUrl = event.images.firstOrNull()?.url ?: R.drawable.nexterdaylogo,
                                 onClick = {
                                     navController.navigate(Screen.EventDetail.route + "/${event.id}")
                                 },
@@ -356,7 +356,7 @@ fun ProfileScreen(
                                 eventStartDate = event.from,
                                 eventEndDate = event.to,
                                 societyName = event.society.name,
-                                imageUrl = event.images[0].url,
+                                imageUrl = event.images.firstOrNull()?.url ?: R.drawable.nexterdaylogo,
                                 onClick = {
                                     navController.navigate(Screen.EventDetail.route + "/${event.id}")
                                 },

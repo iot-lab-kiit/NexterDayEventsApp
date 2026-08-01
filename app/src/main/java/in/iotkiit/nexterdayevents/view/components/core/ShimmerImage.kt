@@ -27,7 +27,7 @@ import com.google.android.play.integrity.internal.y
 
 
 @Composable
-fun ShimmerImage(imgUrl: String, modifier: Modifier) {
+fun ShimmerImage(imgUrl: Any?, modifier: Modifier) {
     val showShimmer = remember { mutableStateOf(true) }
 
     // Create an ImageLoader with SVG support

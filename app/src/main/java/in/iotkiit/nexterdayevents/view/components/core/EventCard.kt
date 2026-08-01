@@ -33,7 +33,7 @@ fun EventCard(
     eventStartDate: String?,
     eventEndDate: String?,
     societyName: String?,
-    imageUrl: String,
+    imageUrl: Any?,
     venue: String?,
     onClick: () -> Unit = {},
 ) {

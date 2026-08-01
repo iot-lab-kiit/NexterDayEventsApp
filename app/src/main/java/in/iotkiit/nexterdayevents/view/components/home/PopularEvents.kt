@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import `in`.iotkiit.nexterdayevents.data.model.Event
 import `in`.iotkiit.nexterdayevents.navigation.Screen
+import `in`.iotkiit.nexterdayevents.R
 import `in`.iotkiit.nexterdayevents.view.components.core.EventCard
 import kotlin.math.min
 
@@ -33,7 +34,7 @@ fun PopularEvents(
         items( popularEvents.size) { index ->
             val popularEvent = popularEvents[index]
             popularEvent.let {
-                Log.d("ImageURL", popularEvent.images[0].url)
+                Log.d("ImageURL", popularEvent.images.firstOrNull()?.url ?: "")
                 val venue = when {
                     popularEvent.details.size > 1 -> "Multiple Venue"
                     popularEvent.details.isNotEmpty() && popularEvent.details[0].venue != null -> popularEvent.details[0].venue!!.name
@@ -47,7 +48,7 @@ fun PopularEvents(
                     eventStartDate = popularEvent.from,
                     eventEndDate = popularEvent.to,
                     societyName = popularEvent.society.name,
-                    imageUrl = popularEvent.images[0].url,
+                    imageUrl = popularEvent.images.firstOrNull()?.url ?: R.drawable.nexterdaylogo,
                     onClick = {
                         navController.navigate(Screen.EventDetail.route + "/${popularEvent.id}") {
                             launchSingleTop = true

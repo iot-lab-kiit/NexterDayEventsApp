@@ -36,6 +36,7 @@ import androidx.compose.ui.util.lerp
 import androidx.navigation.NavController
 import coil.compose.rememberAsyncImagePainter
 import `in`.iotkiit.nexterdayevents.data.model.Event
+import `in`.iotkiit.nexterdayevents.R
 import `in`.iotkiit.nexterdayevents.navigation.Screen
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -121,7 +122,7 @@ fun ImageSlider(
                     color = Color.Transparent
                 ) {
                     Image(
-                        painter = rememberAsyncImagePainter(model = currentEvent.images.get(0).url),
+                        painter = rememberAsyncImagePainter(model = currentEvent.images.firstOrNull()?.url ?: R.drawable.nexterdaylogo),
                         contentDescription = null,
                         modifier = Modifier.fillMaxSize(),
                         contentScale = ContentScale.Fit
