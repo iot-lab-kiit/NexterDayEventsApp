@@ -91,14 +91,25 @@ fun PaymentScreen(
         }
     }
 
+    // Bug #42: the auto-redirect-on-VERIFIED block below never fired
+    // because nothing ever called getTeam. Fetch the team on first
+    // composition if we don't already have a result.
+    LaunchedEffect(Unit) {
+        if (getTeamState is UiState.Idle) {
+            teamViewModel.getTeam(teamId)
+        }
+    }
+
     LaunchedEffect(getTeamState) {
         if (!hasNavigated && getTeamState is UiState.Success) {
             val paymentStatus = (getTeamState as UiState.Success).data.data?.paymentStatus
 
             if (paymentStatus == PaymentStatus.VERIFIED) {
                 hasNavigated = true
-                navController.navigate(Screen.EventDetail.route + "$eventId") {
-                    popUpTo("paymentScreen") { inclusive = true }
+                navController.navigate("${Screen.EventDetail.route}/$eventId") {
+                    popUpTo("${Screen.PaymentScreen.route}/$eventId/$teamId") {
+                        inclusive = true
+                    }
                 }
             }
         }
