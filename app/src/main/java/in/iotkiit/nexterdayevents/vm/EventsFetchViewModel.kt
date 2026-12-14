@@ -10,6 +10,7 @@ import androidx.paging.PagingSource
 import androidx.paging.PagingState
 import androidx.paging.cachedIn
 import dagger.hilt.android.lifecycle.HiltViewModel
+import `in`.iotkiit.nexterdayevents.data.model.CarouselData
 import `in`.iotkiit.nexterdayevents.data.model.CreateTeamBody
 import `in`.iotkiit.nexterdayevents.data.model.CustomResponse
 import `in`.iotkiit.nexterdayevents.data.model.Event
@@ -221,7 +222,7 @@ class EventsFetchViewModel @Inject constructor(
         }
     }
 
-    private val _carouselEvents: MutableStateFlow<UiState<CustomResponse<PaginatedData<Event>>>> =
+    private val _carouselEvents: MutableStateFlow<UiState<CustomResponse<CarouselData>>> =
         MutableStateFlow(UiState.Idle)
     val carouselEvents = _carouselEvents.asStateFlow()
 
