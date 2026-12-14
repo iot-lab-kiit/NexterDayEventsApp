@@ -1,5 +1,6 @@
 package `in`.iotkiit.nexterdayevents.data.remote
 
+import `in`.iotkiit.nexterdayevents.data.model.CarouselData
 import `in`.iotkiit.nexterdayevents.data.model.CustomResponse
 import `in`.iotkiit.nexterdayevents.data.model.Event
 import `in`.iotkiit.nexterdayevents.data.model.GetTeamResponse
@@ -36,10 +37,10 @@ interface EventApi {
         @Header("Authorization") accessToken: String
     ): CustomResponse<PaginatedData<Event>>
 
-    @GET("events?page=1&field=from&direction=asc")
+    @GET("events/crousel")
     suspend fun getCarousel(
         @Header("Authorization") accessToken: String
-    ) : Response<CustomResponse<PaginatedData<Event>>>
+    ) : Response<CustomResponse<CarouselData>>
 
     @GET("events/{id}")
     suspend fun getEventById(

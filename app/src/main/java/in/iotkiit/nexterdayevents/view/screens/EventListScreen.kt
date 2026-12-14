@@ -178,7 +178,11 @@ fun EventListScreen(
 
                         is UiState.Success -> {
                             item {
-                                val carouselEvents = carouselEventsState.data.data!!.data
+                                val carouselData = carouselEventsState.data.data
+                                val carouselEvents = (
+                                    carouselData?.popular.orEmpty() +
+                                        carouselData?.upcoming.orEmpty()
+                                ).distinctBy { it.id }
                                 Log.d("Carousel Events", "$carouselEvents")
 
                                 val filteredEvents = carouselEvents.filter { event ->

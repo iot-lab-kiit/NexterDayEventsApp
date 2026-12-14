@@ -1,6 +1,7 @@
 package `in`.iotkiit.nexterdayevents.data.repo
 
 import com.google.gson.Gson
+import `in`.iotkiit.nexterdayevents.data.model.CarouselData
 import `in`.iotkiit.nexterdayevents.data.model.CreateTeamBody
 import `in`.iotkiit.nexterdayevents.data.model.CustomResponse
 import `in`.iotkiit.nexterdayevents.data.model.Event
@@ -128,13 +129,16 @@ class EventsRepo @Inject constructor(
 
     suspend fun getCarousel(
         accessToken: String
-    ): UiState<CustomResponse<PaginatedData<Event>>> {
+    ): UiState<CustomResponse<CarouselData>> {
         val response = eventApi.getCarousel(
             accessToken = accessToken
         )
         return if (response.isSuccessful) {
             val body = response.body()!!
-            body.data?.data?.let { cacheEvents(it) }
+            val allCarouselEvents = body.data?.popular.orEmpty() + body.data?.upcoming.orEmpty()
+            if (allCarouselEvents.isNotEmpty()) {
+                cacheEvents(allCarouselEvents)
+            }
             UiState.Success(body)
         } else
             UiState.Failed(response.message())
