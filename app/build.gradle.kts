@@ -19,8 +19,8 @@ android {
         applicationId = "in.iotkiit.nexterdayevents"
         minSdk = 28
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 4
+        versionName = "3"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
